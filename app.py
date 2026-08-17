@@ -274,10 +274,15 @@ def index():
             
         top_parent_pairs = parent_combinations[:20]
 
-    elif action in ["rental_min_20", "rental_top_whites"]:
-        if action == "rental_min_20":
-            external_title = "Rental Parents Ranked by Combined Unique White Skills vs Filtered Roster"
-            url = "https://uma.moe/api/v3/search?page=0&limit=100&search_type=inheritance&max_follower_num=999&parent_rank=1&min_main_white_count=20"
+    # --- NEW: Added rental_min_custom support and dynamically fetch min_whites ---
+    elif action in ["rental_min_20", "rental_min_custom", "rental_top_whites"]:
+        # Fetch the dynamically requested number (defaulting to 20 if missing)
+        min_whites_target = request.args.get("min_whites", 20, type=int)
+
+        if action in ["rental_min_20", "rental_min_custom"]:
+            external_title = f"Rental Parents (Min {min_whites_target} Whites) Ranked by Combined Unique White Skills"
+            # Injected the variable into the URL
+            url = f"https://uma.moe/api/v3/search?page=0&limit=100&search_type=inheritance&max_follower_num=999&parent_rank=1&min_main_white_count={min_whites_target}"
         else:
             external_title = "Top White Sparks Rental Parents Ranked vs Filtered Roster"
             url = "https://uma.moe/api/v3/search?page=0&limit=100&search_type=inheritance&max_follower_num=999&sort_by=white_count&sort_order=desc"

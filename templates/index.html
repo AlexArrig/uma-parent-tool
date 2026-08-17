@@ -254,10 +254,22 @@
                             Find Best Local Pairs ({{ filtered_count }} Vets)
                         </button>
                     </div>
-                    <div id="rental-action-btns" class="hidden flex flex-wrap gap-4">
-                        <button onclick="triggerAction('rental_min_20')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-300 font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors">
-                            Find Rental Parents (Min 20 Main Whites)
-                        </button>
+                    <div id="rental-action-btns" class="hidden flex flex-wrap gap-4 items-stretch">
+                        <!-- Custom Min Whites Input Group -->
+                        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg transition-colors focus-within:border-purple-500 focus-within:ring-1 focus-within:ring-purple-500">
+                            <span class="pl-4 pr-1 py-2.5 text-sm font-semibold text-purple-300">
+                                Find Rental Parents (Min
+                            </span>
+                            <input type="number" id="min_whites_input" min="1" max="100" value="20" class="w-12 bg-transparent text-sm text-slate-100 font-bold px-1 py-2.5 focus:outline-none text-center border-b border-dashed border-slate-500 focus:border-purple-400">
+                            <span class="pl-1 pr-2 py-2.5 text-sm font-semibold text-purple-300">
+                                Whites)
+                            </span>
+                            <button onclick="triggerAction('rental_min_custom')" class="bg-slate-700 hover:bg-slate-600 text-purple-200 hover:text-white font-semibold px-4 py-2.5 text-sm transition-colors border-l border-slate-700 ml-2 rounded-r-lg">
+                                Search
+                            </button>
+                        </div>
+
+                        <!-- Top White Sparks Button -->
                         <button onclick="triggerAction('rental_top_whites')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-300 font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors">
                             Find Top White Sparks Rentals
                         </button>
@@ -501,7 +513,8 @@
             
             const apiKey = localStorage.getItem('uma_api_key') || '';
 
-            if ((action === 'rental_min_20' || action === 'rental_top_whites') && !apiKey.trim()) {
+            // Handle API Key Check for rental actions
+            if ((action === 'rental_min_20' || action === 'rental_min_custom' || action === 'rental_top_whites') && !apiKey.trim()) {
                 alert('⚠️ Please enter and load your Uma.moe API Key in the settings bar at the top before using rental features.');
                 return;
             }
@@ -511,6 +524,12 @@
             if (blueScope === 'main') url += `&blue_scope=main`;
             if (pairSort) url += `&pair_sort=${encodeURIComponent(pairSort)}`;
             if (apiKey) url += `&api_key=${encodeURIComponent(apiKey)}`;
+            
+            // --- NEW: Add the custom min_whites parameter for the URL ---
+            if (action === 'rental_min_custom' || action === 'rental_min_20') {
+                const minWhites = document.getElementById('min_whites_input')?.value || 20;
+                url += `&min_whites=${encodeURIComponent(minWhites)}`;
+            }
             
             localStorage.setItem('active_tab', 'finder');
             window.location.href = url;
