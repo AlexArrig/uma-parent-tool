@@ -274,18 +274,18 @@ def index():
             
         top_parent_pairs = parent_combinations[:20]
 
-    # --- NEW: Added rental_min_custom support and dynamically fetch min_whites ---
+    # --- UPDATED: Use the corrected API query structure ---
     elif action in ["rental_min_20", "rental_min_custom", "rental_top_whites"]:
         # Fetch the dynamically requested number (defaulting to 20 if missing)
         min_whites_target = request.args.get("min_whites", 20, type=int)
 
         if action in ["rental_min_20", "rental_min_custom"]:
             external_title = f"Rental Parents (Min {min_whites_target} Whites) Ranked by Combined Unique White Skills"
-            # Injected the variable into the URL
-            url = f"https://uma.moe/api/v3/search?page=0&limit=100&search_type=inheritance&max_follower_num=999&parent_rank=1&min_main_white_count={min_whites_target}"
+            # Corrected Query Structure
+            url = f"https://uma.moe/api/v3/search?page=0&limit=50&search_type=all&max_follower_num=999&min_main_white_count={min_whites_target}&sort_by=white_count&sort_order=desc"
         else:
             external_title = "Top White Sparks Rental Parents Ranked vs Filtered Roster"
-            url = "https://uma.moe/api/v3/search?page=0&limit=100&search_type=inheritance&max_follower_num=999&sort_by=white_count&sort_order=desc"
+            url = "https://uma.moe/api/v3/search?page=0&limit=50&search_type=all&max_follower_num=999&min_main_white_count=20&sort_by=white_count&sort_order=desc"
             
         api_key_header = request.args.get("api_key", "")
         headers = {"accept": "application/json"}
