@@ -341,7 +341,7 @@
                         </div>
                     {% endif %}
                 </div>
-            {% elif action_triggered in ['rental_min_20', 'rental_top_whites'] %}
+            {% elif action_triggered in ['rental_min_20', 'rental_min_custom', 'rental_top_whites'] %}
                 <div class="space-y-4">
                     <h3 class="text-xl font-bold text-slate-200">{{ external_title }}</h3>
                     {% if external_results %}
@@ -525,7 +525,7 @@
             if (pairSort) url += `&pair_sort=${encodeURIComponent(pairSort)}`;
             if (apiKey) url += `&api_key=${encodeURIComponent(apiKey)}`;
             
-            // --- NEW: Add the custom min_whites parameter for the URL ---
+            // --- Add the custom min_whites parameter for the URL ---
             if (action === 'rental_min_custom' || action === 'rental_min_20') {
                 const minWhites = document.getElementById('min_whites_input')?.value || 20;
                 url += `&min_whites=${encodeURIComponent(minWhites)}`;
