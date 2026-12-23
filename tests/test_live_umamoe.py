@@ -93,6 +93,8 @@ def test_pagination_returns_new_records():
 def test_min_white_count_and_main_sort():
     items = umamoe.search_inheritance(API_KEY, pages=1, min_white_count=40)
     assert items and all(i["inheritance"]["white_count"] >= 40 for i in items)
+    items = umamoe.search_inheritance(API_KEY, pages=1, min_main_white_count=20)
+    assert items and all(i["inheritance"]["main_white_count"] >= 20 for i in items)
     items = umamoe.search_inheritance(API_KEY, pages=1, sort_by="main_white_count")
     counts = [i["inheritance"]["main_white_count"] for i in items]
     assert counts == sorted(counts, reverse=True)

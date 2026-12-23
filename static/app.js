@@ -373,7 +373,7 @@ async function runRental() {
         const body = {
             ...pairOptions(),
             pages: Number($("rental-pages").value),
-            min_white_count: Number($("rental-min-white").value) || null,
+            min_main_white_count: Number($("rental-min-main-white").value) || null,
         };
         const data = await api("/api/pairs/rental", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
         $("rental-info").textContent =

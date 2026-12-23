@@ -72,12 +72,13 @@ def test_rental_endpoint(client, monkeypatch):
     monkeypatch.setattr(umamoe, "search_inheritance", fake_search)
     res = client.post(
         "/api/pairs/rental",
-        json={"roster": roster, "pages": 3, "min_white_count": 20},
+        json={"roster": roster, "pages": 3, "min_main_white_count": 20},
         headers={"X-Uma-Api-Key": "k"},
     )
     body = res.get_json()
     assert res.status_code == 200, body
-    assert seen["key"] == "k" and seen["pages"] == 3 and seen["min_white_count"] == 20
+    assert seen["key"] == "k" and seen["pages"] == 3
+    assert seen["min_main_white_count"] == 20 and seen["min_white_count"] is None
     assert body["results"][0]["rental"]["name"]
     assert body["results"][0]["white_count"] == 5
 
