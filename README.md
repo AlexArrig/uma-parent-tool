@@ -41,7 +41,11 @@ As uma.moe computes inheritance odds: at each of the two inheritance events of a
 
 ## How the scenario and deck are chosen (Best plan)
 
-Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Only cards you have used appear, and one of the six may have been a friend's card.
+Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Each support card is also ranked on its own, by the runs that used it, as whites above or below the scenario average: decks repeat little, cards a lot, so this is the steadier hint (it shows association, not cause).
+
+You can narrow all of this to one uma: choose it in "Runs of", in "Uma to train", or with "Its decks" on a plan. Its expected whites in a scenario are your average there, plus how that uma does in general compared with your average, plus what its own runs there add, so a uma that is weak everywhere isn't sent to a scenario it ran only once.
+
+Only cards you have used appear, and one of the six may have been a friend's card.
 
 ## Development
 

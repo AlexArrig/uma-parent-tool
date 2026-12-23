@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from collections import Counter
 
 from flask import Blueprint, current_app, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
@@ -11,7 +12,14 @@ from werkzeug.exceptions import HTTPException
 from . import present, umamoe
 from .affinity import Affinity
 from .gamedata import GameData
-from .career import deck_ranking, scenario_ranking
+from .career import (
+    card_ranking,
+    deck_ranking,
+    scenario_priors,
+    scenario_ranking,
+    trainee_ranking,
+    trainee_summary,
+)
 from .planner import RANK_EXPECTED, RANK_WISHLIST, RANKINGS, best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
 from .scoring import (
@@ -175,16 +183,48 @@ def pairs_rental():
 
 @bp.post("/api/career")
 def career():
-    """Best scenario and decks for the most whites, from the user's own runs."""
-    roster = from_compact(_body().get("roster"))
+    """Best scenario, decks and cards for the most whites, from the user's own runs.
+
+    With ``trainee`` (a character ID), only the runs of that uma; its decks and
+    cards are compared with what it is expected to do in each scenario.
+    """
+    body = _body()
+    roster = from_compact(body.get("roster"))
+    trainee = _int(body.get("trainee"))
     gd = _gd()
-    scenarios = scenario_ranking(roster)
+    priors = scenario_priors(roster)
+    if trainee:
+        runs = [v for v in roster if v.chara_id == trainee]
+        scenarios = trainee_ranking(runs, priors)
+        baselines = {s.scenario_id: s.adjusted for s in scenarios}
+    else:
+        runs = roster
+        scenarios = scenario_ranking(runs)
+        baselines = {}  # each scenario's own mean
+    summary = trainee_summary(roster, priors)
+    counts = Counter(v.chara_id for v in roster if v.scenario_id)
+    trainees = [
+        present.trainee_stat(gd, chara, summary[chara], counts[chara])
+        for chara in sorted(summary, key=lambda c: (-counts[c], gd.chara_name(c)))
+    ]
     return jsonify(
+        trainee=trainee or None,
         scenarios=[present.scenario_stat(gd, s) for s in scenarios],
         decks={
-            str(s.scenario_id): [present.deck_stat(gd, d) for d in deck_ranking(roster, s.scenario_id)]
+            str(s.scenario_id): [
+                present.deck_stat(gd, d)
+                for d in deck_ranking(runs, s.scenario_id, prior=baselines.get(s.scenario_id))
+            ]
             for s in scenarios
         },
+        cards={
+            str(s.scenario_id): [
+                present.card_stat(gd, c)
+                for c in card_ranking(runs, s.scenario_id, prior=baselines.get(s.scenario_id))
+            ]
+            for s in scenarios
+        },
+        trainees=trainees,
         has_decks=any(v.deck for v in roster),
     )
 

@@ -16,6 +16,8 @@ const state = {
     meta: null,        // {fileName, loadedAt}
     veterans: [],      // decorated veterans from the API
     anchor: null,      // veteran fixed as one parent in local search
+    career: null,      // last /api/career answer
+    careerTrainee: 0,  // character the scenario/deck panel is narrowed to (0 = all umas)
 };
 
 // ---------- DOM helpers ----------
@@ -389,7 +391,8 @@ function planCard(p, i) {
             p.alternatives.length
                 ? h("div", { class: "text-[11px] text-slate-500" },
                     "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)})`).join(", "))
-                : null),
+                : null,
+            traineeRunsLine(p.trainee)),
         needsBlock(p),
         wishlistBlock(p),
         h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
@@ -415,6 +418,7 @@ function clearResults() {
     $("plan-results").replaceChildren();
     $("plan-career").replaceChildren();
     $("plan-career").classList.add("hidden");
+    state.career = null;
     $("local-info").textContent = "";
     $("rental-info").textContent = "";
     $("plan-info").textContent = "";
@@ -567,6 +571,47 @@ function runsLine(g) {
         `(${g.best_run.name}, ${g.best_run.created}) · last used ${g.last_used}`;
 }
 
+function traineeRuns(charaId) {
+    return state.career ? state.career.trainees.find((t) => t.chara_id === charaId) : null;
+}
+
+// In a plan card: how the user's own runs with the chosen uma went, and a link to its decks.
+function traineeRunsLine(trainee) {
+    const t = traineeRuns(trainee.chara_id);
+    if (!t) return h("div", { class: "text-[11px] text-slate-500" }, `You have no runs with ${trainee.name} yet.`);
+    const sc = t.best_scenario;
+    return h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
+        `Your runs with ${t.name}: ${t.runs} · best in ${sc.name} (avg ${sc.average} whites over ${sc.runs})`,
+        h("button", { class: "btn-ghost", onclick: () => showCareerFor(t.chara_id) }, "Its decks"));
+}
+
+function showCareerFor(charaId) {
+    state.careerTrainee = charaId;
+    loadCareer()
+        .then(() => $("plan-career").scrollIntoView({ behavior: "smooth", block: "start" }))
+        .catch((e) => showMessage(e.message));
+}
+
+function renderCards(data, scenarioId) {
+    const cards = (data.cards || {})[String(scenarioId)] || [];
+    if (!cards.length) return null;
+    return h("div", { class: "space-y-2" },
+        h("h3", { class: "text-sm font-semibold text-slate-300" }, "Cards in the runs with more whites"),
+        h("div", { class: "flex flex-wrap gap-2" }, cards.map((c) => {
+            const sign = c.delta > 0 ? "+" : "";
+            return h("span", {
+                class: "chip chip-support inline-flex items-center gap-1" + (c.few_runs ? " opacity-70" : ""),
+                title: `[${c.title || ""}] ${c.name}: ${runsLine(c)}. Scenario average ${c.baseline}.`,
+            },
+            `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")} · LB${c.limit_break}`,
+            h("strong", { class: c.delta > 0 ? "text-emerald-300" : "text-slate-400" }, ` ${sign}${c.delta}`),
+            h("span", { class: "text-slate-500" }, ` (${c.runs})`));
+        })),
+        h("p", { class: "text-[11px] text-slate-500" },
+            "Each card by the runs that used it: whites above (+) or below the scenario average, number of runs in brackets. ",
+            "A card often used with good parents looks better than it is: read it as a hint."));
+}
+
 function renderDecks(data, scenarioId) {
     const decks = data.decks[String(scenarioId)] || [];
     if (!data.has_decks) {
@@ -583,11 +628,24 @@ function renderDecks(data, scenarioId) {
             h("div", { class: "text-[11px] text-slate-400" }, runsLine(d)))));
 }
 
+function careerPicker(data) {
+    const select = h("select", { class: "input md:w-72", id: "career-trainee", "aria-label": "Runs of" },
+        h("option", { value: "" }, "All umas"),
+        data.trainees.map((t) => h("option", { value: String(t.chara_id) }, `${t.name} · ${t.runs} run${t.runs === 1 ? "" : "s"}`)));
+    select.value = data.trainee ? String(data.trainee) : "";
+    select.addEventListener("change", () => showCareerFor(Number(select.value) || 0));
+    return h("div", { class: "flex flex-wrap items-center gap-2 text-xs text-slate-400" },
+        h("label", { for: "career-trainee", class: "font-semibold" }, "Runs of"), select);
+}
+
 function renderCareer(data) {
     const box = $("plan-career");
     box.classList.remove("hidden");
+    const title = h("h2", { class: "text-base font-bold text-pink-300" },
+        data.trainee ? `Scenario and deck for ${traineeRuns(data.trainee)?.name || "this uma"}` : "Scenario and deck for the most whites");
     if (!data.scenarios.length) {
-        box.replaceChildren(h("p", { class: "text-xs text-slate-500" }, "No scenario recorded in your runs."));
+        box.replaceChildren(title, careerPicker(data), h("p", { class: "text-xs text-slate-500" },
+            data.trainee ? "You have no runs with this uma yet." : "No scenario recorded in your runs."));
         return;
     }
     let selected = data.scenarios[0].scenario_id;
@@ -611,13 +669,16 @@ function renderCareer(data) {
         const sc = data.scenarios.find((x) => x.scenario_id === id);
         decksBox.replaceChildren(
             h("h3", { class: "text-sm font-semibold text-slate-300 mb-2" }, `Your best decks in ${sc.name}`),
-            renderDecks(data, id));
+            renderDecks(data, id),
+            h("div", { class: "mt-4" }, renderCards(data, id)));
     }
     box.replaceChildren(
-        h("h2", { class: "text-base font-bold text-pink-300" }, "Scenario and deck for the most whites"),
+        title,
+        careerPicker(data),
         h("p", { class: "text-[11px] text-slate-500" },
             "From your own runs: whites on the veteran each run produced. Scenarios and decks with few runs are ranked by an ",
-            "average pulled towards the overall one, so a single lucky run doesn't win. Click a scenario to see its decks."),
+            "average pulled towards the overall one, so a single lucky run doesn't win. Click a scenario to see its decks.",
+            data.trainee ? " With one uma, each scenario is pulled towards your average in it with all umas." : ""),
         h("div", { class: "overflow-x-auto" },
             h("table", { class: "w-full text-xs" },
                 h("thead", {}, h("tr", { class: "text-slate-500 text-left" },
@@ -642,7 +703,8 @@ function maybeLoadCareer() {
 }
 
 async function loadCareer() {
-    const data = await api("/api/career", { json: { roster: state.roster } });
+    const data = await api("/api/career", { json: { roster: state.roster, trainee: state.careerTrainee || null } });
+    state.career = data;
     renderCareer(data);
 }
 
@@ -723,6 +785,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);
+    // Choosing the uma to train narrows the scenario/deck panel to its runs.
+    $("plan-trainee").addEventListener("change", () => {
+        state.careerTrainee = Number($("plan-trainee").value) || 0;
+        if (state.roster && !$("plan-career").classList.contains("hidden")) {
+            loadCareer().catch((e) => showMessage(e.message));
+        }
+    });
     $("wishlist-add").addEventListener("click", addToWishlist);
     $("wishlist-input").addEventListener("keydown", (e) => {
         if (e.key === "Enter") { e.preventDefault(); addToWishlist(); }

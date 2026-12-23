@@ -6,7 +6,7 @@ from typing import Iterable
 
 from .gamedata import GameData
 from .roster import Parent, Veteran
-from .career import FEW_RUNS, DeckStat, ScenarioStat
+from .career import FEW_RUNS, CardStat, DeckStat, ScenarioStat
 from .planner import Plan
 from .scoring import Match, PairNeed, Rental, combined_whites
 from .sparks import (
@@ -211,6 +211,31 @@ def deck_stat(gd: GameData, d: DeckStat) -> dict:
             for card in d.cards
         ],
         **_group(gd, d),
+    }
+
+
+def card_stat(gd: GameData, c: CardStat) -> dict:
+    return {
+        **gd.support_card(c.card),
+        "limit_break": c.limit_break,
+        "baseline": round(c.baseline, 1),
+        "delta": round(c.adjusted - c.baseline, 1),
+        **_group(gd, c),
+    }
+
+
+def trainee_stat(gd: GameData, chara_id: int, s: ScenarioStat, runs: int) -> dict:
+    return {
+        "chara_id": chara_id,
+        "name": gd.chara_name(chara_id),
+        "runs": runs,
+        "best_scenario": {
+            "scenario_id": s.scenario_id,
+            "name": gd.scenario_name(s.scenario_id),
+            "runs": len(s.runs),
+            "average": round(s.average, 1),
+            "adjusted": round(s.adjusted, 1),
+        },
     }
 
 
