@@ -1,0 +1,168 @@
+from umatool import umamoe
+from umatool.affinity import Affinity, Uma
+from umatool.planner import best_plans, owned_trainees, rental_uma, veteran_uma
+from umatool.roster import Parent, Veteran, from_compact, parse_export
+from umatool.scoring import Rental
+
+from .conftest import make_export_veteran
+from .test_api import upload
+from .test_roster_and_scoring import api_item, sample_export
+
+# Toy tables for 4 characters: aff2[i][j] = 10*(i+1) + (j+1) off the diagonal,
+# aff3[i][j][k] = 100*(i+1) + 10*(j+1) + (k+1) when all three differ.
+CHARS = [1001, 1002, 1003, 1004]
+N = len(CHARS)
+AFF2 = [0 if i == j else 10 * (i + 1) + (j + 1) for i in range(N) for j in range(N)]
+AFF3 = [
+    0 if len({i, j, k}) < 3 else 100 * (i + 1) + 10 * (j + 1) + (k + 1)
+    for i in range(N) for j in range(N) for k in range(N)
+]
+# Saddles 10 and 11 are the same G1 in different years; 12 is another G1; 99 is not a G1.
+G1 = {10: 1, 11: 1, 12: 2}
+
+
+def toy() -> Affinity:
+    return Affinity(CHARS, AFF2, AFF3, G1)
+
+
+def test_pair_and_triple_lookups():
+    aff = toy()
+    assert aff.pair(1001, 1002) == 12 and aff.pair(1002, 1001) == 21
+    assert aff.triple(1001, 1002, 1003) == 123
+    assert aff.pair(1001, 9999) == 0 and aff.triple(1001, 1002, 9999) == 0
+
+
+def test_race_affinity_counts_each_g1_once_per_link():
+    aff = toy()
+    # Same G1 in different years (10, 11) counts once; 99 is not a G1.
+    assert aff.shared_wins([10, 12, 99], [11, 12, 99]) == 6
+    one = Uma(1002, wins=[10, 12], parents=[1003, 1004], parent_wins=[[11], []])
+    two = Uma(1003, wins=[12], parents=[1002], parent_wins=[[12, 10]])
+    # P1-P2: G1 #2 -> 3; P1-its parent 1: G1 #1 -> 3; P2-its parent: G1 #2 -> 3.
+    assert aff.race(one, two) == 9
+
+
+def test_score_formula():
+    aff = toy()
+    one = Uma(1002, wins=[10], parents=[1003, 1004], parent_wins=[[10], []])
+    two = Uma(1003, wins=[], parents=[1004, 1002], parent_wins=[[], []])
+    s = aff.score(1001, one, two)
+    assert s.parent_one == 12 + 123 + 124
+    assert s.parent_two == 13 + 134 + 132
+    assert s.parent_pair == 23
+    assert s.race == 3
+    assert s.total == s.parent_one + s.parent_two + s.parent_pair + s.race
+
+
+def test_real_affinity_table_loads():
+    aff = Affinity.load("data")
+    assert aff.size >= 70 and aff.knows(1001)
+    assert aff.pair(1001, 1001) == 0
+    assert aff.pair(1001, 1002) == aff.pair(1002, 1001) > 0
+    assert len(aff.g1_groups) > 20
+
+
+def test_parse_and_compact_keep_win_saddles():
+    raw = make_export_veteran(1, 100101, [2000101], parents=[(10, 100201, [], 0)])
+    raw["win_saddle_id_array"] = [10, 12]
+    raw["succession_chara_array"][0]["win_saddle_id_array"] = [11]
+    v = parse_export([raw])[0]
+    assert v.wins == [10, 12] and v.parents[0].wins == [11]
+    again = from_compact([v.to_compact()])[0]
+    assert again.wins == [10, 12] and again.parents[0].wins == [11]
+    # Rosters saved by earlier versions have no wins: race affinity is just 0.
+    old = v.to_compact()
+    del old["wins"]
+    assert from_compact([old])[0].wins == []
+
+
+def _vet(vid, chara, whites, parents=(), wins=()):
+    return Veteran(
+        id=vid,
+        card_id=chara * 100 + 1,
+        factors=list(whites),
+        parents=[Parent(10 + 10 * i, c * 100 + 1, []) for i, c in enumerate(parents)],
+        wins=list(wins),
+    )
+
+
+def _rental(account, chara, whites, left=1004, right=1004):
+    item = api_item(account, chara * 100 + 1, list(whites), list(whites))
+    item["inheritance"]["parent_left_id"] = left * 100 + 1
+    item["inheritance"]["parent_right_id"] = right * 100 + 1
+    return Rental.from_api(item)
+
+
+def test_best_plan_picks_trainee_by_affinity_and_never_a_parent():
+    aff = toy()
+    mine = _vet(1, 1002, [2000101, 2000201], parents=[1003])
+    rental = _rental("A", 1003, [2000301])
+    plans, considered = best_plans([rental], [mine], aff, trainees=CHARS)
+    assert considered == 1
+    p = plans[0]
+    # 1002 and 1003 are the parents, so only 1001 and 1004 can be trained.
+    assert p.trainee in (1001, 1004)
+    other = 1004 if p.trainee == 1001 else 1001
+    one, two = veteran_uma(mine), rental_uma(rental)
+    assert p.affinity.total == aff.score(p.trainee, one, two).total
+    assert p.affinity.total >= aff.score(other, one, two).total
+    assert p.alternatives == [(other, aff.score(other, one, two).total)]
+
+
+def test_best_plan_ranks_by_whites_then_affinity_one_plan_per_rental():
+    aff = toy()
+    vets = [
+        _vet(1, 1002, [2000101, 2000201, 2000301]),  # 3 whites
+        _vet(2, 1001, [2000101]),                    # 1 white
+    ]
+    rentals = [
+        _rental("A", 1004, [2000401]),                # with vet 1: 4 whites
+        _rental("B", 1003, [2000501, 2000601]),       # with vet 1: 5 whites
+        _rental("B", 1003, [2000501, 2000601]),       # duplicate
+    ]
+    plans, considered = best_plans(rentals, vets, aff, trainees=CHARS)
+    assert considered == 4
+    assert [(p.match.b.account_id, len(p.match.white)) for p in plans] == [("B", 5), ("A", 4)]
+    assert all(p.match.a.id == 1 for p in plans)
+
+
+def test_owned_trainees_are_the_trained_characters():
+    vets = parse_export(sample_export())
+    assert owned_trainees(vets) == [1001, 1004]
+
+
+def test_plan_endpoint(client, monkeypatch):
+    roster = upload(client, sample_export()).get_json()["roster"]
+    seen = {}
+
+    def fake_search(api_key, **kwargs):
+        seen["key"] = api_key
+        seen.update(kwargs)
+        return [api_item("B", 100701, [2000101, 2000901], [2000101, 2000901])]
+
+    monkeypatch.setattr(umamoe, "search_inheritance", fake_search)
+    res = client.post("/api/plan", json={"roster": roster, "pages": 1}, headers={"X-Uma-Api-Key": "k"})
+    body = res.get_json()
+    assert res.status_code == 200, body
+    assert seen["key"] == "k" and seen["sort_by"] == "main_white_count"
+    assert body["trainees_considered"] == 2
+    top = body["plans"][0]
+    parents = {top["a"]["card_id"] // 100, top["b"]["card_id"] // 100}
+    assert top["trainee"]["chara_id"] in {1001, 1004} - parents
+    assert top["trainee"]["name"] and top["affinity"]["total"] > 0
+    assert top["white_count"] == len(top["whites"])
+
+    res = client.post(
+        "/api/plan", json={"roster": roster, "trainee": 1010}, headers={"X-Uma-Api-Key": "k"}
+    )
+    body = res.get_json()
+    assert res.status_code == 200 and body["trainees_considered"] == 1
+    assert all(p["trainee"]["chara_id"] == 1010 for p in body["plans"])
+
+    res = client.post("/api/plan", json={"roster": roster, "trainee": 4242}, headers={"X-Uma-Api-Key": "k"})
+    assert res.status_code == 400
+
+
+def test_index_lists_trainees(client):
+    res = client.get("/")
+    assert b'id="plan-trainee"' in res.data and b"Special Week" in res.data

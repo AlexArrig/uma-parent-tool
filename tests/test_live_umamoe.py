@@ -129,3 +129,23 @@ def test_rental_endpoint_end_to_end():
         if previous is not None:
             assert r["white_count"] <= previous
         previous = r["white_count"]
+
+
+def test_our_affinity_matches_uma_moe_affinity_score():
+    """uma.moe's affinity_score for a trainee = trainee with the rental and its
+    parents + G1 wins shared between the rental and its parents."""
+    from umatool.affinity import Affinity
+    from umatool.planner import rental_uma
+
+    aff = Affinity.load(ROOT / "data")
+    trainee = 1001
+    items = umamoe.search_inheritance(API_KEY, pages=1, sort_by="main_white_count", player_chara_id=trainee)
+    checked = 0
+    for item in items:
+        u = rental_uma(Rental.from_api(item))
+        if u.chara_id == trainee:
+            continue
+        ours = aff.relation(trainee, u) + sum(aff.shared_wins(u.wins, w) for w in u.parent_wins)
+        assert ours == item["inheritance"]["affinity_score"], item["inheritance"]["main_parent_id"]
+        checked += 1
+    assert checked > 50

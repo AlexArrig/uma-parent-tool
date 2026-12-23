@@ -341,6 +341,39 @@ function rentalCard(m, i) {
         whitesBlock(m));
 }
 
+function affinityLine(a) {
+    const parts = [`Mine ${a.parent_one}`, `Rental ${a.parent_two}`, `Parents together ${a.parent_pair}`];
+    if (a.race) parts.push(`G1 races ${a.race}`);
+    return parts.join(" + ");
+}
+
+function planCard(p, i) {
+    const r = p.b;
+    const copyId = () => navigator.clipboard && navigator.clipboard.writeText(r.account_id)
+        .then(() => showMessage(`Trainer ID ${r.account_id} copied.`, "ok"));
+    return h("article", { class: "card space-y-3" },
+        scoreHeader(i + 1, p, "Mine", "Rental"),
+        h("div", { class: "rounded-lg border border-pink-900/60 bg-pink-950/30 px-3 py-2 space-y-1" },
+            h("div", { class: "flex flex-wrap items-baseline gap-2" },
+                h("span", { class: "text-slate-400 text-xs font-semibold" }, "Train:"),
+                h("strong", { class: "text-pink-300 text-base" }, p.trainee.name),
+                h("span", { class: "badge", title: "Affinity with the two parents and their parents, as uma.moe computes it" },
+                    `Affinity ${p.affinity.total}`)),
+            h("div", { class: "text-[11px] text-slate-400" }, affinityLine(p.affinity)),
+            p.alternatives.length
+                ? h("div", { class: "text-[11px] text-slate-500" },
+                    "Also good: ", p.alternatives.map((t) => `${t.name} (${t.affinity})`).join(", "))
+                : null),
+        h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
+            "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
+            h("button", { class: "btn-ghost", onclick: copyId, title: "Copy trainer ID" }, `ID ${r.account_id}`),
+            r.follower_num != null ? h("span", {}, `${r.follower_num} followers`) : null),
+        parentBlock("Rental:", r, `${r.main_white_count} whites`),
+        h("div", { class: "border-t border-slate-800/80" }),
+        parentBlock("My parent:", p.a, `${p.a.main_white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
+        whitesBlock(p));
+}
+
 function renderResults(containerId, items, cardFn, emptyText) {
     const container = $(containerId);
     container.replaceChildren(...(items.length
@@ -351,8 +384,10 @@ function renderResults(containerId, items, cardFn, emptyText) {
 function clearResults() {
     $("local-results").replaceChildren();
     $("rental-results").replaceChildren();
+    $("plan-results").replaceChildren();
     $("local-info").textContent = "";
     $("rental-info").textContent = "";
+    $("plan-info").textContent = "";
 }
 
 async function runLocal() {
@@ -379,6 +414,28 @@ async function runRental() {
         $("rental-info").textContent =
             `${data.rentals_scanned} rentals scanned against ${data.veterans_considered} of your veterans`;
         renderResults("rental-results", data.results, rentalCard, "uma.moe returned no rentals for these settings.");
+    });
+}
+
+async function runPlan() {
+    await withBusy($("plan-run"), async () => {
+        requireRoster();
+        if (!apiKey()) throw new Error("Save your uma.moe API key first, in the box at the top of the page.");
+        const body = {
+            ...pairOptions(),
+            limit: 20,
+            trainee: Number($("plan-trainee").value) || null,
+            pages: Number($("plan-pages").value),
+            min_main_white_count: Number($("plan-min-main-white").value) || null,
+        };
+        const data = await api("/api/plan", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
+        // Rosters saved before G1 wins were kept have no "wins": race affinity is then 0.
+        const noWins = state.roster.every((v) => !("wins" in v));
+        $("plan-info").textContent =
+            `${data.rentals_scanned} rentals × ${data.veterans_considered} veterans · ` +
+            `${data.trainees_considered} umas to train compared` +
+            (noWins ? " · Load your file again to include G1 race affinity." : "");
+        renderResults("plan-results", data.plans, planCard, "No plan found for these settings.");
     });
 }
 
@@ -426,6 +483,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("roster-sort").addEventListener("change", renderRoster);
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
+    $("plan-run").addEventListener("click", runPlan);
     $("local-anchor-clear").addEventListener("click", () => { state.anchor = null; renderAnchor(); });
     for (const btn of document.querySelectorAll(".tab")) {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));

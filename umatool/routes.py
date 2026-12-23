@@ -9,7 +9,9 @@ from flask import Blueprint, current_app, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
 
 from . import present, umamoe
+from .affinity import Affinity
 from .gamedata import GameData
+from .planner import best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
 from .scoring import BlueFilter, Rental, filter_veterans, local_pairs, rental_matches
 from .sparks import BLUE_STATS
@@ -24,9 +26,18 @@ def _gd() -> GameData:
     return current_app.extensions["gamedata"]
 
 
+def _affinity() -> Affinity:
+    return current_app.extensions["affinity"]
+
+
 @bp.get("/")
 def index():
-    return render_template("index.html", blue_stats=list(BLUE_STATS.values()))
+    gd, aff = _gd(), _affinity()
+    trainees = sorted(
+        ({"chara_id": c, "name": gd.chara_name(c)} for c in aff.chars if gd.knows_chara(c)),
+        key=lambda t: t["name"],
+    )
+    return render_template("index.html", blue_stats=list(BLUE_STATS.values()), trainees=trainees)
 
 
 @bp.get("/healthz")
@@ -98,6 +109,41 @@ def pairs_rental():
         results=[present.match(gd, m) for m in matches],
         rentals_scanned=len(rentals),
         veterans_considered=len(veterans),
+    )
+
+
+@bp.post("/api/plan")
+def plan():
+    """Best (my veteran, rental, trainee) combinations."""
+    body = _body()
+    api_key = request.headers.get("X-Uma-Api-Key", "").strip()
+    roster = from_compact(body.get("roster"))
+    veterans = filter_veterans(roster, _blue_filter(body))
+    if not veterans:
+        raise RosterError("No veterans match the current filter.")
+    trainee = _int(body.get("trainee"))
+    if trainee:
+        if not _affinity().knows(trainee):
+            raise RosterError("Unknown trainee.")
+        trainees = [trainee]
+    else:
+        trainees = [c for c in owned_trainees(roster) if _affinity().knows(c)]
+    items = umamoe.search_inheritance(
+        api_key,
+        pages=_int(body.get("pages")) or 2,
+        min_main_white_count=_int(body.get("min_main_white_count")) or None,
+        sort_by="main_white_count",
+        player_chara_id=trainee or None,
+    )
+    rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
+    plans, considered = best_plans(rentals, veterans, _affinity(), trainees, limit=_limit(body))
+    gd = _gd()
+    return jsonify(
+        plans=[present.plan(gd, p) for p in plans],
+        rentals_scanned=len(rentals),
+        veterans_considered=len(veterans),
+        pairs_considered=considered,
+        trainees_considered=len(trainees),
     )
 
 

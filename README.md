@@ -24,6 +24,16 @@ It follows uma.moe's own rules (from its open-source backend):
 - A pair's score is the number of distinct whites on the two parents themselves (uma.moe's "Main white count"): a spark both have counts once. Example: my parent 15 whites, the rental 22, all different = 37. Their own parents are only a tie-breaker.
 - Two parents can't be the same character, even in different outfits.
 
+## How affinity is computed (Best plan)
+
+Like uma.moe, from the game's compatibility tables (`data/affinity.json`):
+
+- the trainee with each parent, and with each parent and that parent's own parents;
+- the two parents with each other;
+- +3 for each G1 won by both a parent and its partner, or a parent and one of its own parents (the same G1 in different years counts once).
+
+The trainee can't be the same character as either parent. Plans are ranked by whites first, then affinity.
+
 ## Development
 
 ```bash
@@ -42,17 +52,19 @@ umatool/
   gamedata.py        character and spark names from data/*.json
   roster.py          UmaDump export -> veterans (compact roster)
   scoring.py         filters, local pairs, rental matches
+  affinity.py        affinity between trainee, parents and grandparents (uma.moe rules)
+  planner.py         best plan: my veteran + rental + trainee
   umamoe.py          uma.moe /api/v3/search client
   present.py         JSON for the browser
   routes.py          page + JSON API
 templates/index.html page
 static/              app.js, app.css
-data/                characters.json, sparks.json (name tables)
-scripts/             update_gamedata.py (refreshes the name tables)
+data/                characters.json, sparks.json (name tables), affinity.json, g1_saddles.json
+scripts/             update_gamedata.py (refreshes everything in data/)
 tests/               pytest
 ```
 
-The name tables come from uma.moe's public game resources. When the game adds characters or sparks, the tool keeps counting them correctly and shows them by ID; refresh the tables with:
+The name tables come from uma.moe's public game resources. When the game adds characters or sparks, the tool keeps counting them correctly and shows them by ID; refresh everything in `data/` with:
 
 ```bash
 .venv/bin/python scripts/update_gamedata.py

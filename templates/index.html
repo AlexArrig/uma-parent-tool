@@ -66,6 +66,7 @@
         <button class="tab" data-tab="roster" role="tab">Roster</button>
         <button class="tab" data-tab="local" role="tab">Local pairs</button>
         <button class="tab" data-tab="rental" role="tab">Rental pairs</button>
+        <button class="tab" data-tab="plan" role="tab">Best plan</button>
     </nav>
 
     <div id="message" class="hidden mb-6 rounded-xl border px-4 py-3 text-sm"></div>
@@ -155,6 +156,41 @@
             For each rental the tool picks the veteran of yours that adds the most whites.
         </p>
         <div id="rental-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- Best plan: my parent + rental + trainee -->
+    <section id="tab-plan" class="tab-panel hidden space-y-6">
+        <div class="panel flex flex-wrap items-end gap-4">
+            <div>
+                <label for="plan-trainee" class="field-label">Uma to train</label>
+                <select id="plan-trainee" class="input">
+                    <option value="">Best for each pair (umas I have trained)</option>
+                    {% for t in trainees %}<option value="{{ t.chara_id }}">{{ t.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="plan-pages" class="field-label">Rentals to scan</label>
+                <select id="plan-pages" class="input">
+                    <option value="1">Top 100</option>
+                    <option value="2" selected>Top 200</option>
+                    <option value="3">Top 300</option>
+                    <option value="5">Top 500</option>
+                </select>
+            </div>
+            <div>
+                <label for="plan-min-main-white" class="field-label" title="uma.moe &quot;Main white count&quot;: whites on the rental itself, not on its parents">Min whites on the rental itself</label>
+                <input type="number" id="plan-min-main-white" min="0" max="99" placeholder="any" class="input w-28">
+            </div>
+            <button id="plan-run" class="btn-primary">Find the best plan</button>
+            <span id="plan-info" class="text-xs text-slate-400"></span>
+        </div>
+        <p class="text-[11px] text-slate-500">
+            For every pair of one of your veterans and a uma.moe rental, the tool counts the distinct whites on the two parents and
+            then picks the uma to train with the highest affinity with them, computed like uma.moe: the trainee with each parent and
+            grandparent, the two parents with each other, and +3 for each G1 won by both a parent and its partner or its own parent.
+            Plans are ranked by whites, then affinity. The trainee can't be the same character as either parent.
+        </p>
+        <div id="plan-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
     </section>
 </div>
 

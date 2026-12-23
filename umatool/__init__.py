@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def create_app(data_dir: str | Path | None = None) -> Flask:
     from . import routes
+    from .affinity import Affinity
     from .gamedata import GameData
 
     app = Flask(
@@ -22,6 +23,8 @@ def create_app(data_dir: str | Path | None = None) -> Flask:
     # UmaDump exports run to several MB; the compact roster posted back is smaller.
     app.config["MAX_CONTENT_LENGTH"] = int(os.environ.get("MAX_UPLOAD_MB", "30")) * 1024 * 1024
     app.config["JSON_SORT_KEYS"] = False
-    app.extensions["gamedata"] = GameData(data_dir or ROOT / "data")
+    data_dir = Path(data_dir or ROOT / "data")
+    app.extensions["gamedata"] = GameData(data_dir)
+    app.extensions["affinity"] = Affinity.load(data_dir)
     app.register_blueprint(routes.bp)
     return app

@@ -27,6 +27,7 @@ def search_inheritance(
     min_white_count: int | None = None,
     min_main_white_count: int | None = None,
     sort_by: str = "white_count",
+    player_chara_id: int | None = None,
     session: requests.Session | None = None,
 ) -> list[dict]:
     """Fetch inheritance records sorted by ``sort_by`` (desc), up to ``pages`` pages."""
@@ -53,6 +54,9 @@ def search_inheritance(
             params["min_white_count"] = int(min_white_count)
         if min_main_white_count:
             params["min_main_white_count"] = int(min_main_white_count)
+        if player_chara_id:
+            # The uma to train: uma.moe then reports affinity_score for it.
+            params["player_chara_id"] = int(player_chara_id)
 
         try:
             res = http.get(SEARCH_URL, params=params, headers=headers, timeout=TIMEOUT)

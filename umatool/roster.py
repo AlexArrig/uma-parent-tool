@@ -29,6 +29,7 @@ from .sparks import (
 
 MAX_VETERANS = 3000
 MAX_FACTORS = 64
+MAX_WINS = 128
 STAT_KEYS = ("speed", "stamina", "power", "guts", "wiz")
 
 
@@ -42,6 +43,7 @@ class Parent:
     card_id: int
     factors: list[int]
     borrowed: bool = False
+    wins: list[int] = field(default_factory=list)  # win_saddle_id_array, for race affinity
 
     @property
     def chara_id(self) -> int:
@@ -60,6 +62,7 @@ class Veteran:
     created: str = ""
     factors: list[int] = field(default_factory=list)
     parents: list[Parent] = field(default_factory=list)
+    wins: list[int] = field(default_factory=list)  # win_saddle_id_array, for race affinity
 
     def __post_init__(self) -> None:
         self.lineage_factors: list[int] = list(self.factors)
@@ -92,12 +95,14 @@ class Veteran:
             "locked": self.locked,
             "created": self.created,
             "factors": self.factors,
+            "wins": self.wins,
             "parents": [
                 {
                     "position": p.position,
                     "card_id": p.card_id,
                     "factors": p.factors,
                     "borrowed": p.borrowed,
+                    "wins": p.wins,
                 }
                 for p in self.parents
             ],
@@ -139,6 +144,7 @@ def from_compact(data: Any) -> list[Veteran]:
                     card_id=_int(p.get("card_id")),
                     factors=_factor_list(p.get("factors")),
                     borrowed=bool(p.get("borrowed")),
+                    wins=_win_list(p.get("wins")),
                 )
             )
         stats = item.get("stats")
@@ -156,6 +162,7 @@ def from_compact(data: Any) -> list[Veteran]:
                 created=str(item.get("created") or "")[:32],
                 factors=_factor_list(item.get("factors")),
                 parents=parents[:2],
+                wins=_win_list(item.get("wins")),
             )
         )
     return veterans
@@ -202,7 +209,11 @@ def _parse_veteran(v: dict, by_trained_id: dict[int, dict]) -> Veteran | None:
             linked = by_trained_id.get(_int(v.get(f"succession_trained_chara_id_{idx + 1}")))
             if linked is None:
                 continue
-            entry = {"card_id": linked.get("card_id"), "factor_info_array": linked.get("factor_info_array")}
+            entry = {
+                "card_id": linked.get("card_id"),
+                "factor_info_array": linked.get("factor_info_array"),
+                "win_saddle_id_array": linked.get("win_saddle_id_array"),
+            }
         entry_extends = list(extends) + list(entry.get("factor_extend_array") or [])
         owner = _int(entry.get("owner_viewer_id"))
         parents.append(
@@ -214,6 +225,7 @@ def _parse_veteran(v: dict, by_trained_id: dict[int, dict]) -> Veteran | None:
                     for fid in _factor_ids(entry.get("factor_info_array"))
                 ],
                 borrowed=owner != 0 and owner != own_viewer,
+                wins=_win_list(entry.get("win_saddle_id_array")),
             )
         )
 
@@ -228,6 +240,7 @@ def _parse_veteran(v: dict, by_trained_id: dict[int, dict]) -> Veteran | None:
         created=str(v.get("create_time") or "")[:32],
         factors=factors,
         parents=parents,
+        wins=_win_list(v.get("win_saddle_id_array")),
     )
 
 
@@ -244,6 +257,12 @@ def _factor_list(value: Any) -> list[int]:
     if not isinstance(value, list):
         return []
     return [f for f in (_int(x) for x in value[:MAX_FACTORS]) if f > 0]
+
+
+def _win_list(value: Any) -> list[int]:
+    if not isinstance(value, list):
+        return []
+    return [w for w in (_int(x) for x in value[:MAX_WINS]) if w > 0]
 
 
 def _int(value: Any) -> int:

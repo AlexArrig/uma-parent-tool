@@ -58,6 +58,9 @@ class Rental:
     main_blue: int
     main_pink: int
     main_green: int
+    main_wins: list[int] = field(default_factory=list)
+    left_wins: list[int] = field(default_factory=list)
+    right_wins: list[int] = field(default_factory=list)
     white: frozenset[int] = field(init=False)
     main_white: frozenset[int] = field(init=False)
     main_white_stars: int = field(init=False)
@@ -91,6 +94,9 @@ class Rental:
             main_blue=_int(inh.get("main_blue_factors")),
             main_pink=_int(inh.get("main_pink_factors")),
             main_green=_int(inh.get("main_green_factors")),
+            main_wins=_int_list(inh.get("main_win_saddles"))[:128],
+            left_wins=_int_list(inh.get("left_win_saddles"))[:128],
+            right_wins=_int_list(inh.get("right_win_saddles"))[:128],
         )
 
 

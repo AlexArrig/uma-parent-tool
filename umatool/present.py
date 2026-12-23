@@ -6,6 +6,7 @@ from typing import Iterable
 
 from .gamedata import GameData
 from .roster import Parent, Veteran
+from .planner import Plan
 from .scoring import Match, Rental, combined_whites
 from .sparks import (
     BLUE,
@@ -134,6 +135,23 @@ def match(gd: GameData, m: Match) -> dict:
         "white_stars": m.white_stars,
         "lineage_white_count": len(m.lineage_white),
         "whites": white_list(gd, combined_whites(m.a.factors + b_factors)),
+    }
+
+
+def plan(gd: GameData, p: Plan) -> dict:
+    return {
+        **match(gd, p.match),
+        "trainee": {"chara_id": p.trainee, "name": gd.chara_name(p.trainee)},
+        "affinity": {
+            "total": p.affinity.total,
+            "parent_one": p.affinity.parent_one,
+            "parent_two": p.affinity.parent_two,
+            "parent_pair": p.affinity.parent_pair,
+            "race": p.affinity.race,
+        },
+        "alternatives": [
+            {"chara_id": t, "name": gd.chara_name(t), "affinity": total} for t, total in p.alternatives
+        ],
     }
 
 
