@@ -204,20 +204,31 @@ def scenario_stat(gd: GameData, s: ScenarioStat) -> dict:
     return {"scenario_id": s.scenario_id, "name": gd.scenario_name(s.scenario_id), **_group(gd, s)}
 
 
-def deck_stat(gd: GameData, d: DeckStat) -> dict:
+def _owned_lb(owned: dict[int, int] | None, card: int) -> int | None:
+    """The user's limit break for a card; ``None`` if not owned or not known."""
+    return None if owned is None else owned.get(card)
+
+
+def deck_stat(gd: GameData, d: DeckStat, owned: dict[int, int] | None = None) -> dict:
     return {
         "cards": [
-            {**gd.support_card(card), "limit_break": (d.limit_breaks or {}).get(card, 0)}
+            {
+                **gd.support_card(card),
+                "limit_break": (d.limit_breaks or {}).get(card, 0),
+                "owned_lb": _owned_lb(owned, card),
+            }
             for card in d.cards
         ],
+        "missing": len(d.missing),
         **_group(gd, d),
     }
 
 
-def card_stat(gd: GameData, c: CardStat) -> dict:
+def card_stat(gd: GameData, c: CardStat, owned: dict[int, int] | None = None) -> dict:
     return {
         **gd.support_card(c.card),
         "limit_break": c.limit_break,
+        "owned_lb": _owned_lb(owned, c.card),
         "baseline": round(c.baseline, 1),
         "delta": round(c.adjusted - c.baseline, 1),
         **_group(gd, c),

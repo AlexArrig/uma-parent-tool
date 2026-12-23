@@ -22,6 +22,11 @@ Cards are also ranked one by one within a scenario: the runs that used a card,
 by the same adjusted mean. Decks repeat little, cards a lot, so this is the
 steadier signal; it still shows association, not cause.
 
+With the user's owned cards (UmaDump's ``support_card_data.json``) the decks
+shown are the ones they can build: at most ``BORROWABLE`` card missing, since
+a career can borrow one card from a friend (and one of the six in a past run
+often was a friend's).
+
 This describes what worked in the user's history; it can't know cards the
 user owns but never used, nor which card of a deck was a friend's.
 """
@@ -39,6 +44,7 @@ DECK_WEIGHT = 3      # K for decks: pull towards the scenario mean
 CARD_WEIGHT = 5      # K for single cards (single-run cards are noisy)
 TRAINEE_WEIGHT = 3   # K for one uma's offset and per-scenario part
 FEW_RUNS = 5         # fewer runs than this is flagged as little data
+BORROWABLE = 1       # cards of a deck that can come from a friend
 
 
 @dataclass
@@ -72,6 +78,7 @@ class ScenarioStat(Group):
 class DeckStat(Group):
     cards: tuple[int, ...] = ()  # sorted support card IDs
     limit_breaks: dict[int, int] | None = None  # highest limit break seen per card
+    missing: tuple[int, ...] = ()  # cards of the deck the user doesn't own (owned cards known)
 
 
 @dataclass
@@ -135,9 +142,17 @@ def _scenario_runs(veterans: list[Veteran], scenario_id: int) -> list[Veteran]:
 
 
 def deck_ranking(
-    veterans: list[Veteran], scenario_id: int, limit: int = 5, prior: float | None = None
+    veterans: list[Veteran],
+    scenario_id: int,
+    limit: int = 5,
+    prior: float | None = None,
+    owned: dict[int, int] | None = None,
 ) -> list[DeckStat]:
-    """Decks used in a scenario, pulled towards ``prior`` (default: the mean of these runs)."""
+    """Decks used in a scenario, pulled towards ``prior`` (default: the mean of these runs).
+
+    With ``owned`` (card -> limit break), only decks missing at most
+    ``BORROWABLE`` cards are kept, and each records which cards are missing.
+    """
     runs = _scenario_runs(veterans, scenario_id)
     if not runs:
         return []
@@ -152,12 +167,16 @@ def deck_ranking(
         for v in vs:
             for card, lb in v.deck:
                 limit_breaks[card] = max(lb, limit_breaks.get(card, 0))
+        missing = tuple(c for c in cards if owned is not None and c not in owned)
+        if len(missing) > BORROWABLE:
+            continue
         decks.append(
             DeckStat(
                 runs=vs,
                 adjusted=_adjusted([len(v.main_white) for v in vs], prior, DECK_WEIGHT),
                 cards=cards,
                 limit_breaks=limit_breaks,
+                missing=missing,
             )
         )
     decks.sort(key=lambda d: (d.adjusted, len(d.runs), d.last_used), reverse=True)

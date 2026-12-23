@@ -43,6 +43,8 @@ As uma.moe computes inheritance odds: at each of the two inheritance events of a
 
 Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Each support card is also ranked on its own, by the runs that used it, as whites above or below the scenario average: decks repeat little, cards a lot, so this is the steadier hint (it shows association, not cause).
 
+Load also UmaDump's `support_card_data.json` (your support cards, optional; UmaDump writes it only while the game logs in) and the decks shown are the ones you can build: at most one card missing, to borrow from a friend. Cards you don't own, or own at a lower limit break than in the run, are marked.
+
 You can narrow all of this to one uma: choose it in "Runs of", in "Uma to train", or with "Its decks" on a plan. Its expected whites in a scenario are your average there, plus how that uma does in general compared with your average, plus what its own runs there add, so a uma that is weak everywhere isn't sent to a scenario it ran only once.
 
 Only cards you have used appear, and one of the six may have been a friend's card.
@@ -71,6 +73,7 @@ umatool/
   planner.py         best plan: my veteran + rental + trainee
   odds.py            inheritance odds and expected inherited whites (uma.moe rules)
   career.py          best scenario and deck for whites, from the user's runs
+  collection.py      the user's own support cards (support_card_data.json)
   umamoe.py          uma.moe /api/v3/search client
   present.py         JSON for the browser
   routes.py          page + JSON API

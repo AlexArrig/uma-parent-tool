@@ -71,6 +71,9 @@ class GameData:
     def scenario_name(self, scenario_id: int) -> str:
         return SCENARIOS.get(int(scenario_id), f"Scenario {scenario_id}")
 
+    def knows_support_card(self, card_id: int) -> bool:
+        return int(card_id) in self.support_cards
+
     def support_card(self, card_id: int) -> dict:
         info = self.support_cards.get(int(card_id))
         if info is None:

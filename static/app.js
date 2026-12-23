@@ -3,6 +3,7 @@
 // Browser state. The compact roster lives in localStorage so it survives
 // reloads and server restarts; the server never stores it.
 const STORE_ROSTER = "upt.roster.v2";
+const STORE_CARDS = "upt.cards.v1";
 const STORE_API_KEY = "upt.apiKey";
 const LEGACY_API_KEY = "uma_api_key";
 const STORE_TAB = "upt.tab";
@@ -18,6 +19,7 @@ const state = {
     anchor: null,      // veteran fixed as one parent in local search
     career: null,      // last /api/career answer
     careerTrainee: 0,  // character the scenario/deck panel is narrowed to (0 = all umas)
+    owned: null,       // {cards: [[support card, limit break]], fileName, loadedAt} from support_card_data.json
 };
 
 // ---------- DOM helpers ----------
@@ -560,10 +562,21 @@ function wishlistBlock(p) {
 
 // ---------- Scenario and deck (from the user's own runs) ----------
 
+// With the owned cards loaded: "not owned", or the user's limit break when lower than in the run.
+function ownedNote(c) {
+    if (!state.career || !state.career.has_owned) return null;
+    if (c.owned_lb == null) return h("span", { class: "text-amber-300 font-semibold" }, " · not owned");
+    if (c.owned_lb < c.limit_break) return h("span", { class: "text-amber-300" }, ` · you have LB${c.owned_lb}`);
+    return null;
+}
+
 function supportChip(c) {
     const lb = c.limit_break != null ? ` · LB${c.limit_break}` : "";
-    return h("span", { class: "chip chip-support", title: c.title ? `[${c.title}] ${c.name}` : c.name },
-        `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")}${lb}`);
+    const notOwned = state.career && state.career.has_owned && c.owned_lb == null;
+    return h("span", {
+        class: "chip chip-support" + (notOwned ? " border-amber-500/60" : ""),
+        title: c.title ? `[${c.title}] ${c.name}` : c.name,
+    }, `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")}${lb}`, ownedNote(c));
 }
 
 function runsLine(g) {
@@ -605,7 +618,8 @@ function renderCards(data, scenarioId) {
             },
             `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")} · LB${c.limit_break}`,
             h("strong", { class: c.delta > 0 ? "text-emerald-300" : "text-slate-400" }, ` ${sign}${c.delta}`),
-            h("span", { class: "text-slate-500" }, ` (${c.runs})`));
+            h("span", { class: "text-slate-500" }, ` (${c.runs})`),
+            ownedNote(c));
         })),
         h("p", { class: "text-[11px] text-slate-500" },
             "Each card by the runs that used it: whites above (+) or below the scenario average, number of runs in brackets. ",
@@ -617,13 +631,22 @@ function renderDecks(data, scenarioId) {
     if (!data.has_decks) {
         return h("p", { class: "text-xs text-amber-300" }, "Load your file again to see the decks of your runs.");
     }
-    if (!decks.length) return h("p", { class: "text-xs text-slate-500" }, "No decks recorded for this scenario.");
+    if (!decks.length) {
+        return h("p", { class: "text-xs text-slate-500" }, data.has_owned
+            ? "None of your decks in this scenario can be built with the cards you own (at most one borrowed)."
+            : "No decks recorded for this scenario.");
+    }
     return h("div", { class: "space-y-3" }, decks.slice(0, 3).map((d, i) =>
         h("div", { class: "rounded-lg border border-slate-800 p-3 space-y-2" + (i === 0 ? " border-purple-800/70" : "") },
             h("div", { class: "flex flex-wrap items-center gap-2 text-xs" },
                 h("span", { class: "text-slate-500 font-bold" }, `Deck ${i + 1}`),
                 i === 0 ? h("span", { class: "badge" }, "Recommended") : null,
-                d.few_runs ? h("span", { class: "text-amber-400/80", title: "Few runs: less reliable" }, "few runs") : null),
+                d.few_runs ? h("span", { class: "text-amber-400/80", title: "Few runs: less reliable" }, "few runs") : null,
+                data.has_owned
+                    ? (d.missing
+                        ? h("span", { class: "text-amber-300" }, "borrow the card you don't own from a friend")
+                        : h("span", { class: "text-emerald-300" }, "you own all six"))
+                    : null),
             h("div", { class: "chips" }, d.cards.map(supportChip)),
             h("div", { class: "text-[11px] text-slate-400" }, runsLine(d)))));
 }
@@ -703,9 +726,68 @@ function maybeLoadCareer() {
 }
 
 async function loadCareer() {
-    const data = await api("/api/career", { json: { roster: state.roster, trainee: state.careerTrainee || null } });
+    const data = await api("/api/career", { json: {
+        roster: state.roster,
+        trainee: state.careerTrainee || null,
+        owned_cards: state.owned ? state.owned.cards : null,
+    } });
     state.career = data;
     renderCareer(data);
+}
+
+// ---------- Owned support cards (support_card_data.json) ----------
+
+function updateCardsStatus() {
+    const o = state.owned;
+    $("cards-status").textContent = o
+        ? `● ${o.cards.length} support cards from ${o.fileName} (${new Date(o.loadedAt).toLocaleString()})`
+        : "No support cards loaded: decks are shown whatever cards you own.";
+    $("cards-status").classList.toggle("text-emerald-400", Boolean(o));
+    $("cards-clear").classList.toggle("hidden", !o);
+}
+
+function restoreCards() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(STORE_CARDS) || "null");
+        state.owned = stored && Array.isArray(stored.cards) ? stored : null;
+    } catch {
+        state.owned = null;
+    }
+    updateCardsStatus();
+}
+
+function reloadCareerIfShown() {
+    if (state.roster && !$("plan-career").classList.contains("hidden")) {
+        loadCareer().catch((e) => showMessage(e.message));
+    }
+}
+
+async function uploadCards(event) {
+    event.preventDefault();
+    const file = $("cards-file").files[0];
+    if (!file) {
+        showMessage("Choose a support_card_data.json file first.");
+        return;
+    }
+    await withBusy($("cards-btn"), async () => {
+        const form = new FormData();
+        form.append("file", file);
+        const data = await api("/api/cards/parse", { form });
+        state.owned = { cards: data.cards, fileName: file.name, loadedAt: new Date().toISOString() };
+        localStorage.setItem(STORE_CARDS, JSON.stringify(state.owned));
+        updateCardsStatus();
+        const unknown = data.unknown.length ? ` ${data.unknown.length} of them have no name yet.` : "";
+        showMessage(`Loaded ${data.cards.length} support cards.${unknown}`, "ok");
+        reloadCareerIfShown();
+    });
+}
+
+function clearCards() {
+    localStorage.removeItem(STORE_CARDS);
+    state.owned = null;
+    $("cards-file").value = "";
+    updateCardsStatus();
+    reloadCareerIfShown();
 }
 
 async function runPlan() {
@@ -785,6 +867,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);
+    $("cards-form").addEventListener("submit", uploadCards);
+    $("cards-clear").addEventListener("click", clearCards);
+    restoreCards();
     // Choosing the uma to train narrows the scenario/deck panel to its runs.
     $("plan-trainee").addEventListener("change", () => {
         state.careerTrainee = Number($("plan-trainee").value) || 0;

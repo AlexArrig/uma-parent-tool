@@ -12,6 +12,7 @@ from werkzeug.exceptions import HTTPException
 from . import present, umamoe
 from .affinity import Affinity
 from .gamedata import GameData
+from . import collection
 from .career import (
     card_ranking,
     deck_ranking,
@@ -190,6 +191,7 @@ def career():
     """
     body = _body()
     roster = from_compact(body.get("roster"))
+    owned = collection.from_compact(body.get("owned_cards"))
     trainee = _int(body.get("trainee"))
     gd = _gd()
     priors = scenario_priors(roster)
@@ -212,20 +214,41 @@ def career():
         scenarios=[present.scenario_stat(gd, s) for s in scenarios],
         decks={
             str(s.scenario_id): [
-                present.deck_stat(gd, d)
-                for d in deck_ranking(runs, s.scenario_id, prior=baselines.get(s.scenario_id))
+                present.deck_stat(gd, d, owned)
+                for d in deck_ranking(
+                    runs, s.scenario_id, prior=baselines.get(s.scenario_id), owned=owned
+                )
             ]
             for s in scenarios
         },
         cards={
             str(s.scenario_id): [
-                present.card_stat(gd, c)
+                present.card_stat(gd, c, owned)
                 for c in card_ranking(runs, s.scenario_id, prior=baselines.get(s.scenario_id))
             ]
             for s in scenarios
         },
         trainees=trainees,
         has_decks=any(v.deck for v in roster),
+        has_owned=owned is not None,
+    )
+
+
+@bp.post("/api/cards/parse")
+def cards_parse():
+    """The user's owned support cards, from UmaDump's support_card_data.json."""
+    file = request.files.get("file")
+    if file is None or not file.filename:
+        raise RosterError("Choose a support_card_data.json file first.")
+    try:
+        raw = json.load(file.stream)
+    except (ValueError, UnicodeDecodeError) as e:
+        raise RosterError("The file is not valid JSON.") from e
+    owned = collection.parse_support_cards(raw)
+    gd = _gd()
+    return jsonify(
+        cards=collection.to_compact(owned),
+        unknown=sorted(card for card in owned if not gd.knows_support_card(card)),
     )
 
 
