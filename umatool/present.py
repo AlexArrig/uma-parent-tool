@@ -6,6 +6,7 @@ from typing import Iterable
 
 from .gamedata import GameData
 from .roster import Parent, Veteran
+from .career import FEW_RUNS, DeckStat, ScenarioStat
 from .planner import Plan
 from .scoring import Match, Rental, combined_whites
 from .sparks import (
@@ -152,6 +153,33 @@ def plan(gd: GameData, p: Plan) -> dict:
         "alternatives": [
             {"chara_id": t, "name": gd.chara_name(t), "affinity": total} for t, total in p.alternatives
         ],
+    }
+
+
+def _group(gd: GameData, g) -> dict:
+    best = g.best_run
+    return {
+        "runs": len(g.runs),
+        "few_runs": len(g.runs) < FEW_RUNS,
+        "average": round(g.average, 1),
+        "adjusted": round(g.adjusted, 1),
+        "best": len(best.main_white),
+        "best_run": {"id": best.id, "name": gd.chara_name(best.card_id), "created": best.created[:10]},
+        "last_used": g.last_used[:10],
+    }
+
+
+def scenario_stat(gd: GameData, s: ScenarioStat) -> dict:
+    return {"scenario_id": s.scenario_id, "name": gd.scenario_name(s.scenario_id), **_group(gd, s)}
+
+
+def deck_stat(gd: GameData, d: DeckStat) -> dict:
+    return {
+        "cards": [
+            {**gd.support_card(card), "limit_break": (d.limit_breaks or {}).get(card, 0)}
+            for card in d.cards
+        ],
+        **_group(gd, d),
     }
 
 

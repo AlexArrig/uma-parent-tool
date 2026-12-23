@@ -1,4 +1,4 @@
-"""Refresh data/sparks.json, characters.json and affinity.json from uma.moe's public resources.
+"""Refresh the game tables in data/ from uma.moe's public resources.
 
 uma.moe publishes the Global game tables it extracts from the game's master
 database, listed in https://uma.moe/resources/en/manifest.json. Run this when
@@ -65,6 +65,18 @@ def main() -> int:
         if chara_id.isdigit() and (info.get("name_en") or info.get("name"))
     }
 
+    supports = fetch_json(artifact_url(manifest, "support-cards-db.json"))
+    support_cards = {
+        str(c["id"]): {
+            "name": c.get("name_en") or c.get("character_name") or c.get("name"),
+            "title": c.get("title_en") or "",
+            "type": c.get("type") or "",
+            "rarity": c.get("rarity") or 0,
+        }
+        for c in sorted(supports, key=lambda c: int(c["id"]))
+        if str(c.get("id", "")).isdigit() and (c.get("name_en") or c.get("character_name") or c.get("name"))
+    }
+
     affinity = fetch_json(artifact_url(manifest, "affinity.json"))
     size = len(affinity["chars"])
     if len(affinity["aff2"]) < size**2 or len(affinity["aff3"]) < size**3:
@@ -84,6 +96,7 @@ def main() -> int:
     write(DATA_DIR / "g1_saddles.json", {**source, "g1_saddle_groups": dict(sorted(g1_saddles.items(), key=lambda kv: int(kv[0])))})
     write(DATA_DIR / "sparks.json", {**source, "sparks": sparks})
     write(DATA_DIR / "characters.json", {**source, "characters": characters})
+    write(DATA_DIR / "support_cards.json", {**source, "support_cards": support_cards})
     # Large (76^3 triples): written compact, one line.
     with open(DATA_DIR / "affinity.json", "w", encoding="utf-8") as f:
         json.dump(
@@ -94,7 +107,7 @@ def main() -> int:
         f.write("\n")
     print(
         f"game data {version}: {len(sparks)} sparks, {len(characters)} characters, "
-        f"affinity for {size} characters"
+        f"{len(support_cards)} support cards, affinity for {size} characters"
     )
     return 0
 

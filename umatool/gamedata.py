@@ -12,6 +12,34 @@ from pathlib import Path
 
 from .sparks import spark_base
 
+# Scenario names as uma.moe shows them (umamoe-frontend,
+# src/lib/game-data/scenarios.ts); not part of its published resources.
+SCENARIOS = {
+    1: "URA Finale",
+    2: "Unity Cup",
+    3: "Grand Concert",
+    4: "Trackblazer",
+    5: "Grandmasters",
+    6: "Project L'Arc",
+    7: "U.A.F.",
+    8: "Great Food Festival",
+    9: "Run! Mecha Umamusume",
+    10: "The Twinkle Legends",
+    11: "Design Your Island",
+    12: "The Everlasting Yukoma Hot Springs",
+    13: "Beyond Dreams",
+}
+SUPPORT_TYPES = {
+    "speed": "Speed",
+    "stamina": "Stamina",
+    "power": "Power",
+    "guts": "Guts",
+    "intelligence": "Wit",
+    "friend": "Friend",
+    "group": "Group",
+}
+RARITIES = {1: "R", 2: "SR", 3: "SSR"}
+
 
 class GameData:
     def __init__(self, data_dir: str | Path):
@@ -21,6 +49,9 @@ class GameData:
 
         self.version: str = sparks.get("game_version", "unknown")
         self.base_names: dict[int, str] = {int(k): v for k, v in sparks["sparks"].items()}
+        supports_path = data_dir / "support_cards.json"
+        supports = _load(supports_path) if supports_path.exists() else {"support_cards": {}}
+        self.support_cards: dict[int, dict] = {int(k): v for k, v in supports["support_cards"].items()}
         self.chara_names: dict[int, str] = {}
         self.outfits: dict[int, dict[str, str]] = {}
         for chara_id, info in characters["characters"].items():
@@ -36,6 +67,21 @@ class GameData:
 
     def knows_chara(self, card_or_chara_id: int | None) -> bool:
         return chara_id_of(card_or_chara_id) in self.chara_names
+
+    def scenario_name(self, scenario_id: int) -> str:
+        return SCENARIOS.get(int(scenario_id), f"Scenario {scenario_id}")
+
+    def support_card(self, card_id: int) -> dict:
+        info = self.support_cards.get(int(card_id))
+        if info is None:
+            return {"id": card_id, "name": f"Support card #{card_id}", "title": "", "type": "", "rarity": ""}
+        return {
+            "id": card_id,
+            "name": info["name"],
+            "title": info.get("title", ""),
+            "type": SUPPORT_TYPES.get(info.get("type", ""), info.get("type", "")),
+            "rarity": RARITIES.get(info.get("rarity"), ""),
+        }
 
     def spark_name(self, factor_id: int) -> str:
         return self.base_name(spark_base(int(factor_id)))

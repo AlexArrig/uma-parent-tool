@@ -11,6 +11,7 @@ from werkzeug.exceptions import HTTPException
 from . import present, umamoe
 from .affinity import Affinity
 from .gamedata import GameData
+from .career import deck_ranking, scenario_ranking
 from .planner import best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
 from .scoring import BlueFilter, Rental, filter_veterans, local_pairs, rental_matches
@@ -109,6 +110,22 @@ def pairs_rental():
         results=[present.match(gd, m) for m in matches],
         rentals_scanned=len(rentals),
         veterans_considered=len(veterans),
+    )
+
+
+@bp.post("/api/career")
+def career():
+    """Best scenario and decks for the most whites, from the user's own runs."""
+    roster = from_compact(_body().get("roster"))
+    gd = _gd()
+    scenarios = scenario_ranking(roster)
+    return jsonify(
+        scenarios=[present.scenario_stat(gd, s) for s in scenarios],
+        decks={
+            str(s.scenario_id): [present.deck_stat(gd, d) for d in deck_ranking(roster, s.scenario_id)]
+            for s in scenarios
+        },
+        has_decks=any(v.deck for v in roster),
     )
 
 

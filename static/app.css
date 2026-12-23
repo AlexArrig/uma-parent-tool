@@ -118,3 +118,9 @@ details[open] > summary::before { content: "▾ "; }
 .scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 4px; }
 .scroll::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.4); border-radius: 4px; }
 .scroll::-webkit-scrollbar-thumb:hover { background: rgba(147, 51, 234, 0.8); }
+
+.chip-support {
+    background: rgb(30 41 59 / 0.7);
+    border-color: rgb(71 85 105 / 0.8);
+    color: rgb(226 232 240);
+}

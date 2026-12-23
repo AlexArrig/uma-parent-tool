@@ -225,6 +225,7 @@ async function uploadRoster(event) {
         renderRoster();
         clearResults();
         showMessage(`Loaded ${data.roster.length} veterans.`, "ok");
+        maybeLoadCareer();
     });
 }
 
@@ -385,6 +386,8 @@ function clearResults() {
     $("local-results").replaceChildren();
     $("rental-results").replaceChildren();
     $("plan-results").replaceChildren();
+    $("plan-career").replaceChildren();
+    $("plan-career").classList.add("hidden");
     $("local-info").textContent = "";
     $("rental-info").textContent = "";
     $("plan-info").textContent = "";
@@ -417,9 +420,102 @@ async function runRental() {
     });
 }
 
+// ---------- Scenario and deck (from the user's own runs) ----------
+
+function supportChip(c) {
+    const lb = c.limit_break != null ? ` · LB${c.limit_break}` : "";
+    return h("span", { class: "chip chip-support", title: c.title ? `[${c.title}] ${c.name}` : c.name },
+        `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")}${lb}`);
+}
+
+function runsLine(g) {
+    return `${g.runs} run${g.runs === 1 ? "" : "s"} · avg ${g.average} whites · best ${g.best} ` +
+        `(${g.best_run.name}, ${g.best_run.created}) · last used ${g.last_used}`;
+}
+
+function renderDecks(data, scenarioId) {
+    const decks = data.decks[String(scenarioId)] || [];
+    if (!data.has_decks) {
+        return h("p", { class: "text-xs text-amber-300" }, "Load your file again to see the decks of your runs.");
+    }
+    if (!decks.length) return h("p", { class: "text-xs text-slate-500" }, "No decks recorded for this scenario.");
+    return h("div", { class: "space-y-3" }, decks.slice(0, 3).map((d, i) =>
+        h("div", { class: "rounded-lg border border-slate-800 p-3 space-y-2" + (i === 0 ? " border-purple-800/70" : "") },
+            h("div", { class: "flex flex-wrap items-center gap-2 text-xs" },
+                h("span", { class: "text-slate-500 font-bold" }, `Deck ${i + 1}`),
+                i === 0 ? h("span", { class: "badge" }, "Recommended") : null,
+                d.few_runs ? h("span", { class: "text-amber-400/80", title: "Few runs: less reliable" }, "few runs") : null),
+            h("div", { class: "chips" }, d.cards.map(supportChip)),
+            h("div", { class: "text-[11px] text-slate-400" }, runsLine(d)))));
+}
+
+function renderCareer(data) {
+    const box = $("plan-career");
+    box.classList.remove("hidden");
+    if (!data.scenarios.length) {
+        box.replaceChildren(h("p", { class: "text-xs text-slate-500" }, "No scenario recorded in your runs."));
+        return;
+    }
+    let selected = data.scenarios[0].scenario_id;
+    const decksBox = h("div", {});
+    const rows = data.scenarios.map((sc, i) => {
+        const row = h("tr", { class: "cursor-pointer hover:bg-slate-800/60", "data-id": sc.scenario_id },
+            h("td", { class: "py-1.5 pr-3" },
+                h("span", { class: "font-semibold text-slate-200" }, sc.name),
+                i === 0 ? h("span", { class: "badge ml-2" }, "Best") : null,
+                sc.few_runs ? h("span", { class: "ml-2 text-amber-400/80 text-[11px]" }, "few runs") : null),
+            h("td", { class: "py-1.5 pr-3 text-right" }, sc.runs),
+            h("td", { class: "py-1.5 pr-3 text-right font-semibold text-purple-300" }, sc.average),
+            h("td", { class: "py-1.5 pr-3 text-right" }, sc.best),
+            h("td", { class: "py-1.5 text-right text-slate-500" }, sc.last_used));
+        row.addEventListener("click", () => select(sc.scenario_id));
+        return row;
+    });
+    function select(id) {
+        selected = id;
+        for (const row of rows) row.classList.toggle("bg-purple-950/50", Number(row.dataset.id) === id);
+        const sc = data.scenarios.find((x) => x.scenario_id === id);
+        decksBox.replaceChildren(
+            h("h3", { class: "text-sm font-semibold text-slate-300 mb-2" }, `Your best decks in ${sc.name}`),
+            renderDecks(data, id));
+    }
+    box.replaceChildren(
+        h("h2", { class: "text-base font-bold text-pink-300" }, "Scenario and deck for the most whites"),
+        h("p", { class: "text-[11px] text-slate-500" },
+            "From your own runs: whites on the veteran each run produced. Scenarios and decks with few runs are ranked by an ",
+            "average pulled towards the overall one, so a single lucky run doesn't win. Click a scenario to see its decks."),
+        h("div", { class: "overflow-x-auto" },
+            h("table", { class: "w-full text-xs" },
+                h("thead", {}, h("tr", { class: "text-slate-500 text-left" },
+                    h("th", { class: "font-medium pb-1" }, "Scenario"),
+                    h("th", { class: "font-medium pb-1 text-right pr-3" }, "Runs"),
+                    h("th", { class: "font-medium pb-1 text-right pr-3" }, "Avg whites"),
+                    h("th", { class: "font-medium pb-1 text-right pr-3" }, "Best"),
+                    h("th", { class: "font-medium pb-1 text-right" }, "Last run"))),
+                h("tbody", {}, rows))),
+        decksBox,
+        h("p", { class: "text-[11px] text-slate-500" },
+            "Only cards you have used in a run appear, with the highest limit break seen. One of the six may have been a friend's card."));
+    select(selected);
+}
+
+// Shown as soon as the Best plan tab is open with a roster: it needs no API key.
+function maybeLoadCareer() {
+    const onPlan = localStorage.getItem(STORE_TAB) === "plan";
+    if (onPlan && state.roster && $("plan-career").classList.contains("hidden")) {
+        loadCareer().catch((e) => showMessage(e.message));
+    }
+}
+
+async function loadCareer() {
+    const data = await api("/api/career", { json: { roster: state.roster } });
+    renderCareer(data);
+}
+
 async function runPlan() {
     await withBusy($("plan-run"), async () => {
         requireRoster();
+        await loadCareer();
         if (!apiKey()) throw new Error("Save your uma.moe API key first, in the box at the top of the page.");
         const body = {
             ...pairOptions(),
@@ -464,6 +560,7 @@ function switchTab(name) {
     }
     $("pair-filters").classList.toggle("hidden", name === "roster");
     localStorage.setItem(STORE_TAB, name);
+    maybeLoadCareer();
 }
 
 // ---------- Init ----------
@@ -499,6 +596,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateRosterStatus();
         try {
             await refreshVeterans();
+            maybeLoadCareer();
         } catch (e) {
             showMessage(`Your saved roster could not be read (${e.message}). Load the file again.`);
         }

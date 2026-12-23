@@ -30,6 +30,7 @@ from .sparks import (
 MAX_VETERANS = 3000
 MAX_FACTORS = 64
 MAX_WINS = 128
+MAX_DECK = 6
 STAT_KEYS = ("speed", "stamina", "power", "guts", "wiz")
 
 
@@ -63,6 +64,8 @@ class Veteran:
     factors: list[int] = field(default_factory=list)
     parents: list[Parent] = field(default_factory=list)
     wins: list[int] = field(default_factory=list)  # win_saddle_id_array, for race affinity
+    # support_card_list: (support card ID, limit break) in deck order; may include a friend's card.
+    deck: list[tuple[int, int]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.lineage_factors: list[int] = list(self.factors)
@@ -96,6 +99,7 @@ class Veteran:
             "created": self.created,
             "factors": self.factors,
             "wins": self.wins,
+            "deck": [[card, lb] for card, lb in self.deck],
             "parents": [
                 {
                     "position": p.position,
@@ -163,6 +167,7 @@ def from_compact(data: Any) -> list[Veteran]:
                 factors=_factor_list(item.get("factors")),
                 parents=parents[:2],
                 wins=_win_list(item.get("wins")),
+                deck=_deck(item.get("deck")),
             )
         )
     return veterans
@@ -241,6 +246,15 @@ def _parse_veteran(v: dict, by_trained_id: dict[int, dict]) -> Veteran | None:
         factors=factors,
         parents=parents,
         wins=_win_list(v.get("win_saddle_id_array")),
+        deck=_deck(
+            [
+                [c.get("support_card_id"), c.get("limit_break_count")]
+                for c in sorted(
+                    (c for c in v.get("support_card_list") or [] if isinstance(c, dict)),
+                    key=lambda c: _int(c.get("position")),
+                )
+            ]
+        ),
     )
 
 
@@ -257,6 +271,19 @@ def _factor_list(value: Any) -> list[int]:
     if not isinstance(value, list):
         return []
     return [f for f in (_int(x) for x in value[:MAX_FACTORS]) if f > 0]
+
+
+def _deck(value: Any) -> list[tuple[int, int]]:
+    if not isinstance(value, list):
+        return []
+    deck = []
+    for entry in value[:MAX_DECK]:
+        if isinstance(entry, (list, tuple)) and entry:
+            card = _int(entry[0])
+            lb = _int(entry[1]) if len(entry) > 1 else 0
+            if card > 0:
+                deck.append((card, max(0, min(lb, 4))))
+    return deck
 
 
 def _win_list(value: Any) -> list[int]:

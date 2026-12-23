@@ -1,0 +1,3144 @@
+{
+ "source": "https://uma.moe/resources/en/manifest.json",
+ "game_version": "1.36.0-10009000-1d8684edb174",
+ "support_cards": {
+  "10001": {
+   "name": "Special Week",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10002": {
+   "name": "Silence Suzuka",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10003": {
+   "name": "Tokai Teio",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10004": {
+   "name": "Maruzensky",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10005": {
+   "name": "Oguri Cap",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10006": {
+   "name": "Gold Ship",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10007": {
+   "name": "Vodka",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10008": {
+   "name": "Taiki Shuttle",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10009": {
+   "name": "Grass Wonder",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10010": {
+   "name": "Mejiro McQueen",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10011": {
+   "name": "El Condor Pasa",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10012": {
+   "name": "T.M. Opera O",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10013": {
+   "name": "Symboli Rudolf",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10014": {
+   "name": "Seiun Sky",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10015": {
+   "name": "Rice Shower",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10016": {
+   "name": "Winning Ticket",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10017": {
+   "name": "Gold City",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10018": {
+   "name": "Sakura Bakushin O",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10019": {
+   "name": "Super Creek",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10020": {
+   "name": "Haru Urara",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10021": {
+   "name": "Tazuna Hayakawa",
+   "title": "Tracen Academy",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10022": {
+   "name": "Trainer Kiryuin",
+   "title": "Tracen Academy",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10023": {
+   "name": "Daiwa Scarlet",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10024": {
+   "name": "Hishi Amazon",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10025": {
+   "name": "Air Groove",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10026": {
+   "name": "Agnes Digital",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10027": {
+   "name": "Tamamo Cross",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10028": {
+   "name": "Fine Motion",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10029": {
+   "name": "Biwa Hayahide",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10030": {
+   "name": "Mayano Top Gun",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10031": {
+   "name": "Manhattan Cafe",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10032": {
+   "name": "Mihono Bourbon",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10033": {
+   "name": "Mejiro Ryan",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10034": {
+   "name": "Yukino Bijin",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10035": {
+   "name": "Ines Fujin",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10036": {
+   "name": "Agnes Tachyon",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10037": {
+   "name": "Air Shakur",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10038": {
+   "name": "Eishin Flash",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10039": {
+   "name": "Smart Falcon",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10040": {
+   "name": "Narita Taishin",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10041": {
+   "name": "Nishino Flower",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10042": {
+   "name": "Biko Pegasus",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10043": {
+   "name": "Marvelous Sunday",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10044": {
+   "name": "Matikanefukukitaru",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10045": {
+   "name": "Meisho Doto",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10046": {
+   "name": "Mejiro Dober",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10047": {
+   "name": "Nice Nature",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10048": {
+   "name": "King Halo",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10049": {
+   "name": "Fuji Kiseki",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10050": {
+   "name": "Sweep Tosho",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10051": {
+   "name": "Twin Turbo",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10052": {
+   "name": "Daitaku Helios",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10053": {
+   "name": "Ikuno Dictus",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10054": {
+   "name": "Mejiro Palmer",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10055": {
+   "name": "Kitasan Black",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10056": {
+   "name": "Satono Diamond",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10057": {
+   "name": "Matikanetannhauser",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10058": {
+   "name": "Yaeno Muteki",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10059": {
+   "name": "Zenno Rob Roy",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10060": {
+   "name": "Riko Kashimoto",
+   "title": "Tracen Academy",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10061": {
+   "name": "Seeking the Pearl",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10062": {
+   "name": "Sakura Chiyono O",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10063": {
+   "name": "Kawakami Princess",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10064": {
+   "name": "Hishi Akebono",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10065": {
+   "name": "Bamboo Memory",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10066": {
+   "name": "Shinko Windy",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10067": {
+   "name": "Nakayama Festa",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10068": {
+   "name": "Inari One",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10069": {
+   "name": "Mejiro Ardan",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10070": {
+   "name": "Tosen Jordan",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10071": {
+   "name": "Sirius Symboli",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10072": {
+   "name": "Narita Brian",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10073": {
+   "name": "Curren Chan",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10074": {
+   "name": "Sasami Anshinzawa",
+   "title": "Acupuncturist",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10075": {
+   "name": "Admire Vega",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10076": {
+   "name": "Mejiro Bright",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10077": {
+   "name": "Narita Top Road",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10078": {
+   "name": "Mr. C.B.",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10079": {
+   "name": "Daiichi Ruby",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10080": {
+   "name": "K.S.Miracle",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10081": {
+   "name": "Tsurumaru Tsuyoshi",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10082": {
+   "name": "Symboli Kris S",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10083": {
+   "name": "Light Hello",
+   "title": "Event Producer",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10084": {
+   "name": "Tanino Gimlet",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10085": {
+   "name": "Sakura Laurel",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10086": {
+   "name": "Yamanin Zephyr",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10087": {
+   "name": "Aston Machan",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10088": {
+   "name": "Mejiro Ramonu",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10089": {
+   "name": "Jungle Pocket",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10090": {
+   "name": "Hokko Tarumae",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10091": {
+   "name": "Katsuragi Ace",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10092": {
+   "name": "Copano Rickey",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10093": {
+   "name": "Wonder Acute",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10094": {
+   "name": "Mei Sadake",
+   "title": "URA Staff",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10095": {
+   "name": "Tap Dance City",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10096": {
+   "name": "Still in Love",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10097": {
+   "name": "Verxina",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10098": {
+   "name": "Sounds of Earth",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10099": {
+   "name": "Vivlos",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10100": {
+   "name": "Royce and Royce",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10101": {
+   "name": "Duramente",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10102": {
+   "name": "North Flight",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10103": {
+   "name": "Orfevre",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10104": {
+   "name": "Ryoka Tsurugi",
+   "title": "Producer",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10105": {
+   "name": "Cheval Grand",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10106": {
+   "name": "Neo Universe",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10107": {
+   "name": "Hishi Miracle",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10108": {
+   "name": "Dantsu Flame",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10109": {
+   "name": "Director Akikawa",
+   "title": "Tracen Academy",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10110": {
+   "name": "Espoir City",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10111": {
+   "name": "Bubble Gum Fellow",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10113": {
+   "name": "Gentildonna",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10114": {
+   "name": "Rhein Kraft",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10115": {
+   "name": "Cesario",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10116": {
+   "name": "Blast One Piece",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10117": {
+   "name": "No Reason",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10118": {
+   "name": "Buena Vista",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10119": {
+   "name": "Dream Journey",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10120": {
+   "name": "Daring Tact",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10121": {
+   "name": "Daring Heart",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10122": {
+   "name": "Almond Eye",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10123": {
+   "name": "Lucky Lilac",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10124": {
+   "name": "Gran Alegria",
+   "title": "Tracen Academy",
+   "type": "power",
+   "rarity": 1
+  },
+  "10125": {
+   "name": "Transcend",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10126": {
+   "name": "Curren Bouquetd'or",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10127": {
+   "name": "Air Messiah",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10128": {
+   "name": "Tucker Brine",
+   "title": "Island Project Leader",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10129": {
+   "name": "Fusaichi Pandora",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10131": {
+   "name": "Win Variation",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10132": {
+   "name": "Stay Gold",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10133": {
+   "name": "Admire Groove",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10134": {
+   "name": "Chrono Genesis",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10135": {
+   "name": "Calstone Light O",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10136": {
+   "name": "Durandal",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10137": {
+   "name": "Sakura Chitose O",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "10138": {
+   "name": "Kenko Hoshina",
+   "title": "Yukoma Inn Proprietress",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10139": {
+   "name": "Fenomeno",
+   "title": "Tracen Academy",
+   "type": "stamina",
+   "rarity": 1
+  },
+  "10140": {
+   "name": "Forever Young",
+   "title": "Tracen Academy",
+   "type": "intelligence",
+   "rarity": 1
+  },
+  "10141": {
+   "name": "Casino Drive",
+   "title": "Head of DREAMS",
+   "type": "friend",
+   "rarity": 1
+  },
+  "10142": {
+   "name": "Red Desire",
+   "title": "Tracen Academy",
+   "type": "guts",
+   "rarity": 1
+  },
+  "10143": {
+   "name": "Victoire Pisa",
+   "title": "Tracen Academy",
+   "type": "speed",
+   "rarity": 1
+  },
+  "20001": {
+   "name": "Fuji Kiseki",
+   "title": "Well, Look Who's Home",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20002": {
+   "name": "Daiwa Scarlet",
+   "title": "Nothing Hard Work Can't Solve!",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20003": {
+   "name": "Hishi Amazon",
+   "title": "Reach the Top!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20004": {
+   "name": "Air Groove",
+   "title": "Nothing Escapes the Vice Prez",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20005": {
+   "name": "Agnes Digital",
+   "title": "Digital's Recharge Station",
+   "type": "power",
+   "rarity": 2
+  },
+  "20006": {
+   "name": "Biwa Hayahide",
+   "title": "Trial Initiation",
+   "type": "power",
+   "rarity": 2
+  },
+  "20007": {
+   "name": "Mayano Top Gun",
+   "title": "Cute + Cute = ?",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20008": {
+   "name": "Manhattan Cafe",
+   "title": "My Solo Drawn to Raindrop Drums",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20009": {
+   "name": "Mihono Bourbon",
+   "title": "Pal-Assisted Training",
+   "type": "power",
+   "rarity": 2
+  },
+  "20010": {
+   "name": "Mejiro Ryan",
+   "title": "On and Off the Court",
+   "type": "power",
+   "rarity": 2
+  },
+  "20011": {
+   "name": "Yukino Bijin",
+   "title": "City Girl 101",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20012": {
+   "name": "Agnes Tachyon",
+   "title": "Experimental Studies on Subject A",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20013": {
+   "name": "Eishin Flash",
+   "title": "5:00 a.m.—Right on Schedule",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20014": {
+   "name": "Narita Taishin",
+   "title": "Poolside High Tides",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20015": {
+   "name": "Marvelous Sunday",
+   "title": "A Marvelous ☆ Plan",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20016": {
+   "name": "Matikanefukukitaru",
+   "title": "Fate's Forecast",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20017": {
+   "name": "Meisho Doto",
+   "title": "Fighting for Fortune",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20018": {
+   "name": "Mejiro Dober",
+   "title": "Ignore the Stares",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20019": {
+   "name": "Nice Nature",
+   "title": "It's Just Water",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20020": {
+   "name": "King Halo",
+   "title": "First-Rate Plan",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20021": {
+   "name": "Trainer Kiryuin",
+   "title": "Trainers' Teamwork",
+   "type": "friend",
+   "rarity": 2
+  },
+  "20022": {
+   "name": "Tamamo Cross",
+   "title": "Now Dat's What I Call Grilled Squid!",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20023": {
+   "name": "Sweep Tosho",
+   "title": "Lamplit Training of a Witch-to-Be",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20024": {
+   "name": "Daitaku Helios",
+   "title": "Let's Get This Party Lit!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20025": {
+   "name": "Ikuno Dictus",
+   "title": "Never Skip Warm-Ups",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20026": {
+   "name": "Nice Nature",
+   "title": "Messing Around",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20027": {
+   "name": "Nishino Flower",
+   "title": "Lifting Your Spirits",
+   "type": "power",
+   "rarity": 2
+  },
+  "20028": {
+   "name": "Zenno Rob Roy",
+   "title": "The Perfect Book for You",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20029": {
+   "name": "Seeking the Pearl",
+   "title": "The World's My Oyster",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20030": {
+   "name": "Ines Fujin",
+   "title": "You Earned It!",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20031": {
+   "name": "Shinko Windy",
+   "title": "///WARNING GATE///",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20032": {
+   "name": "Inari One",
+   "title": "Laughing through the Mud",
+   "type": "power",
+   "rarity": 2
+  },
+  "20033": {
+   "name": "El Condor Pasa",
+   "title": "Mud-Caked Compañero",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20034": {
+   "name": "Mejiro Ardan",
+   "title": "My Heart Will Go On",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20035": {
+   "name": "Tosen Jordan",
+   "title": "Turf as Nails",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20036": {
+   "name": "Mejiro Palmer",
+   "title": "There's Hope! ♪",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20037": {
+   "name": "Fine Motion",
+   "title": "Grma, Ramen ♪",
+   "type": "power",
+   "rarity": 2
+  },
+  "20038": {
+   "name": "Sirius Symboli",
+   "title": "The Brightest Star Shines On",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20039": {
+   "name": "Vodka",
+   "title": "An Annoying Supervisor",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20040": {
+   "name": "Mejiro Ryan",
+   "title": "Hot Hearts and Cool Drinks",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20041": {
+   "name": "Admire Vega",
+   "title": "Aim for the Brightest",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20042": {
+   "name": "Sakura Bakushin O",
+   "title": "The Perfect Morning Greeting!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20043": {
+   "name": "Special Week",
+   "title": "At the End of the Day",
+   "type": "power",
+   "rarity": 2
+  },
+  "20044": {
+   "name": "Curren Chan",
+   "title": "Cozy Cute Memory ♪",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20045": {
+   "name": "Smart Falcon",
+   "title": "Almost... an Umadol?! ♡",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20046": {
+   "name": "Sweep Tosho",
+   "title": "Reckless Witch Training",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20047": {
+   "name": "Tokai Teio",
+   "title": "Step! Smile! Wink!",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20048": {
+   "name": "Oguri Cap",
+   "title": "I Love You... Dear Food",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20049": {
+   "name": "Gold City",
+   "title": "Going for Gold",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20050": {
+   "name": "Seiun Sky",
+   "title": "Bobbing with the Waves",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20051": {
+   "name": "K.S.Miracle",
+   "title": "The 3rd Miracle",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20052": {
+   "name": "Tsurumaru Tsuyoshi",
+   "title": "Go, Go! Tsuyoshi!",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20053": {
+   "name": "Narita Top Road",
+   "title": "Stop, Prez!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20054": {
+   "name": "T.M. Opera O",
+   "title": "Mighty Fotografia",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20055": {
+   "name": "Aston Machan",
+   "title": "A Clip to Keep Your Heart Warm",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20056": {
+   "name": "Jungle Pocket",
+   "title": "Dead End: Blocking the Path",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20057": {
+   "name": "Mejiro Dober",
+   "title": "Gentle and Sleek",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20058": {
+   "name": "Symboli Rudolf",
+   "title": "Your Laugh After School",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20059": {
+   "name": "Agnes Tachyon",
+   "title": "Ah, Wonderful Saccharinity",
+   "type": "power",
+   "rarity": 2
+  },
+  "20060": {
+   "name": "Hishi Akebono",
+   "title": "Try a Sweet Swim Ring",
+   "type": "power",
+   "rarity": 2
+  },
+  "20061": {
+   "name": "Gold Ship",
+   "title": "Golshi's House Specialty",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20062": {
+   "name": "Maruzensky",
+   "title": "One Bomb Drive ♪",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20063": {
+   "name": "Silence Suzuka",
+   "title": "Summer Evening Shower",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20064": {
+   "name": "Copano Rickey",
+   "title": "Gods of Luck Are Early to Rise",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20065": {
+   "name": "Grass Wonder",
+   "title": "The Splendid Aftertaste of Good Tea",
+   "type": "power",
+   "rarity": 2
+  },
+  "20066": {
+   "name": "Kitasan Black",
+   "title": "The Helping Hero and the Little Witch",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20067": {
+   "name": "Taiki Shuttle",
+   "title": "Cuddly Night",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20068": {
+   "name": "Nice Nature",
+   "title": "The Best Gold Medal Ever",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20069": {
+   "name": "Matikanetannhauser",
+   "title": "Begone, Bad Vibes!?",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20070": {
+   "name": "Verxina",
+   "title": "Big Sister Troubles?",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20071": {
+   "name": "Royce and Royce",
+   "title": "The Strongest Can Be Built!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20072": {
+   "name": "Tanino Gimlet",
+   "title": "Polish the Gjallarhorn",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20073": {
+   "name": "Tosen Jordan",
+   "title": "Time Flies",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20074": {
+   "name": "Yaeno Muteki",
+   "title": "Protecting Innocent Eyes",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20075": {
+   "name": "Tap Dance City",
+   "title": "Cheers!",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20076": {
+   "name": "Air Shakur",
+   "title": "Roadside Feedback",
+   "type": "power",
+   "rarity": 2
+  },
+  "20077": {
+   "name": "Dantsu Flame",
+   "title": "Lotion Up, Shape Up!",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20078": {
+   "name": "Matikanefukukitaru",
+   "title": "Amulet Power for Good Fortune!",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20079": {
+   "name": "Marvelous Sunday",
+   "title": "Marvelous Vibes for All☆",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20080": {
+   "name": "Sakura Laurel",
+   "title": "Your Blossom Robe",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20081": {
+   "name": "North Flight",
+   "title": "Haute Couture, at Your Service!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20082": {
+   "name": "Bubble Gum Fellow",
+   "title": "Vanguard Splash!",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20083": {
+   "name": "Mejiro Ramonu",
+   "title": "Moonlit Beauty",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20084": {
+   "name": "Lucky Lilac",
+   "title": "When Joy Blooms",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20085": {
+   "name": "Mejiro McQueen",
+   "title": "Melon Whispers",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20086": {
+   "name": "Rice Shower",
+   "title": "\"The Blue Rose of Happiness\"",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20087": {
+   "name": "Daring Heart",
+   "title": "Daring Music",
+   "type": "power",
+   "rarity": 2
+  },
+  "20088": {
+   "name": "Curren Bouquetd'or",
+   "title": "A Bouquet of Joy, One Bloom at a Time",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20089": {
+   "name": "Kawakami Princess",
+   "title": "Our Princess Way",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20090": {
+   "name": "Biko Pegasus",
+   "title": "A Purr-fectly Cool Hero",
+   "type": "intelligence",
+   "rarity": 2
+  },
+  "20091": {
+   "name": "Sakura Chitose O",
+   "title": "Brewing Silence",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20092": {
+   "name": "Hokko Tarumae",
+   "title": "Hang In There, All the Way Home!",
+   "type": "power",
+   "rarity": 2
+  },
+  "20093": {
+   "name": "Mejiro Dober",
+   "title": "Warmth for You",
+   "type": "speed",
+   "rarity": 2
+  },
+  "20094": {
+   "name": "Satono Diamond",
+   "title": "Our Idea Notebook",
+   "type": "stamina",
+   "rarity": 2
+  },
+  "20095": {
+   "name": "Red Desire",
+   "title": "Fervent Yearning",
+   "type": "guts",
+   "rarity": 2
+  },
+  "20096": {
+   "name": "Taiki Shuttle",
+   "title": "Sushi-Go-Round!",
+   "type": "guts",
+   "rarity": 2
+  },
+  "30001": {
+   "name": "Special Week",
+   "title": "The Brightest Star in Japan!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30002": {
+   "name": "Silence Suzuka",
+   "title": "Beyond This Shining Moment",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30003": {
+   "name": "Tokai Teio",
+   "title": "Dream Big!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30004": {
+   "name": "Gold Ship",
+   "title": "Breakaway Battleship",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30005": {
+   "name": "Vodka",
+   "title": "Wild Rider",
+   "type": "power",
+   "rarity": 3
+  },
+  "30006": {
+   "name": "Grass Wonder",
+   "title": "Fairest Fleur",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30007": {
+   "name": "El Condor Pasa",
+   "title": "Champion's Passion",
+   "type": "power",
+   "rarity": 3
+  },
+  "30008": {
+   "name": "Seiun Sky",
+   "title": "Foolproof Plan",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30009": {
+   "name": "Tamamo Cross",
+   "title": "Split the Sky, White Lightning!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30010": {
+   "name": "Fine Motion",
+   "title": "Wave of Gratitude",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30011": {
+   "name": "Ines Fujin",
+   "title": "Watch My Star Fly!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30012": {
+   "name": "Winning Ticket",
+   "title": "BNWinner!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30013": {
+   "name": "Air Shakur",
+   "title": "7 More Centimeters",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30014": {
+   "name": "Gold City",
+   "title": "Run(my)way",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30015": {
+   "name": "Sakura Bakushin O",
+   "title": "Eat Fast! Yum Fast!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30016": {
+   "name": "Super Creek",
+   "title": "Piece of Mind",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30017": {
+   "name": "Smart Falcon",
+   "title": "My Umadol Way! ☆",
+   "type": "power",
+   "rarity": 3
+  },
+  "30018": {
+   "name": "Nishino Flower",
+   "title": "Even the Littlest Bud",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30019": {
+   "name": "Haru Urara",
+   "title": "Urara's Day Off!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30020": {
+   "name": "Biko Pegasus",
+   "title": "Double Carrot Punch!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30021": {
+   "name": "Tazuna Hayakawa",
+   "title": "Tracen Reception",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30022": {
+   "name": "Mejiro McQueen",
+   "title": "Your Team Ace",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30023": {
+   "name": "Rice Shower",
+   "title": "Showered in Joy",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30024": {
+   "name": "Oguri Cap",
+   "title": "Get Lots of Hugs for Me",
+   "type": "power",
+   "rarity": 3
+  },
+  "30025": {
+   "name": "Special Week",
+   "title": "The Setting Sun and Rising Stars",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30026": {
+   "name": "Twin Turbo",
+   "title": "Turbo Booooost!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30027": {
+   "name": "Mejiro Palmer",
+   "title": "Go Ahead and Laugh",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30028": {
+   "name": "Kitasan Black",
+   "title": "Fire at My Heels",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30029": {
+   "name": "Satono Diamond",
+   "title": "The Will to Overtake",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30030": {
+   "name": "Matikanetannhauser",
+   "title": "Just Keep Going",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30031": {
+   "name": "Yukino Bijin",
+   "title": "Hometown Cheers",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30032": {
+   "name": "Yaeno Muteki",
+   "title": "Fiery Discipline",
+   "type": "power",
+   "rarity": 3
+  },
+  "30033": {
+   "name": "Winning Ticket",
+   "title": "Dreams <I>Do</I> Come True!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30034": {
+   "name": "Rice Shower",
+   "title": "Happiness Just around the Bend",
+   "type": "power",
+   "rarity": 3
+  },
+  "30036": {
+   "name": "Riko Kashimoto",
+   "title": "Planned Perfection",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30037": {
+   "name": "Symboli Rudolf",
+   "title": "The Unequivocal Emperor",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30038": {
+   "name": "Sakura Chiyono O",
+   "title": "Peak Sakura Season",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30039": {
+   "name": "Kawakami Princess",
+   "title": "Princess Bride",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30040": {
+   "name": "Hishi Akebono",
+   "title": "Who Wants the First Bite?",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30041": {
+   "name": "Mejiro Dober",
+   "title": "My Thoughts, My Desires",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30042": {
+   "name": "Bamboo Memory",
+   "title": "Head-on Fight!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30043": {
+   "name": "Nakayama Festa",
+   "title": "43, 8, 1",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30044": {
+   "name": "Narita Brian",
+   "title": "Two Pieces",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30045": {
+   "name": "Sweep Tosho",
+   "title": "It's All Mine!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30046": {
+   "name": "Winning Ticket",
+   "title": "Full-Blown Tantrum",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30047": {
+   "name": "Daiwa Scarlet",
+   "title": "Mini☆Vacation",
+   "type": "power",
+   "rarity": 3
+  },
+  "30048": {
+   "name": "Mejiro Ryan",
+   "title": "Winning Pitch",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30052": {
+   "name": "Light Hello",
+   "title": "From the Ground Up",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30053": {
+   "name": "Taiki Shuttle",
+   "title": "Hands Up, Crook!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30054": {
+   "name": "Nice Nature",
+   "title": "Daring to Dream",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30055": {
+   "name": "Seiun Sky",
+   "title": "Paint the Sky Red",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30056": {
+   "name": "King Halo",
+   "title": "Tonight, We Waltz",
+   "type": "power",
+   "rarity": 3
+  },
+  "30057": {
+   "name": "Gold Ship",
+   "title": "That Time I Became the Strongest",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30058": {
+   "name": "Tokai Teio",
+   "title": "Regal Racers",
+   "type": "power",
+   "rarity": 3
+  },
+  "30059": {
+   "name": "Mihono Bourbon",
+   "title": "Fugue of Fortune",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30060": {
+   "name": "Twin Turbo",
+   "title": "Constellation of Stars",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30061": {
+   "name": "Biwa Hayahide",
+   "title": "Our Resounding Steps",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30062": {
+   "name": "Silence Suzuka",
+   "title": "Winning Dream",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30063": {
+   "name": "Ikuno Dictus",
+   "title": "Warm Heart, Soft Steps",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30064": {
+   "name": "Tamamo Cross",
+   "title": "Beware! Halloween Night!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30065": {
+   "name": "Zenno Rob Roy",
+   "title": "Magical Heroine",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30066": {
+   "name": "Mihono Bourbon",
+   "title": "The Ghost Finds Halloween Magic",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30067": {
+   "name": "Symboli Rudolf",
+   "title": "Esteemed and Adored",
+   "type": "group",
+   "rarity": 3
+  },
+  "30068": {
+   "name": "Curren Chan",
+   "title": "Cutie Pie with Shining Eyes",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30069": {
+   "name": "Narita Brian",
+   "title": "The Whistling Arrow's Taunt",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30070": {
+   "name": "Yukino Bijin",
+   "title": "Dancing Light into the Night",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30071": {
+   "name": "Daitaku Helios",
+   "title": "Make! Some! NOISE!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30072": {
+   "name": "Mayano Top Gun",
+   "title": "Party Formation",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30073": {
+   "name": "Narita Taishin",
+   "title": "Strict Shopper",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30074": {
+   "name": "Marvelous Sunday",
+   "title": "Dazzling Day in the Snow",
+   "type": "power",
+   "rarity": 3
+  },
+  "30075": {
+   "name": "Manhattan Cafe",
+   "title": "My Solo Spun in Spiraling Runs",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30076": {
+   "name": "Silence Suzuka",
+   "title": "Searching for Unseen Sights",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30077": {
+   "name": "Admire Vega",
+   "title": "Lucky Star in the Sky",
+   "type": "power",
+   "rarity": 3
+  },
+  "30078": {
+   "name": "Matikanefukukitaru",
+   "title": "Touching Sleeves Is Good Luck! ♪",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30079": {
+   "name": "Meisho Doto",
+   "title": "Leaping into the Unknown",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30080": {
+   "name": "Sasami Anshinzawa",
+   "title": "This Might Sting!",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30081": {
+   "name": "Special Week",
+   "title": "Passing the Dream On",
+   "type": "group",
+   "rarity": 3
+  },
+  "30082": {
+   "name": "Nishino Flower",
+   "title": "Little Cupcakes, Big Emotions",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30083": {
+   "name": "Sakura Bakushin O",
+   "title": "Super! Sonic! Flower Power!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30084": {
+   "name": "Tosen Jordan",
+   "title": "My Way",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30085": {
+   "name": "Agnes Digital",
+   "title": "A Fan's Joy",
+   "type": "power",
+   "rarity": 3
+  },
+  "30086": {
+   "name": "Narita Top Road",
+   "title": "Peachy Silhouette",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30087": {
+   "name": "Mejiro Bright",
+   "title": "Little by Little",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30088": {
+   "name": "Satono Diamond",
+   "title": "Special Dreamers!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30089": {
+   "name": "Marvelous Sunday",
+   "title": "A MORE MARVELOUS WORLD! ☆",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30090": {
+   "name": "Symboli Rudolf",
+   "title": "Enchaînement",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30091": {
+   "name": "Sirius Symboli",
+   "title": "Escorte Étoile",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30092": {
+   "name": "Air Shakur",
+   "title": "Mag!c Number",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30093": {
+   "name": "Daiwa Scarlet",
+   "title": "Number 1 Outfit",
+   "type": "power",
+   "rarity": 3
+  },
+  "30094": {
+   "name": "Bamboo Memory",
+   "title": "Make These Feelings Reach You!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30095": {
+   "name": "Seeking the Pearl",
+   "title": "Cheer that Changed the World",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30096": {
+   "name": "Kawakami Princess",
+   "title": "Go Go☆Princess!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30097": {
+   "name": "Mr. C.B.",
+   "title": "Dear Mr. C.B.",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30098": {
+   "name": "Haru Urara",
+   "title": "Sunny Passion ♪",
+   "type": "power",
+   "rarity": 3
+  },
+  "30099": {
+   "name": "Ikuno Dictus",
+   "title": "Beloved Orchid Bouquet",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30100": {
+   "name": "Rice Shower",
+   "title": "Day I Dreamed Of",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30101": {
+   "name": "Agnes Tachyon",
+   "title": "Q≠0",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30102": {
+   "name": "El Condor Pasa",
+   "title": "Twinkle in Your Eyes ∞",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30103": {
+   "name": "Matikanetannhauser",
+   "title": "Machitan☆Adventure",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30104": {
+   "name": "Zenno Rob Roy",
+   "title": "\"Rhodonite and the Dreamstone\"",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30105": {
+   "name": "Special Week",
+   "title": "Take Hold of Our Dreams!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30106": {
+   "name": "Air Groove",
+   "title": "Tailwind to My Goals",
+   "type": "power",
+   "rarity": 3
+  },
+  "30107": {
+   "name": "Maruzensky",
+   "title": "Sentimental Flare ♪",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30108": {
+   "name": "Nakayama Festa",
+   "title": "Trusting the Dice",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30109": {
+   "name": "Sakura Chiyono O",
+   "title": "A Good Heart Blossoms to Its Fullest",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30110": {
+   "name": "Manhattan Cafe",
+   "title": "It's on the House",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30111": {
+   "name": "Tokai Teio",
+   "title": "Teio-Oo-Oo!!!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30112": {
+   "name": "Twin Turbo",
+   "title": "TT Ignition!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30113": {
+   "name": "Biwa Hayahide",
+   "title": "Uchronia Architect",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30114": {
+   "name": "Daiichi Ruby",
+   "title": "Ah, Such Majesty",
+   "type": "power",
+   "rarity": 3
+  },
+  "30115": {
+   "name": "Mejiro Palmer",
+   "title": "Moonlit Devil ♪",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30116": {
+   "name": "Daitaku Helios",
+   "title": "Sunlit Angel ♪",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30117": {
+   "name": "Shinko Windy",
+   "title": "Onwards, Demon Queen Lackeys!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30118": {
+   "name": "Symboli Kris S",
+   "title": "A Win Foreshadowed",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30119": {
+   "name": "Mejiro Ardan",
+   "title": "Hopeful Petals Dancing in the Night",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30120": {
+   "name": "Yaeno Muteki",
+   "title": "Pious Flame, Heavens Scorcher",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30121": {
+   "name": "Mihono Bourbon",
+   "title": "U & Me",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30122": {
+   "name": "Eishin Flash",
+   "title": "Danke Schön",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30123": {
+   "name": "Narita Brian",
+   "title": "Glad Tidings",
+   "type": "power",
+   "rarity": 3
+  },
+  "30124": {
+   "name": "Air Groove",
+   "title": "Are You Merry?",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30125": {
+   "name": "Sakura Laurel",
+   "title": "Don't Stop Anymore!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30126": {
+   "name": "Yamanin Zephyr",
+   "title": "To Winds Untraveled",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30127": {
+   "name": "Special Week",
+   "title": "Outrunning Misfortune",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30128": {
+   "name": "Sweep Tosho",
+   "title": "Capricious Excellence",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30129": {
+   "name": "Grass Wonder",
+   "title": "From Icy Blues to Verdant Hues",
+   "type": "power",
+   "rarity": 3
+  },
+  "30130": {
+   "name": "K.S.Miracle",
+   "title": "To You",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30131": {
+   "name": "Marvelous Sunday",
+   "title": "Marvelous☆Chocolate Show",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30132": {
+   "name": "Biko Pegasus",
+   "title": "Transform! Garçon Form!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30133": {
+   "name": "Hishi Akebono",
+   "title": "Fondente Smile",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30134": {
+   "name": "Mejiro Ramonu",
+   "title": "Radiant",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30135": {
+   "name": "Katsuragi Ace",
+   "title": "Hold Aloft the Blazing Torch",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30136": {
+   "name": "Symboli Kris S",
+   "title": "Unyielding Resolve",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30137": {
+   "name": "Darley Arabian",
+   "title": "Chasing Eternal Glory",
+   "type": "group",
+   "rarity": 3
+  },
+  "30138": {
+   "name": "Nice Nature",
+   "title": "Don't Close Your Eyes Now",
+   "type": "power",
+   "rarity": 3
+  },
+  "30139": {
+   "name": "Mejiro McQueen",
+   "title": "Heart Aflutter in the Evening Breeze",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30140": {
+   "name": "Tokai Teio",
+   "title": "Soaring Waltz",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30141": {
+   "name": "Mihono Bourbon",
+   "title": "Mission: Nourishing the Soul",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30142": {
+   "name": "Sakura Laurel",
+   "title": "Among Cherry Blossoms in Bloom",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30143": {
+   "name": "Ikuno Dictus",
+   "title": "The View at Journey's End",
+   "type": "power",
+   "rarity": 3
+  },
+  "30145": {
+   "name": "Tanino Gimlet",
+   "title": "Welcome to Umayuru",
+   "type": "power",
+   "rarity": 3
+  },
+  "30146": {
+   "name": "Oguri Cap",
+   "title": "Run Forth! Dash On! Ever Forward!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30147": {
+   "name": "Jungle Pocket",
+   "title": "The Frontier",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30148": {
+   "name": "Daiwa Scarlet",
+   "title": "Something Blue",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30149": {
+   "name": "Aston Machan",
+   "title": "Haute Couture Memory",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30150": {
+   "name": "Vodka",
+   "title": "Heart Ignition!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30151": {
+   "name": "Mayano Top Gun",
+   "title": "Chill Chill Night",
+   "type": "power",
+   "rarity": 3
+  },
+  "30152": {
+   "name": "T.M. Opera O",
+   "title": "All'alba Vincerò!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30153": {
+   "name": "Gold City",
+   "title": "Gentle Moon",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30154": {
+   "name": "Mejiro Palmer",
+   "title": "As the Seagulls Soar",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30155": {
+   "name": "Daitaku Helios",
+   "title": "#Summer #NewMe",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30156": {
+   "name": "Wonder Acute",
+   "title": "Lifelong Wonder",
+   "type": "power",
+   "rarity": 3
+  },
+  "30157": {
+   "name": "Manhattan Cafe",
+   "title": "The Bubbles We Gaze upon Together",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30158": {
+   "name": "Jungle Pocket",
+   "title": "Summer Splash",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30159": {
+   "name": "Air Groove",
+   "title": "Seaside Bloom",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30160": {
+   "name": "Mei Sadake",
+   "title": "L'aube Draws Near",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30161": {
+   "name": "El Condor Pasa",
+   "title": "Ambition Takes Flight",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30162": {
+   "name": "Admire Vega",
+   "title": "Precious☆Moments",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30163": {
+   "name": "Nakayama Festa",
+   "title": "Violet in the Gambling Den",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30164": {
+   "name": "Hishi Amazon",
+   "title": "Blazing Fighting Spirit",
+   "type": "power",
+   "rarity": 3
+  },
+  "30165": {
+   "name": "Tanino Gimlet",
+   "title": "Fortuna's Applause",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30166": {
+   "name": "Tap Dance City",
+   "title": "Loud and Proud, Yo-Ho!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30167": {
+   "name": "Fine Motion",
+   "title": "Hello My Clover",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30168": {
+   "name": "Gold Ship",
+   "title": "Dreams Cutting Through the Waves",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30169": {
+   "name": "Tsurumaru Tsuyoshi",
+   "title": "A Smile Sent from Heaven",
+   "type": "power",
+   "rarity": 3
+  },
+  "30170": {
+   "name": "King Halo",
+   "title": "My Dance Comes Full Circle",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30171": {
+   "name": "Haru Urara",
+   "title": "Oh, What Fun!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30172": {
+   "name": "Mejiro McQueen",
+   "title": "Hit It Out of the Park!?",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30173": {
+   "name": "Sounds of Earth",
+   "title": "Ensemble of Earth and Us",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30174": {
+   "name": "Mejiro Dober",
+   "title": "A Holy Night for Change",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30175": {
+   "name": "Mejiro Ramonu",
+   "title": "Embers That Melt the Winter",
+   "type": "power",
+   "rarity": 3
+  },
+  "30176": {
+   "name": "Mejiro Ryan",
+   "title": "Chosen with Heart",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30177": {
+   "name": "Vivlos",
+   "title": "Perfect Winning Smile",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30178": {
+   "name": "Duramente",
+   "title": "Stirring of the Bloodline",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30179": {
+   "name": "Satono Diamond",
+   "title": "A Hundred Flowers' Wishes in My Heart",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30180": {
+   "name": "Kitasan Black",
+   "title": "From Here On!",
+   "type": "group",
+   "rarity": 3
+  },
+  "30181": {
+   "name": "Twin Turbo",
+   "title": "Everybody Sing!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30182": {
+   "name": "Hokko Tarumae",
+   "title": "Return of the White Wings",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30183": {
+   "name": "Winning Ticket",
+   "title": "Two Little Smiles",
+   "type": "power",
+   "rarity": 3
+  },
+  "30184": {
+   "name": "Sakura Bakushin O",
+   "title": "Thanks a Bunch! Sakura Blizzard!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30185": {
+   "name": "North Flight",
+   "title": "Go, Fashionista!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30186": {
+   "name": "Gentildonna",
+   "title": "Balliamo?",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30187": {
+   "name": "Orfevre",
+   "title": "I Simply Reign",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30188": {
+   "name": "Ryoka Tsurugi",
+   "title": "Sparkles We Draw Together",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30189": {
+   "name": "Kitasan Black",
+   "title": "Bounce Chassé for Two",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30190": {
+   "name": "Duramente",
+   "title": "Pizzica of Passion",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30191": {
+   "name": "Sounds of Earth",
+   "title": "A Brillante Melody with You",
+   "type": "power",
+   "rarity": 3
+  },
+  "30192": {
+   "name": "Vivlos",
+   "title": "My Finest Révérence",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30193": {
+   "name": "Cheval Grand",
+   "title": "Over the Ocean",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30194": {
+   "name": "Rhein Kraft",
+   "title": "Ley Lines Drawn by the Tiara",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30195": {
+   "name": "K.S.Miracle",
+   "title": "Arabesque of the White Bird",
+   "type": "power",
+   "rarity": 3
+  },
+  "30196": {
+   "name": "Yamanin Zephyr",
+   "title": "Sweeping Wind",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30197": {
+   "name": "Bamboo Memory",
+   "title": "Burning!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30198": {
+   "name": "Neo Universe",
+   "title": "To You in V.E.R.2285",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30199": {
+   "name": "Hishi Miracle",
+   "title": "Work a Miracle!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30200": {
+   "name": "No Reason",
+   "title": "Bold, Fearless Warrior",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30201": {
+   "name": "Narita Taishin",
+   "title": "Take Them Down!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30202": {
+   "name": "Vodka",
+   "title": "Ride On to Tomorrow",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30203": {
+   "name": "Jungle Pocket",
+   "title": "Pioneer of a New Era",
+   "type": "power",
+   "rarity": 3
+  },
+  "30204": {
+   "name": "Seiun Sky",
+   "title": "Dozing in the Scent of Happiness",
+   "type": "power",
+   "rarity": 3
+  },
+  "30205": {
+   "name": "Verxina",
+   "title": "Azure Coronation",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30206": {
+   "name": "Vivlos",
+   "title": "Alstroemeria Dreams",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30207": {
+   "name": "Director Akikawa",
+   "title": "Handmade! Super-Sized Dream Carrot!",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30208": {
+   "name": "Nishino Flower",
+   "title": "Strawberry Fields at Dawn",
+   "type": "power",
+   "rarity": 3
+  },
+  "30209": {
+   "name": "Dantsu Flame",
+   "title": "And So the Curtain Rises",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30210": {
+   "name": "Smart Falcon",
+   "title": "Seaside Behind-the-Scenes",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30211": {
+   "name": "Copano Rickey",
+   "title": "Lucky☆Summertime",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30212": {
+   "name": "Wonder Acute",
+   "title": "Snapshot of That Summer",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30213": {
+   "name": "Tokai Teio",
+   "title": "Chaos☆Grand Prix Begins!",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30214": {
+   "name": "Fine Motion",
+   "title": "All the History and All the Food",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30215": {
+   "name": "Still in Love",
+   "title": "Devilish Whispers",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30216": {
+   "name": "Buena Vista",
+   "title": "To My School, with Love",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30217": {
+   "name": "Cesario",
+   "title": "Merciful Mother Sea",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30218": {
+   "name": "Taiki Shuttle",
+   "title": "Moonlit Sunshine",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30219": {
+   "name": "Fuji Kiseki",
+   "title": "Something on Your Mind, Pony?",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30220": {
+   "name": "Symboli Kris S",
+   "title": "Rewarding Job",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30221": {
+   "name": "Satono Diamond",
+   "title": "Another Fun, Delicious Day",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30222": {
+   "name": "Espoir City",
+   "title": "Knock 'Em Down!",
+   "type": "power",
+   "rarity": 3
+  },
+  "30223": {
+   "name": "Hishi Amazon",
+   "title": "Bared Fangs, Refrain",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30224": {
+   "name": "Narita Brian",
+   "title": "Roaring Apoyando",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30225": {
+   "name": "Matikanefukukitaru",
+   "title": "Power Trio Makeover",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30226": {
+   "name": "Air Shakur",
+   "title": "Cocoon",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30227": {
+   "name": "Daiwa Scarlet",
+   "title": "Winds Blow toward Scarlet",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30228": {
+   "name": "Symboli Kris S",
+   "title": "Cool⇔Crazy/Buddy",
+   "type": "power",
+   "rarity": 3
+  },
+  "30229": {
+   "name": "Agnes Digital",
+   "title": "Notice: New Book Out Now!",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30230": {
+   "name": "Meisho Doto",
+   "title": "Indomitable Howl",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30231": {
+   "name": "T.M. Opera O",
+   "title": "Ruler of Kings",
+   "type": "power",
+   "rarity": 3
+  },
+  "30232": {
+   "name": "Blast One Piece",
+   "title": "Blast Off!",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30233": {
+   "name": "Symboli Rudolf",
+   "title": "Flowing Brushstrokes",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30234": {
+   "name": "Mejiro Ardan",
+   "title": "To the Sheltered Girl",
+   "type": "power",
+   "rarity": 3
+  },
+  "30235": {
+   "name": "Maruzensky",
+   "title": "Smiling Snowflakes Above",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30236": {
+   "name": "Seeking the Pearl",
+   "title": "Venus Takes Flight",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30237": {
+   "name": "Curren Chan",
+   "title": "Cutest in Ur ♡",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30238": {
+   "name": "Ikuno Dictus",
+   "title": "Even the Iron Maiden Smiles",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30239": {
+   "name": "Nice Nature",
+   "title": "Just This Once, Okay?",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30240": {
+   "name": "Jungle Pocket",
+   "title": "I'm the Strongest!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30241": {
+   "name": "Speed Symboli",
+   "title": "Guiding Light",
+   "type": "group",
+   "rarity": 3
+  },
+  "30242": {
+   "name": "Almond Eye",
+   "title": "A Gaze That Changes the World",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30243": {
+   "name": "Gran Alegria",
+   "title": "New Tales Await",
+   "type": "power",
+   "rarity": 3
+  },
+  "30244": {
+   "name": "Mejiro Bright",
+   "title": "Spring Has Come",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30245": {
+   "name": "Vodka",
+   "title": "Ballroom Tempest",
+   "type": "power",
+   "rarity": 3
+  },
+  "30246": {
+   "name": "Dream Journey",
+   "title": "Invitation to Dreamland",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30247": {
+   "name": "Symboli Kris S",
+   "title": "Operation: Escort",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30248": {
+   "name": "Daring Tact",
+   "title": "Pure White Innocence",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30249": {
+   "name": "Transcend",
+   "title": "Linked Parade Notes ♪",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30250": {
+   "name": "Buena Vista",
+   "title": "Luz de Ensueño",
+   "type": "power",
+   "rarity": 3
+  },
+  "30251": {
+   "name": "Espoir City",
+   "title": "Glitter of Promise",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30252": {
+   "name": "Silence Suzuka",
+   "title": "My Beloved Scenery",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30253": {
+   "name": "Rhein Kraft",
+   "title": "Unveiled Dream",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30254": {
+   "name": "Daring Heart",
+   "title": "Blooming Buds",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30255": {
+   "name": "Air Messiah",
+   "title": "Fresh Green Grows Deeper",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30256": {
+   "name": "Tamamo Cross",
+   "title": "Like White Lightning",
+   "type": "power",
+   "rarity": 3
+  },
+  "30257": {
+   "name": "Tucker Brine",
+   "title": "Is Your Instinct Roaring?!",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30258": {
+   "name": "Mejiro Ryan",
+   "title": "Fire in My Eyes, Hunger for Victory",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30259": {
+   "name": "Fusaichi Pandora",
+   "title": "Legendary☆Genius",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30260": {
+   "name": "Mejiro McQueen",
+   "title": "Grayish Party☆",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30261": {
+   "name": "Win Variation",
+   "title": "Principal on the Water",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30262": {
+   "name": "Duramente",
+   "title": "Tranquillo",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30263": {
+   "name": "Vivlos",
+   "title": "Sending Supreme Smiles ♪",
+   "type": "power",
+   "rarity": 3
+  },
+  "30264": {
+   "name": "Stay Gold",
+   "title": "Capricious Wandering Star",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30265": {
+   "name": "Admire Groove",
+   "title": "Ice Crystal Sanctuary",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30266": {
+   "name": "Chrono Genesis",
+   "title": "In the Future Ahead",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30267": {
+   "name": "Calstone Light O",
+   "title": "Calstone Light O, the Cat",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30268": {
+   "name": "Durandal",
+   "title": "Tonight, for My Liege",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30269": {
+   "name": "Dantsu Flame",
+   "title": "Because Today Was Fun",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30270": {
+   "name": "Daiichi Ruby",
+   "title": "Inseparable",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30271": {
+   "name": "Fuji Kiseki",
+   "title": "Magic from the Stage",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30272": {
+   "name": "Eishin Flash",
+   "title": "Zirkus der Träume",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30273": {
+   "name": "Tosen Jordan",
+   "title": "All-Out Brilliance",
+   "type": "power",
+   "rarity": 3
+  },
+  "30274": {
+   "name": "Curren Bouquetd'or",
+   "title": "Flora of Resolve",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30275": {
+   "name": "Tokai Teio",
+   "title": "Genius Utopia",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30276": {
+   "name": "Kenko Hoshina",
+   "title": "Relax at the Yukoma Inn",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30277": {
+   "name": "Mihono Bourbon",
+   "title": "Mechanical Willpower",
+   "type": "power",
+   "rarity": 3
+  },
+  "30278": {
+   "name": "Gold Ship",
+   "title": "Exposed! The Runaway Reindeer Incident!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30279": {
+   "name": "Fenomeno",
+   "title": "A Warm Noël",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30280": {
+   "name": "Orfevre",
+   "title": "Drown in Golden Dreams",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30281": {
+   "name": "Inari One",
+   "title": "Bringin' Glory Home!",
+   "type": "stamina",
+   "rarity": 3
+  },
+  "30282": {
+   "name": "Air Groove",
+   "title": "Kyoto Blossom Remembered",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30283": {
+   "name": "Fine Motion",
+   "title": "A Charming, Sparkling Journey",
+   "type": "power",
+   "rarity": 3
+  },
+  "30284": {
+   "name": "Bubble Gum Fellow",
+   "title": "Heartstrings in the Spring Breeze",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30285": {
+   "name": "King Halo",
+   "title": "Shopping for Me",
+   "type": "guts",
+   "rarity": 3
+  },
+  "30286": {
+   "name": "Matikanefukukitaru",
+   "title": "Lucky Chocolate Arrives",
+   "type": "speed",
+   "rarity": 3
+  },
+  "30287": {
+   "name": "Neo Universe",
+   "title": "Message Across the Stars",
+   "type": "power",
+   "rarity": 3
+  },
+  "30288": {
+   "name": "Silence Suzuka",
+   "title": "Hold Tight, My Friend",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30289": {
+   "name": "Forever Young",
+   "title": "Innovator",
+   "type": "intelligence",
+   "rarity": 3
+  },
+  "30290": {
+   "name": "Casino Drive",
+   "title": "American Dream",
+   "type": "friend",
+   "rarity": 3
+  },
+  "30291": {
+   "name": "Victoire Pisa",
+   "title": "Let's Go Together!",
+   "type": "speed",
+   "rarity": 3
+  }
+ }
+}

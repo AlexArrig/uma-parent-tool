@@ -34,6 +34,10 @@ Like uma.moe, from the game's compatibility tables (`data/affinity.json`):
 
 The trainee can't be the same character as either parent. Plans are ranked by whites first, then affinity.
 
+## How the scenario and deck are chosen (Best plan)
+
+Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Only cards you have used appear, and one of the six may have been a friend's card.
+
 ## Development
 
 ```bash
@@ -54,12 +58,13 @@ umatool/
   scoring.py         filters, local pairs, rental matches
   affinity.py        affinity between trainee, parents and grandparents (uma.moe rules)
   planner.py         best plan: my veteran + rental + trainee
+  career.py          best scenario and deck for whites, from the user's runs
   umamoe.py          uma.moe /api/v3/search client
   present.py         JSON for the browser
   routes.py          page + JSON API
 templates/index.html page
 static/              app.js, app.css
-data/                characters.json, sparks.json (name tables), affinity.json, g1_saddles.json
+data/                characters.json, sparks.json, support_cards.json (name tables), affinity.json, g1_saddles.json
 scripts/             update_gamedata.py (refreshes everything in data/)
 tests/               pytest
 ```
