@@ -32,11 +32,26 @@ class AffinityBreakdown:
     parent_one: int  # trainee-parent 1 plus the two triples through its parents
     parent_two: int
     parent_pair: int  # parent 1 - parent 2
-    race: int = 0
+    race_pair: int = 0  # G1 bonus, parent 1 - parent 2
+    race_one: int = 0  # G1 bonus, parent 1 - its own parents
+    race_two: int = 0
+
+    @property
+    def race(self) -> int:
+        return self.race_pair + self.race_one + self.race_two
 
     @property
     def total(self) -> int:
         return self.parent_one + self.parent_two + self.parent_pair + self.race
+
+    @property
+    def source_one(self) -> int:
+        """Affinity that raises the odds of parent 1's own sparks (uma.moe's P1 source)."""
+        return self.parent_one + self.parent_pair + self.race_pair + self.race_one
+
+    @property
+    def source_two(self) -> int:
+        return self.parent_two + self.parent_pair + self.race_pair + self.race_two
 
 
 @dataclass(frozen=True)
@@ -98,24 +113,30 @@ class Affinity:
     def shared_wins(self, a: Sequence[int], b: Sequence[int]) -> int:
         return RACE_POINTS * len(self.g1(a) & self.g1(b))
 
+    def race_parts(self, one: Uma, two: Uma) -> tuple[int, int, int]:
+        """G1 bonus of a pair as (parent-parent, parent 1-its parents,
+        parent 2-its parents). Doesn't depend on the trainee."""
+        own = [sum(self.shared_wins(u.wins, w) for w in u.parent_wins[:2]) for u in (one, two)]
+        return self.shared_wins(one.wins, two.wins), own[0], own[1]
+
     def race(self, one: Uma, two: Uma) -> int:
-        """Race affinity of a pair: doesn't depend on the trainee."""
-        total = self.shared_wins(one.wins, two.wins)
-        for uma in (one, two):
-            for wins in uma.parent_wins[:2]:
-                total += self.shared_wins(uma.wins, wins)
-        return total
+        return sum(self.race_parts(one, two))
 
     def relation(self, trainee: int, uma: Uma) -> int:
         return self.pair(trainee, uma.chara_id) + sum(
             self.triple(trainee, uma.chara_id, g) for g in uma.parents[:2]
         )
 
-    def score(self, trainee: int, one: Uma, two: Uma, race: int | None = None) -> AffinityBreakdown:
-        """``race`` can be passed in when scoring many trainees for one pair."""
+    def score(
+        self, trainee: int, one: Uma, two: Uma, race: tuple[int, int, int] | None = None
+    ) -> AffinityBreakdown:
+        """``race`` (from ``race_parts``) can be passed in when scoring many trainees for one pair."""
+        race_pair, race_one, race_two = self.race_parts(one, two) if race is None else race
         return AffinityBreakdown(
             parent_one=self.relation(trainee, one),
             parent_two=self.relation(trainee, two),
             parent_pair=self.pair(one.chara_id, two.chara_id),
-            race=self.race(one, two) if race is None else race,
+            race_pair=race_pair,
+            race_one=race_one,
+            race_two=race_two,
         )

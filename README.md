@@ -32,7 +32,11 @@ Like uma.moe, from the game's compatibility tables (`data/affinity.json`):
 - the two parents with each other;
 - +3 for each G1 won by both a parent and its partner, or a parent and one of its own parents (the same G1 in different years counts once).
 
-The trainee can't be the same character as either parent. Plans are ranked by whites first, then affinity.
+The trainee can't be the same character as either parent.
+
+## Expected inherited whites (Best plan)
+
+As uma.moe computes inheritance odds: at each of the two inheritance events of a career, each white on a parent procs with a base chance by kind and stars (skill and scenario 3/6/9%, race 1/2/3%), multiplied by `1 + affinity/100` of that parent. A parent's affinity here is the trainee with it and its parents, plus the two parents together, plus its G1 bonuses. The expected whites are the sum, over each distinct white, of the chance it is inherited at least once. More stars and more affinity can beat one or two extra 1★ whites.
 
 ## How the scenario and deck are chosen (Best plan)
 
@@ -58,6 +62,7 @@ umatool/
   scoring.py         filters, local pairs, rental matches
   affinity.py        affinity between trainee, parents and grandparents (uma.moe rules)
   planner.py         best plan: my veteran + rental + trainee
+  odds.py            inheritance odds and expected inherited whites (uma.moe rules)
   career.py          best scenario and deck for whites, from the user's runs
   umamoe.py          uma.moe /api/v3/search client
   present.py         JSON for the browser

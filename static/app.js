@@ -348,12 +348,33 @@ function affinityLine(a) {
     return parts.join(" + ");
 }
 
+function planHeader(rank, p) {
+    return h("div", { class: "space-y-1" },
+        h("div", { class: "flex flex-wrap items-center gap-2" },
+            h("span", { class: "text-slate-500 text-sm font-bold" }, `#${rank}`),
+            h("span", { class: "badge", title: "Distinct whites the trainee is expected to inherit in one career (two inheritance events), with this affinity" },
+                `≈ ${p.expected_whites.toFixed(1)} whites inherited`),
+            h("span", { class: "text-xs text-slate-300 font-semibold" }, `${p.white_count} distinct whites`)),
+        h("div", { class: "text-xs text-slate-400" },
+            `Mine ${p.a.main_white_count} + Rental ${p.b.main_white_count}`,
+            p.shared ? ` − ${p.shared} in common` : "",
+            ` · ★ ${p.white_stars}`));
+}
+
+function oddsBlock(p) {
+    return h("details", { class: "text-xs" },
+        h("summary", { class: "text-slate-400 font-semibold" }, `The ${p.odds.length} whites and their odds`),
+        h("div", { class: "chips scroll mt-2" }, p.odds.map((o) =>
+            h("span", { class: `chip chip-${o.subtype}`, title: "Chance the trainee inherits it at least once in a career" },
+                `${o.name} · ${o.chance}%`))));
+}
+
 function planCard(p, i) {
     const r = p.b;
     const copyId = () => navigator.clipboard && navigator.clipboard.writeText(r.account_id)
         .then(() => showMessage(`Trainer ID ${r.account_id} copied.`, "ok"));
     return h("article", { class: "card space-y-3" },
-        scoreHeader(i + 1, p, "Mine", "Rental"),
+        planHeader(i + 1, p),
         h("div", { class: "rounded-lg border border-pink-900/60 bg-pink-950/30 px-3 py-2 space-y-1" },
             h("div", { class: "flex flex-wrap items-baseline gap-2" },
                 h("span", { class: "text-slate-400 text-xs font-semibold" }, "Train:"),
@@ -363,7 +384,7 @@ function planCard(p, i) {
             h("div", { class: "text-[11px] text-slate-400" }, affinityLine(p.affinity)),
             p.alternatives.length
                 ? h("div", { class: "text-[11px] text-slate-500" },
-                    "Also good: ", p.alternatives.map((t) => `${t.name} (${t.affinity})`).join(", "))
+                    "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)})`).join(", "))
                 : null),
         h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
             "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
@@ -372,7 +393,7 @@ function planCard(p, i) {
         parentBlock("Rental:", r, `${r.main_white_count} whites`),
         h("div", { class: "border-t border-slate-800/80" }),
         parentBlock("My parent:", p.a, `${p.a.main_white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
-        whitesBlock(p));
+        oddsBlock(p));
 }
 
 function renderResults(containerId, items, cardFn, emptyText) {
@@ -521,6 +542,7 @@ async function runPlan() {
             ...pairOptions(),
             limit: 20,
             trainee: Number($("plan-trainee").value) || null,
+            rank_by: $("plan-rank").value,
             pages: Number($("plan-pages").value),
             min_main_white_count: Number($("plan-min-main-white").value) || null,
         };

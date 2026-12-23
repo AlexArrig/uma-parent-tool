@@ -169,6 +169,13 @@
                 </select>
             </div>
             <div>
+                <label for="plan-rank" class="field-label">Rank by</label>
+                <select id="plan-rank" class="input">
+                    <option value="expected" selected>Whites the trainee inherits (expected)</option>
+                    <option value="whites">Distinct whites on the two parents</option>
+                </select>
+            </div>
+            <div>
                 <label for="plan-pages" class="field-label">Rentals to scan</label>
                 <select id="plan-pages" class="input">
                     <option value="1">Top 100</option>
@@ -188,7 +195,9 @@
             For every pair of one of your veterans and a uma.moe rental, the tool counts the distinct whites on the two parents and
             then picks the uma to train with the highest affinity with them, computed like uma.moe: the trainee with each parent and
             grandparent, the two parents with each other, and +3 for each G1 won by both a parent and its partner or its own parent.
-            Plans are ranked by whites, then affinity. The trainee can't be the same character as either parent.
+            The expected whites use uma.moe's inheritance odds: each white has a chance by its kind and stars (skill and scenario 3/6/9%,
+            race 1/2/3% per ★), raised by its parent's affinity, at each of the two inheritance events of a career. The trainee chosen is the one
+            that inherits the most. The trainee can't be the same character as either parent.
         </p>
         <div id="plan-career" class="hidden panel space-y-4"></div>
         <div id="plan-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>

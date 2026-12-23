@@ -105,11 +105,13 @@ def test_best_plan_picks_trainee_by_affinity_and_never_a_parent():
     other = 1004 if p.trainee == 1001 else 1001
     one, two = veteran_uma(mine), rental_uma(rental)
     assert p.affinity.total == aff.score(p.trainee, one, two).total
-    assert p.affinity.total >= aff.score(other, one, two).total
-    assert p.alternatives == [(other, aff.score(other, one, two).total)]
+    alt_trainee, alt_affinity, alt_expected = p.alternatives[0]
+    assert len(p.alternatives) == 1
+    assert (alt_trainee, alt_affinity) == (other, aff.score(other, one, two).total)
+    assert alt_expected <= p.expected
 
 
-def test_best_plan_ranks_by_whites_then_affinity_one_plan_per_rental():
+def test_best_plan_ranks_by_whites_when_asked_one_plan_per_rental():
     aff = toy()
     vets = [
         _vet(1, 1002, [2000101, 2000201, 2000301]),  # 3 whites
@@ -120,7 +122,7 @@ def test_best_plan_ranks_by_whites_then_affinity_one_plan_per_rental():
         _rental("B", 1003, [2000501, 2000601]),       # with vet 1: 5 whites
         _rental("B", 1003, [2000501, 2000601]),       # duplicate
     ]
-    plans, considered = best_plans(rentals, vets, aff, trainees=CHARS)
+    plans, considered = best_plans(rentals, vets, aff, trainees=CHARS, rank_by="whites")
     assert considered == 4
     assert [(p.match.b.account_id, len(p.match.white)) for p in plans] == [("B", 5), ("A", 4)]
     assert all(p.match.a.id == 1 for p in plans)
@@ -150,7 +152,10 @@ def test_plan_endpoint(client, monkeypatch):
     parents = {top["a"]["card_id"] // 100, top["b"]["card_id"] // 100}
     assert top["trainee"]["chara_id"] in {1001, 1004} - parents
     assert top["trainee"]["name"] and top["affinity"]["total"] > 0
-    assert top["white_count"] == len(top["whites"])
+    assert top["white_count"] == len(top["whites"]) == len(top["odds"])
+    assert 0 < top["expected_whites"] <= top["white_count"]
+    assert all(0 < o["chance"] <= 100 for o in top["odds"])
+    assert top["affinity"]["source_one"] > 0
 
     res = client.post(
         "/api/plan", json={"roster": roster, "trainee": 1010}, headers={"X-Uma-Api-Key": "k"}
@@ -161,8 +166,41 @@ def test_plan_endpoint(client, monkeypatch):
 
     res = client.post("/api/plan", json={"roster": roster, "trainee": 4242}, headers={"X-Uma-Api-Key": "k"})
     assert res.status_code == 400
+    res = client.post("/api/plan", json={"roster": roster, "rank_by": "nope"}, headers={"X-Uma-Api-Key": "k"})
+    assert res.status_code == 400
 
 
 def test_index_lists_trainees(client):
     res = client.get("/")
     assert b'id="plan-trainee"' in res.data and b"Special Week" in res.data
+
+
+def test_best_plan_trainee_maximizes_expected_whites():
+    from umatool.odds import white_odds
+
+    aff = toy()
+    mine = _vet(1, 1002, [2000103, 2000202, 1000101], parents=[1003])
+    rental = _rental("A", 1003, [2000303, 2000103])
+    plans, _ = best_plans([rental], [mine], aff, trainees=CHARS)
+    p = plans[0]
+    one, two = veteran_uma(mine), rental_uma(rental)
+
+    def expected(t):
+        a = aff.score(t, one, two)
+        return sum(white_odds([(mine.factors, a.source_one), (rental.main_white_factors, a.source_two)]).values())
+
+    assert p.expected == max(expected(t) for t in (1001, 1004))
+    assert set(p.odds) == {200010, 200020, 100010, 200030}
+
+
+def test_expected_ranking_prefers_stars_over_one_more_white():
+    aff = Affinity(CHARS, [0] * N * N, [0] * N ** 3)  # no affinity: stars decide
+    vets = [_vet(1, 1001, [2000103, 2000203, 2000303])]  # three 3-star whites
+    rentals = [
+        _rental("A", 1002, [2000403, 2000503]),            # 5 whites, all 3-star
+        _rental("B", 1003, [2000401, 2000501, 2000601]),   # 6 whites, three 1-star
+    ]
+    plans, _ = best_plans(rentals, vets, aff, trainees=[1004])
+    assert [p.match.b.account_id for p in plans] == ["A", "B"]
+    plans, _ = best_plans(rentals, vets, aff, trainees=[1004], rank_by="whites")
+    assert [p.match.b.account_id for p in plans] == ["B", "A"]

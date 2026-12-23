@@ -149,9 +149,22 @@ def plan(gd: GameData, p: Plan) -> dict:
             "parent_two": p.affinity.parent_two,
             "parent_pair": p.affinity.parent_pair,
             "race": p.affinity.race,
+            "source_one": p.affinity.source_one,
+            "source_two": p.affinity.source_two,
         },
+        "expected_whites": round(p.expected, 2),
+        "odds": [
+            {
+                "base": base,
+                "name": gd.base_name(base),
+                "subtype": white_subtype(base * 10 + 1),
+                "chance": round(chance * 100, 1),
+            }
+            for base, chance in sorted(p.odds.items(), key=lambda kv: kv[1], reverse=True)
+        ],
         "alternatives": [
-            {"chara_id": t, "name": gd.chara_name(t), "affinity": total} for t, total in p.alternatives
+            {"chara_id": t, "name": gd.chara_name(t), "affinity": total, "expected_whites": round(e, 2)}
+            for t, total, e in p.alternatives
         ],
     }
 

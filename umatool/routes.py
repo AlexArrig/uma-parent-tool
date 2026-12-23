@@ -12,7 +12,7 @@ from . import present, umamoe
 from .affinity import Affinity
 from .gamedata import GameData
 from .career import deck_ranking, scenario_ranking
-from .planner import best_plans, owned_trainees
+from .planner import RANK_EXPECTED, RANK_WHITES, best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
 from .scoring import BlueFilter, Rental, filter_veterans, local_pairs, rental_matches
 from .sparks import BLUE_STATS
@@ -153,7 +153,12 @@ def plan():
         player_chara_id=trainee or None,
     )
     rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
-    plans, considered = best_plans(rentals, veterans, _affinity(), trainees, limit=_limit(body))
+    rank_by = body.get("rank_by") or RANK_EXPECTED
+    if rank_by not in (RANK_EXPECTED, RANK_WHITES):
+        raise RosterError("Unknown ranking.")
+    plans, considered = best_plans(
+        rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by
+    )
     gd = _gd()
     return jsonify(
         plans=[present.plan(gd, p) for p in plans],
