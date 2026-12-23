@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Personal veteran exports: never commit them
+/trained_chara_data.json
+/data.json
+data/data_*.json
+
+# Local Claude Code settings
+.claude/settings.local.json

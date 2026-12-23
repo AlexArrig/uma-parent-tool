@@ -1,33 +1,57 @@
-# Uma Parent Tool & Roster Viewer
+# Uma Parent Tool
 
-A Flask-based web application designed to help *Uma Musume* players manage their training rosters, analyze inherited factors and skills (including grandparents and rental parents), and optimize breeding parent combinations either locally or through the Uma.moe API.
+A small web app for *Uma Musume Pretty Derby* players: load your veteran list and find the parent pairs that pass on the **most distinct white sparks** to a new trainee. It covers pairs of your own veterans and pairs of one veteran plus a rental found on [uma.moe](https://uma.moe/).
 
----
+Live: <https://uma-parent-tool.onrender.com>
 
-## Features
+## How to use it
 
-* **Roster Management**: Upload and parse your local `data.json` (extracted using tools like [UmaExtractor](https://github.com/xancia/UmaExtractor)).
-* **Detailed Card Breakdown**: View individual card stats (SPD, STA, PWR, GUT, WIT), rank scores, factor highlights, and parent trees.
-* **Skill & Factor Counting**: Automatically computes **Main White Skills** (from character-specific factors) and **Total White Skills** (aggregating the full inheritance tree including grandparents and rental lineage).
-* **Local Parent Pairing Tool**: Discover top local parent combinations from your filtered roster to maximize unique white skills.
-* **Uma.moe API Integration**: Search and rank external rental parents directly against your local roster using an optional API key.
-* **Responsive Modern UI**: Built with Tailwind CSS and a dark-mode optimized layout for smooth navigation.
+1. Export your veterans with [UmaDump](https://github.com/Werseter/umadump). It writes `trained_chara_data.json`.
+2. Load that file in the tool. It is parsed once and kept **only in your browser** (localStorage); the server stores nothing.
+3. **Local pairs**: the best pairs among your veterans. "Best partners for this veteran" on a roster card keeps one parent fixed.
+4. **Rental pairs**: paste your uma.moe API key (create it from your uma.moe account). The tool scans the top uma.moe rentals by white count and, for each one, picks the veteran of yours that adds the most whites.
 
----
+Filters: blue spark of your parent (stat, minimum stars, own or with its parents), and ranking on the full lineage or on the two parents only.
 
-## Tech Stack
+## How whites are counted
 
-* **Backend**: Python, Flask
-* **Frontend**: HTML5, JavaScript, Tailwind CSS (via CDN)
-* **Data Format**: JSON
+It follows uma.moe's own rules (from its open-source backend):
 
----
+- Whites are skill, race and scenario sparks. Green (unique skill), blue and pink sparks are not whites.
+- A parent's lineage is the parent plus its own two parents. Its grandparents are not inherited.
+- The same spark in several umas counts once; its stars add up (max 9★).
+- Spark upgrades from the game (`factor_extend_array`) are applied.
+- A pair's score is the number of distinct whites across both lineages (up to 6 umas). Two parents can't be the same character, even in different outfits.
 
-## Project Structure
+## Development
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python app.py          # http://localhost:5000
+.venv/bin/python -m pytest       # tests
+```
+
+Production runs `gunicorn app:app` (see `Procfile`).
 
 ```text
-├── app.py              # Main Flask application logic & API endpoints
-├── data/               # Local storage directory for uploaded JSON data
-├── templates/
-│   └── index.html      # HTML interface with Tailwind CSS & JavaScript
-└── README.md           # Project documentation
+app.py               entry point (exposes `app`)
+umatool/
+  sparks.py          spark kinds, merging and upgrades (uma.moe rules)
+  gamedata.py        character and spark names from data/*.json
+  roster.py          UmaDump export -> veterans (compact roster)
+  scoring.py         filters, local pairs, rental matches
+  umamoe.py          uma.moe /api/v3/search client
+  present.py         JSON for the browser
+  routes.py          page + JSON API
+templates/index.html page
+static/              app.js, app.css
+data/                characters.json, factors.json (name tables)
+tests/               pytest
+```
+
+New characters or sparks missing from `data/*.json` still count correctly; they are only shown by ID until the tables are updated.
+
+## Credits
+
+Rental data and API by [uma.moe](https://uma.moe/). Veteran export by [UmaDump](https://github.com/Werseter/umadump).

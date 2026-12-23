@@ -3,556 +3,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Uma Parent Tool & Roster Viewer</title>
+    <title>Uma Parent Tool</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        /* Custom Fancier Scrollbar */
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 6px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(147, 51, 234, 0.4);
-            border-radius: 4px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(147, 51, 234, 0.8);
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-purple-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-purple-500 selection:text-white">
 
-    <div class="max-w-7xl mx-auto px-4 py-8 w-full flex-grow">
-        <!-- Header -->
-        <header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<div class="max-w-7xl mx-auto px-4 py-8 w-full flex-grow">
+
+    <header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
+                Uma Parent Tool
+            </h1>
+            <p class="text-slate-400 text-sm mt-1">Find the parent pairs that pass on the most distinct white sparks.</p>
+        </div>
+        <div class="text-sm bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
+            <span class="text-slate-400 font-medium">Veterans:</span>
+            <span id="roster-count" class="text-purple-400 font-bold ml-1">0</span>
+        </div>
+    </header>
+
+    <!-- Setup -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+            <label for="file-input" class="block text-sm font-medium text-slate-300 mb-2">
+                Veteran list (<code class="text-purple-300">trained_chara_data.json</code> from UmaDump)
+            </label>
+            <form id="upload-form" class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <input type="file" id="file-input" accept=".json,application/json" required
+                       class="text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer">
+                <button type="submit" id="upload-btn" class="btn-primary">Load</button>
+            </form>
+            <div class="mt-2 text-xs flex flex-wrap items-center gap-3">
+                <span id="roster-status" class="text-slate-400">No roster loaded.</span>
+                <button type="button" id="roster-clear" class="hidden text-slate-500 hover:text-red-400 underline">Remove</button>
+            </div>
+            <p id="unknown-warning" class="hidden mt-2 text-xs text-amber-400"></p>
+            <p class="mt-2 text-[11px] text-slate-500">The file is read once and kept only in this browser. The server stores nothing.</p>
+        </div>
+
+        <div>
+            <label for="api-key-input" class="block text-sm font-medium text-slate-300 mb-2">uma.moe API key (for rental search)</label>
+            <div class="flex items-center gap-2">
+                <input type="password" id="api-key-input" placeholder="Paste your uma.moe API key" autocomplete="off"
+                       class="input flex-grow">
+                <button type="button" id="api-key-save" class="btn-primary">Save</button>
+            </div>
+            <div class="mt-2 text-xs flex flex-wrap items-center gap-3">
+                <span id="api-key-status" class="text-slate-400">No API key saved.</span>
+                <button type="button" id="api-key-clear" class="hidden text-slate-500 hover:text-red-400 underline">Remove</button>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-500">
+                Saved in this browser and sent in a request header only when you search rentals.
+                Create a key from your account on <a href="https://uma.moe/" target="_blank" rel="noopener" class="text-purple-400 hover:underline">uma.moe</a>.
+            </p>
+        </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="flex border-b border-slate-800 mb-6" role="tablist">
+        <button class="tab" data-tab="roster" role="tab">Roster</button>
+        <button class="tab" data-tab="local" role="tab">Local pairs</button>
+        <button class="tab" data-tab="rental" role="tab">Rental pairs</button>
+    </nav>
+
+    <div id="message" class="hidden mb-6 rounded-xl border px-4 py-3 text-sm"></div>
+
+    <!-- Roster -->
+    <section id="tab-roster" class="tab-panel space-y-6">
+        <div class="panel flex flex-col md:flex-row md:items-center gap-4">
+            <input type="search" id="roster-search" placeholder="Search by name" class="input md:w-64">
+            <div class="flex items-center gap-2 text-sm">
+                <label for="roster-sort" class="text-slate-400">Order by</label>
+                <select id="roster-sort" class="input">
+                    <option value="white_count">White sparks (lineage)</option>
+                    <option value="main_white_count">White sparks (own)</option>
+                    <option value="rank_score">Rank score</option>
+                    <option value="created">Newest</option>
+                </select>
+            </div>
+        </div>
+        <div id="roster-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <p id="roster-empty" class="empty">Load your <code class="text-purple-400">trained_chara_data.json</code> to see your veterans.</p>
+    </section>
+
+    <!-- Shared filters for pair searches -->
+    <section id="pair-filters" class="hidden panel space-y-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
             <div>
-                <h1 class="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
-                    Uma Parent Tool & Roster Viewer
-                </h1>
-                <p class="text-slate-400 text-sm mt-1">Manage your roster and find optimal breeding parents.</p>
+                <label for="blue-stat" class="field-label">My parent's blue spark</label>
+                <select id="blue-stat" class="input w-full">
+                    <option value="">Any</option>
+                    {% for stat in blue_stats %}<option value="{{ stat }}">{{ stat }}</option>{% endfor %}
+                </select>
             </div>
-            <div class="text-sm bg-slate-900 border border-slate-800 px-4 py-2 rounded-xl">
-                <span class="text-slate-400 font-medium">Total Roster:</span> 
-                <span class="text-purple-400 font-bold ml-1">{{ veterans|length }}</span>
+            <div>
+                <label for="blue-min-stars" class="field-label">Minimum stars</label>
+                <select id="blue-min-stars" class="input w-full">
+                    {% for n in range(1, 10) %}<option value="{{ n }}">{{ n }}★</option>{% endfor %}
+                </select>
             </div>
-        </header>
-
-        <!-- Top Setup Controls -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 mb-8 shadow-xl">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                
-                <!-- Data File Section -->
-                <div>
-                    <label class="block text-sm font-medium text-slate-300 mb-2">data.json:</label>
-                    <form method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                        <input type="file" name="data_file" id="data_file_input" accept=".json" class="text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer" required>
-                        <button type="submit" class="bg-purple-600 hover:bg-purple-500 text-white font-medium px-4 py-2 rounded-lg text-sm transition-colors whitespace-nowrap">
-                            {{ 'Load again' if has_data_file else 'Upload & Load' }}
-                        </button>
-                    </form>
-                    <div class="mt-2 text-xs">
-                        {% if has_data_file %}
-                            <span class="text-emerald-400 font-medium">● File loaded</span>
-                        {% else %}
-                            <span class="text-slate-400">No file selected</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <!-- Uma.moe API Key Section -->
-                <div>
-                    <label class="block text-sm font-medium text-slate-300 mb-2">Uma.moe API Key:</label>
-                    <div class="flex items-center gap-2">
-                        <input type="password" id="api_key_input" placeholder="Enter Uma.moe API Key" class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-purple-500 flex-grow">
-                        <button type="button" onclick="saveApiKeyFromInput()" class="bg-purple-600 hover:bg-purple-500 text-white font-medium px-4 py-2 rounded-lg text-sm transition-colors whitespace-nowrap">
-                            Load API Key
-                        </button>
-                    </div>
-                    <div class="mt-2 text-xs">
-                        <span id="api_status_text" class="text-slate-400">API Key not loaded</span>
-                    </div>
-                </div>
-
+            <div>
+                <label for="blue-scope" class="field-label">Counted on</label>
+                <select id="blue-scope" class="input w-full">
+                    <option value="lineage">Parent + its parents</option>
+                    <option value="main">Parent only</option>
+                </select>
+            </div>
+            <div>
+                <label for="pair-sort" class="field-label">Rank by distinct whites of</label>
+                <select id="pair-sort" class="input w-full">
+                    <option value="lineage">Full lineage (6 umas)</option>
+                    <option value="main">The two parents only</option>
+                </select>
             </div>
         </div>
+        <p class="text-[11px] text-slate-500">
+            Whites = skill, race and scenario sparks, counted like uma.moe: same spark in several umas counts once, stars add up (max 9★).
+            Two parents can't be the same character.
+        </p>
+    </section>
 
-        <!-- Navigation Tabs -->
-        <div class="flex border-b border-slate-800 mb-6">
-            <button onclick="switchTab('roster')" id="btn-roster" class="px-6 py-3 font-semibold text-sm border-b-2 border-purple-500 text-purple-400 focus:outline-none transition-colors">
-                Roster / Veterans
-            </button>
-            <button onclick="switchTab('finder')" id="btn-finder" class="px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none transition-colors">
-                Parent Finder
-            </button>
+    <!-- Local pairs -->
+    <section id="tab-local" class="tab-panel hidden space-y-6">
+        <div class="panel flex flex-wrap items-center gap-4">
+            <button id="local-run" class="btn-primary">Find best local pairs</button>
+            <span id="local-anchor" class="hidden items-center gap-2 text-sm bg-purple-950/60 border border-purple-800 rounded-full px-3 py-1">
+                <span>Only pairs with <strong id="local-anchor-name" class="text-purple-300"></strong></span>
+                <button id="local-anchor-clear" class="text-slate-400 hover:text-white" aria-label="Remove">✕</button>
+            </span>
+            <span id="local-info" class="text-xs text-slate-400"></span>
         </div>
+        <div id="local-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
 
-        <!-- Tab 1: Roster -->
-        <div id="tab-roster" class="space-y-6">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-slate-900/60 p-4 rounded-xl border border-slate-800/80">
-                <span class="text-sm font-medium text-slate-300">Order Roster by:</span>
-                <div class="flex flex-wrap items-center gap-2">
-                    <a href="/?sort=rank_desc" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {% if current_sort == 'rank_desc' %}bg-purple-600 text-white{% else %}bg-slate-800 text-slate-300 hover:bg-slate-700{% endif %}">
-                        Rank Score Highest to Lowest (Desc)
-                    </a>
-                    <a href="/?sort=rank_asc" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {% if current_sort == 'rank_asc' %}bg-purple-600 text-white{% else %}bg-slate-800 text-slate-300 hover:bg-slate-700{% endif %}">
-                        Rank Score Lowest to Highest (Asc)
-                    </a>
-                    <a href="/?sort=main_white" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {% if current_sort == 'main_white' %}bg-purple-600 text-white{% else %}bg-slate-800 text-slate-300 hover:bg-slate-700{% endif %}">
-                        Main White Skills (Desc)
-                    </a>
-                    <a href="/?sort=total_white" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors {% if current_sort == 'total_white' %}bg-purple-600 text-white{% else %}bg-slate-800 text-slate-300 hover:bg-slate-700{% endif %}">
-                        Total White Skills (Desc)
-                    </a>
-                </div>
+    <!-- Rental pairs -->
+    <section id="tab-rental" class="tab-panel hidden space-y-6">
+        <div class="panel flex flex-wrap items-end gap-4">
+            <div>
+                <label for="rental-pages" class="field-label">Rentals to scan</label>
+                <select id="rental-pages" class="input">
+                    <option value="1">Top 100</option>
+                    <option value="2" selected>Top 200</option>
+                    <option value="3">Top 300</option>
+                    <option value="5">Top 500</option>
+                </select>
             </div>
-
-            {% if veterans %}
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {% for v in veterans %}
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-md flex flex-col justify-between hover:border-slate-700 transition-all">
-                        <div>
-                            <div class="flex justify-between items-start mb-3">
-                                <div>
-                                    <h3 class="font-bold text-lg text-slate-100">{{ v.display_name }}</h3>
-                                    <p class="text-xs text-purple-400">Card ID {{ v.card_id }}</p>
-                                </div>
-                                <div class="text-right space-y-1">
-                                    <span class="inline-block bg-purple-950 text-purple-300 border border-purple-800 text-xs font-bold px-2.5 py-1 rounded-full">
-                                        {{ v.rank_score }} Rank Score
-                                    </span>
-                                    <div class="text-[11px] text-slate-300 font-medium">
-                                        <div>{{ v.main_white_count }} Main White Skills</div>
-                                        <div>{{ v.total_white_count }} Total White Skills</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Stats Row -->
-                            <div class="grid grid-cols-5 gap-1 my-3 text-center bg-slate-950 p-2 rounded-lg border border-slate-800/60 text-xs">
-                                <div>
-                                    <span class="block text-slate-500 font-semibold">SPD</span>
-                                    <span class="font-bold text-slate-200">{{ v.speed }}</span>
-                                </div>
-                                <div>
-                                    <span class="block text-slate-500 font-semibold">STA</span>
-                                    <span class="font-bold text-slate-200">{{ v.stamina }}</span>
-                                </div>
-                                <div>
-                                    <span class="block text-slate-500 font-semibold">PWR</span>
-                                    <span class="font-bold text-slate-200">{{ v.power }}</span>
-                                </div>
-                                <div>
-                                    <span class="block text-slate-500 font-semibold">GUT</span>
-                                    <span class="font-bold text-slate-200">{{ v.guts }}</span>
-                                </div>
-                                <div>
-                                    <span class="block text-slate-500 font-semibold">WIT</span>
-                                    <span class="font-bold text-slate-200">{{ v.wiz }}</span>
-                                </div>
-                            </div>
-
-                            <!-- Factors / Skills Summary -->
-                            <div class="space-y-2 mt-4 text-xs">
-                                <h4 class="font-semibold text-slate-400 uppercase tracking-wider text-[10px]">Factors Highlight</h4>
-                                <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1.5 custom-scrollbar">
-                                    {% for f in v.localized_factors %}
-                                        <span class="px-2 py-0.5 rounded-md border text-[11px] 
-                                            {% if f.category == 'blue' %} bg-blue-950/40 border-blue-800 text-blue-300 
-                                            {% elif f.category == 'pink' %} bg-pink-950/40 border-pink-800 text-pink-300 
-                                            {% else %} bg-slate-800/60 border-slate-700 text-slate-300 {% endif %}">
-                                            {{ f.name }} (★{{ f.star }})
-                                        </span>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Parents Section -->
-                        <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400">
-                            <span class="font-semibold block mb-1 text-slate-300">Parents:</span>
-                            <div class="space-y-1">
-                                {% for p in v.localized_parents %}
-                                    <div class="truncate">
-                                        <strong class="text-slate-300">{{ p.name }}</strong> 
-                                        <span class="text-slate-500">(Card ID {{ p.card_id }}{% if p.is_rental and p.owner_viewer_id != 0 %} (Rental){% endif %})</span>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="text-center py-16 bg-slate-900 border border-slate-800 rounded-xl">
-                    <p class="text-slate-400">No veterans found. Please upload your <code class="text-purple-400 bg-slate-800 px-2 py-1 rounded">data.json</code> file using the uploader above.</p>
-                </div>
-            {% endif %}
-        </div>
-
-        <!-- Tab 2: Parent Finder -->
-        <div id="tab-finder" class="hidden space-y-6">
-            <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-6">
-                <h3 class="text-lg font-bold text-slate-200">Parent Pairing & Search Tool</h3>
-                
-                <!-- Search Mode Selector -->
-                <div class="flex items-center gap-6 pb-4 border-b border-slate-800">
-                    <span class="text-sm font-medium text-slate-300">Search Type:</span>
-                    <div class="flex items-center gap-6">
-                        <label class="flex items-center gap-2 text-sm font-semibold cursor-pointer text-slate-200">
-                            <input type="radio" name="search_mode" value="local" {% if search_mode != 'rental' %}checked{% endif %} onchange="updateSearchMode()" class="text-purple-600 focus:ring-purple-500 bg-slate-800 border-slate-700">
-                            Local Search
-                        </label>
-                        <label class="flex items-center gap-2 text-sm font-semibold cursor-pointer text-slate-200">
-                            <input type="radio" name="search_mode" value="rental" {% if search_mode == 'rental' %}checked{% endif %} onchange="updateSearchMode()" class="text-purple-600 focus:ring-purple-500 bg-slate-800 border-slate-700">
-                            Rental Search
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Filters shared or specific -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-300 mb-1">Filter Blue Factor:</label>
-                        <select id="blue_factor" onchange="toggleMainOnlyVisibility()" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm text-slate-200 focus:outline-none focus:border-purple-500">
-                            <option value="">-- Any / None --</option>
-                            <option value="Speed" {% if blue_factor == 'Speed' %}selected{% endif %}>Speed</option>
-                            <option value="Stamina" {% if blue_factor == 'Stamina' %}selected{% endif %}>Stamina</option>
-                            <option value="Power" {% if blue_factor == 'Power' %}selected{% endif %}>Power</option>
-                            <option value="Guts" {% if blue_factor == 'Guts' %}selected{% endif %}>Guts</option>
-                            <option value="Wisdom" {% if blue_factor == 'Wisdom' %}selected{% endif %}>Wisdom</option>
-                        </select>
-                    </div>
-
-                    <div id="main-scope-container" class="flex items-center gap-2 h-10 {% if not blue_factor %}style='display: none;'{% endif %}">
-                        <input type="checkbox" id="blue_scope" {% if blue_scope == 'main' %}checked{% endif %} class="w-4 h-4 rounded border-slate-700 text-purple-600 focus:ring-purple-500 bg-slate-800">
-                        <label for="blue_scope" class="text-sm text-slate-300 cursor-pointer">Main Parent Only (Exclude Grandparents)</label>
-                    </div>
-
-                    <!-- Local Search Sort Options -->
-                    <div id="local-sort-container" class="space-y-1">
-                        <label class="block text-sm font-medium text-slate-300 mb-1">Order by:</label>
-                        <div class="flex items-center gap-4">
-                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                                <input type="radio" name="pair_sort" value="main" {% if pair_sort == 'main' %}checked{% endif %} class="text-purple-600 focus:ring-purple-500 bg-slate-800 border-slate-700">
-                                Main White Skills
-                            </label>
-                            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                                <input type="radio" name="pair_sort" value="total" {% if pair_sort != 'main' %}checked{% endif %} class="text-purple-600 focus:ring-purple-500 bg-slate-800 border-slate-700">
-                                Total White Skills
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons depending on Search Mode -->
-                <div class="pt-4 border-t border-slate-800 flex flex-wrap gap-4 items-center">
-                    <div id="local-action-btn" class="w-full sm:w-auto">
-                        <button onclick="triggerAction('local_sparks')" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-6 py-2.5 rounded-lg text-sm transition-colors shadow-lg shadow-purple-900/30">
-                            Find Best Local Pairs ({{ filtered_count }} Vets)
-                        </button>
-                    </div>
-                    <div id="rental-action-btns" class="hidden flex flex-wrap gap-4 items-stretch">
-                        <!-- Custom Min Whites Input Group -->
-                        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg transition-colors focus-within:border-purple-500 focus-within:ring-1 focus-within:ring-purple-500">
-                            <span class="pl-4 pr-1 py-2.5 text-sm font-semibold text-purple-300">
-                                Find Rental Parents (Min
-                            </span>
-                            <input type="number" id="min_whites_input" min="1" max="100" value="20" class="w-12 bg-transparent text-sm text-slate-100 font-bold px-1 py-2.5 focus:outline-none text-center border-b border-dashed border-slate-500 focus:border-purple-400">
-                            <span class="pl-1 pr-2 py-2.5 text-sm font-semibold text-purple-300">
-                                Whites)
-                            </span>
-                            <button onclick="triggerAction('rental_min_custom')" class="bg-slate-700 hover:bg-slate-600 text-purple-200 hover:text-white font-semibold px-4 py-2.5 text-sm transition-colors border-l border-slate-700 ml-2 rounded-r-lg">
-                                Search
-                            </button>
-                        </div>
-
-                        <!-- Top White Sparks Button -->
-                        <button onclick="triggerAction('rental_top_whites')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-purple-300 font-semibold px-5 py-2.5 rounded-lg text-sm transition-colors">
-                            Find Top White Sparks Rentals
-                        </button>
-                    </div>
-                </div>
+            <div>
+                <label for="rental-min-white" class="field-label">Min whites in rental lineage</label>
+                <input type="number" id="rental-min-white" min="0" max="99" placeholder="any" class="input w-28">
             </div>
-
-            <!-- Results Section -->
-            {% if action_triggered == 'local_sparks' %}
-                <div class="space-y-4">
-                    <h3 class="text-xl font-bold text-slate-200">Top 20 Local Parent Combinations</h3>
-                    {% if top_parent_pairs %}
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {% for pair in top_parent_pairs %}
-                            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-3 shadow-md hover:border-slate-700 transition-all">
-                                <div>
-                                    <!-- Header Badges -->
-                                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-                                        <span class="bg-purple-950 border border-purple-800 text-purple-300 font-bold text-xs px-2.5 py-1 rounded-full">
-                                            Total Unique: {{ pair.unique_white_count }}
-                                        </span>
-                                        <span class="text-xs text-slate-400">Main: <strong class="text-slate-200">{{ pair.main_white_count }}</strong></span>
-                                    </div>
-
-                                    <!-- Parent 1 -->
-                                    <div class="space-y-1.5 mb-3 pb-3 border-b border-slate-800/80 text-xs">
-                                        <div class="flex flex-wrap items-baseline gap-1.5">
-                                            <span class="text-slate-400 font-semibold">Parent 1:</span>
-                                            <strong class="text-purple-400 text-sm">{{ pair.parent1.display_name }}</strong>
-                                            <span class="text-slate-500">({{ pair.parent1.rank_score }} Rank)</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-1 mt-1 max-h-20 overflow-y-auto pr-1.5 custom-scrollbar">
-                                            {% for f in pair.parent1.localized_factors %}
-                                                {% if f.category in ['blue', 'pink'] %}
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium 
-                                                        {% if f.category == 'blue' %}bg-blue-950/60 border border-blue-800/60 text-blue-300{% else %}bg-pink-950/60 border border-pink-800/60 text-pink-300{% endif %}">
-                                                        {{ '★' * f.star }}{{ f.name }}
-                                                    </span>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-
-                                    <!-- Parent 2 -->
-                                    <div class="space-y-1.5 text-xs">
-                                        <div class="flex flex-wrap items-baseline gap-1.5">
-                                            <span class="text-slate-400 font-semibold">Parent 2:</span>
-                                            <strong class="text-purple-400 text-sm">{{ pair.parent2.display_name }}</strong>
-                                            <span class="text-slate-500">({{ pair.parent2.rank_score }} Rank)</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-1 mt-1 max-h-20 overflow-y-auto pr-1.5 custom-scrollbar">
-                                            {% for f in pair.parent2.localized_factors %}
-                                                {% if f.category in ['blue', 'pink'] %}
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium 
-                                                        {% if f.category == 'blue' %}bg-blue-950/60 border border-blue-800/60 text-blue-300{% else %}bg-pink-950/60 border border-pink-800/60 text-pink-300{% endif %}">
-                                                        {{ '★' * f.star }}{{ f.name }}
-                                                    </span>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="text-center py-12 bg-slate-900 border border-slate-800 rounded-xl text-slate-400">
-                            No valid parent pairs found with current filters.
-                        </div>
-                    {% endif %}
-                </div>
-            {% elif action_triggered in ['rental_min_20', 'rental_min_custom', 'rental_top_whites'] %}
-                <div class="space-y-4">
-                    <h3 class="text-xl font-bold text-slate-200">{{ external_title }}</h3>
-                    {% if external_results %}
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {% for ext in external_results %}
-                            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-3 shadow-md hover:border-slate-700 transition-all">
-                                <div>
-                                    <!-- Header Badges -->
-                                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                                        <span class="bg-purple-950 border border-purple-800 text-purple-300 font-bold text-xs px-2.5 py-1 rounded-full">
-                                            Combined Unique: {{ ext.combined_unique_count }}
-                                        </span>
-                                        <span class="text-xs text-slate-400">Rank: <strong class="text-slate-200">{{ ext.rank }}</strong></span>
-                                    </div>
-
-                                    <div class="text-[11px] text-slate-400 mb-3">
-                                        Trainer: <strong class="text-slate-300">{{ ext.trainer_name }}</strong> <span class="text-slate-500">(ID: {{ ext.account_id }})</span>
-                                    </div>
-
-                                    <!-- Rental Parent -->
-                                    <div class="space-y-1.5 mb-3 pb-3 border-b border-slate-800/80 text-xs">
-                                        <div class="flex flex-wrap items-baseline gap-1.5">
-                                            <span class="text-slate-400 font-semibold">Rental:</span>
-                                            <strong class="text-purple-400 text-sm">{{ ext.chara_name }}</strong>
-                                            <span class="text-slate-500">({{ ext.chara_title }})</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-1 mt-1 max-h-20 overflow-y-auto pr-1.5 custom-scrollbar">
-                                            {% for f in ext.rental_factors %}
-                                                {% if f.category in ['blue', 'pink'] %}
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium 
-                                                        {% if f.category == 'blue' %}bg-blue-950/60 border border-blue-800/60 text-blue-300{% else %}bg-pink-950/60 border border-pink-800/60 text-pink-300{% endif %}">
-                                                        {{ '★' * f.star }}{{ f.name }}
-                                                    </span>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-
-                                    <!-- Best Roster Match -->
-                                    {% if ext.best_veteran %}
-                                    <div class="space-y-1.5 text-xs">
-                                        <div class="flex flex-wrap items-baseline gap-1.5">
-                                            <span class="text-slate-400 font-semibold">My Match:</span>
-                                            <strong class="text-purple-400 text-sm">{{ ext.best_veteran.display_name }}</strong>
-                                            <span class="text-slate-500">({{ ext.best_veteran.rank_score }} Rank)</span>
-                                        </div>
-                                        <div class="flex flex-wrap gap-1 mt-1 max-h-20 overflow-y-auto pr-1.5 custom-scrollbar">
-                                            {% for f in ext.best_veteran.localized_factors %}
-                                                {% if f.category in ['blue', 'pink'] %}
-                                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-medium 
-                                                        {% if f.category == 'blue' %}bg-blue-950/60 border border-blue-800/60 text-blue-300{% else %}bg-pink-950/60 border border-pink-800/60 text-pink-300{% endif %}">
-                                                        {{ '★' * f.star }}{{ f.name }}
-                                                    </span>
-                                                {% endif %}
-                                            {% endfor %}
-                                        </div>
-                                    </div>
-                                    {% else %}
-                                    <div class="text-xs text-slate-500 italic">No roster match found</div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="text-center py-12 bg-slate-900 border border-slate-800 rounded-xl text-slate-400">
-                            No external rental results returned. Ensure your Uma.moe API Key is correct and try again.
-                        </div>
-                    {% endif %}
-                </div>
-            {% endif %}
+            <button id="rental-run" class="btn-primary">Find best rental pairs</button>
+            <span id="rental-info" class="text-xs text-slate-400"></span>
         </div>
-    </div>
+        <p class="text-[11px] text-slate-500">
+            Rentals come from uma.moe, ordered by their white count, and include only trainers who can still accept friend requests.
+            For each rental the tool picks the veteran of yours that adds the most whites.
+        </p>
+        <div id="rental-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+</div>
 
-    <!-- Footer -->
-    <footer class="mt-16 py-8 border-t border-slate-900 bg-slate-950 text-center text-xs text-slate-500 space-y-1">
-	<p>Made by <u>AlexArrig</u> with the help of <i>Gemini 3.1</i>.</p>
-        <p>Resources and API provided by <a href="https://uma.moe/" target="_blank" class="text-purple-400 hover:underline font-medium">Uma.moe</a>.</p>
-        <p>Need to generate your data JSON? Use the <a href="https://github.com/xancia/UmaExtractor/releases/tag/v2.1" target="_blank" class="text-purple-400 hover:underline font-medium">UmaExtractor tool</a>.</p>
-    </footer>
+<footer class="mt-16 py-8 border-t border-slate-900 text-center text-xs text-slate-500 space-y-1">
+    <p>Made by <u>AlexArrig</u> with the help of <i>Gemini 3.1</i>.</p>
+    <p>Rental data and API by <a href="https://uma.moe/" target="_blank" rel="noopener" class="text-purple-400 hover:underline font-medium">uma.moe</a>.</p>
+    <p>Export your veterans with <a href="https://github.com/Werseter/umadump" target="_blank" rel="noopener" class="text-purple-400 hover:underline font-medium">UmaDump</a> (<code>trained_chara_data.json</code>).</p>
+</footer>
 
-    <!-- JavaScript Support -->
-    <script>
-        function switchTab(tabName) {
-            const rosterTab = document.getElementById('tab-roster');
-            const finderTab = document.getElementById('tab-finder');
-            const btnRoster = document.getElementById('btn-roster');
-            const btnFinder = document.getElementById('btn-finder');
-
-            if (tabName === 'roster') {
-                rosterTab.classList.remove('hidden');
-                finderTab.classList.add('hidden');
-                btnRoster.className = "px-6 py-3 font-semibold text-sm border-b-2 border-purple-500 text-purple-400 focus:outline-none transition-colors";
-                btnFinder.className = "px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none transition-colors";
-                localStorage.setItem('active_tab', 'roster');
-            } else {
-                finderTab.classList.remove('hidden');
-                rosterTab.classList.add('hidden');
-                btnFinder.className = "px-6 py-3 font-semibold text-sm border-b-2 border-purple-500 text-purple-400 focus:outline-none transition-colors";
-                btnRoster.className = "px-6 py-3 font-semibold text-sm border-b-2 border-transparent text-slate-400 hover:text-slate-200 focus:outline-none transition-colors";
-                localStorage.setItem('active_tab', 'finder');
-            }
-        }
-
-        function updateSearchMode() {
-            const searchMode = document.querySelector('input[name="search_mode"]:checked').value;
-            const localSortContainer = document.getElementById('local-sort-container');
-            const localActionBtn = document.getElementById('local-action-btn');
-            const rentalActionBtns = document.getElementById('rental-action-btns');
-
-            if (searchMode === 'rental') {
-                localSortContainer.classList.add('hidden');
-                localActionBtn.classList.add('hidden');
-                rentalActionBtns.classList.remove('hidden');
-            } else {
-                localSortContainer.classList.remove('hidden');
-                localActionBtn.classList.remove('hidden');
-                rentalActionBtns.classList.add('hidden');
-            }
-        }
-
-        function toggleMainOnlyVisibility() {
-            const blueFactorSelect = document.getElementById('blue_factor');
-            const mainScopeContainer = document.getElementById('main-scope-container');
-            const blueScopeCheckbox = document.getElementById('blue_scope');
-
-            if (blueFactorSelect.value) {
-                mainScopeContainer.style.display = 'flex';
-            } else {
-                mainScopeContainer.style.display = 'none';
-                if (blueScopeCheckbox) {
-                    blueScopeCheckbox.checked = false;
-                }
-            }
-        }
-
-        function saveApiKeyFromInput() {
-            const val = document.getElementById('api_key_input').value.trim();
-            if (val) {
-                localStorage.setItem('uma_api_key', val);
-                updateApiStatus(true);
-                alert('Uma.moe API Key loaded and saved successfully!');
-            } else {
-                localStorage.removeItem('uma_api_key');
-                updateApiStatus(false);
-                alert('API Key cleared.');
-            }
-        }
-
-        function updateApiStatus(isLoaded) {
-            const statusEl = document.getElementById('api_status_text');
-            if (isLoaded) {
-                statusEl.className = 'text-emerald-400 font-medium';
-                statusEl.textContent = '● API Key loaded';
-            } else {
-                statusEl.className = 'text-slate-400';
-                statusEl.textContent = 'API Key not loaded';
-            }
-        }
-
-        function triggerAction(action) {
-            const blueFactor = document.getElementById('blue_factor').value;
-            const scopeCheckbox = document.getElementById('blue_scope');
-            const blueScope = scopeCheckbox && scopeCheckbox.checked ? 'main' : 'all';
-            
-            const searchMode = document.querySelector('input[name="search_mode"]:checked').value;
-            const selectedPairSort = document.querySelector('input[name="pair_sort"]:checked');
-            const pairSort = selectedPairSort ? selectedPairSort.value : 'total';
-            
-            const apiKey = localStorage.getItem('uma_api_key') || '';
-
-            // Handle API Key Check for rental actions
-            if ((action === 'rental_min_20' || action === 'rental_min_custom' || action === 'rental_top_whites') && !apiKey.trim()) {
-                alert('⚠️ Please enter and load your Uma.moe API Key in the settings bar at the top before using rental features.');
-                return;
-            }
-
-            let url = `/?action=${action}&search_mode=${searchMode}`;
-            if (blueFactor) url += `&blue_factor=${encodeURIComponent(blueFactor)}`;
-            if (blueScope === 'main') url += `&blue_scope=main`;
-            if (pairSort) url += `&pair_sort=${encodeURIComponent(pairSort)}`;
-            if (apiKey) url += `&api_key=${encodeURIComponent(apiKey)}`;
-            
-            // --- Add the custom min_whites parameter for the URL ---
-            if (action === 'rental_min_custom' || action === 'rental_min_20') {
-                const minWhites = document.getElementById('min_whites_input')?.value || 20;
-                url += `&min_whites=${encodeURIComponent(minWhites)}`;
-            }
-            
-            localStorage.setItem('active_tab', 'finder');
-            window.location.href = url;
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedKey = localStorage.getItem('uma_api_key');
-            if (savedKey) {
-                document.getElementById('api_key_input').value = savedKey;
-                updateApiStatus(true);
-            } else {
-                updateApiStatus(false);
-            }
-
-            const savedTab = localStorage.getItem('active_tab');
-            const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('action') || savedTab === 'finder') {
-                switchTab('finder');
-            }
-
-            toggleMainOnlyVisibility();
-            updateSearchMode();
-        });
-    </script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

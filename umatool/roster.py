@@ -1,0 +1,250 @@
+"""Roster parsing.
+
+Input: the veteran list exported by UmaDump (``trained_chara_data.json``), which is a
+JSON array of veterans in the game's API shape. The older UmaExtractor
+``data.json`` (``{"trained_chara_array": [...]}``) is accepted too.
+
+The parser turns it into a *compact roster*: only what scoring and display
+need, with spark upgrades (``factor_extend_array``) already applied. The browser
+keeps the compact roster and sends it back with every request, so the server
+stores nothing.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from .gamedata import chara_id_of
+from .sparks import (
+    PARENT_POSITIONS,
+    POSITION_SELF,
+    WHITE,
+    apply_factor_extends,
+    merge_sparks,
+    spark_kind,
+    spark_stars,
+    white_bases,
+)
+
+MAX_VETERANS = 3000
+MAX_FACTORS = 64
+STAT_KEYS = ("speed", "stamina", "power", "guts", "wiz")
+
+
+class RosterError(ValueError):
+    """The uploaded or posted roster can't be used."""
+
+
+@dataclass
+class Parent:
+    position: int
+    card_id: int
+    factors: list[int]
+    borrowed: bool = False
+
+    @property
+    def chara_id(self) -> int:
+        return chara_id_of(self.card_id)
+
+
+@dataclass
+class Veteran:
+    id: int
+    card_id: int
+    rank_score: int = 0
+    rank: int = 0
+    stats: list[int] = field(default_factory=lambda: [0, 0, 0, 0, 0])
+    scenario_id: int = 0
+    locked: bool = False
+    created: str = ""
+    factors: list[int] = field(default_factory=list)
+    parents: list[Parent] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.lineage_factors: list[int] = list(self.factors)
+        for p in self.parents:
+            self.lineage_factors.extend(p.factors)
+        self.main_white: frozenset[int] = frozenset(white_bases(self.factors))
+        self.lineage_white: frozenset[int] = frozenset(white_bases(self.lineage_factors))
+        self.lineage_merged: dict[int, int] = merge_sparks(self.lineage_factors)
+        # Uncapped sum of white stars across the lineage: a tie-breaker, since
+        # more stars on the same spark means better inheritance odds.
+        self.white_stars: int = sum(
+            spark_stars(f) for f in self.lineage_factors if spark_kind(f) == WHITE
+        )
+
+    @property
+    def chara_id(self) -> int:
+        return chara_id_of(self.card_id)
+
+    def to_compact(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "card_id": self.card_id,
+            "rank_score": self.rank_score,
+            "rank": self.rank,
+            "stats": self.stats,
+            "scenario_id": self.scenario_id,
+            "locked": self.locked,
+            "created": self.created,
+            "factors": self.factors,
+            "parents": [
+                {
+                    "position": p.position,
+                    "card_id": p.card_id,
+                    "factors": p.factors,
+                    "borrowed": p.borrowed,
+                }
+                for p in self.parents
+            ],
+        }
+
+
+def parse_export(raw: Any) -> list[Veteran]:
+    """Parse a UmaDump / UmaExtractor export into veterans."""
+    items = _veteran_items(raw)
+    by_trained_id = {
+        _int(v.get("trained_chara_id")): v for v in items if _int(v.get("trained_chara_id"))
+    }
+    veterans = [_parse_veteran(v, by_trained_id) for v in items]
+    veterans = [v for v in veterans if v is not None]
+    if not veterans:
+        raise RosterError("No veterans found in the file.")
+    if len(veterans) > MAX_VETERANS:
+        raise RosterError(f"Too many veterans ({len(veterans)}); the limit is {MAX_VETERANS}.")
+    return veterans
+
+
+def from_compact(data: Any) -> list[Veteran]:
+    """Rebuild veterans from a compact roster posted by the browser."""
+    if not isinstance(data, list):
+        raise RosterError("The roster must be a list.")
+    if len(data) > MAX_VETERANS:
+        raise RosterError(f"Too many veterans ({len(data)}); the limit is {MAX_VETERANS}.")
+    veterans = []
+    for item in data:
+        if not isinstance(item, dict):
+            raise RosterError("Malformed roster entry.")
+        parents = []
+        for p in item.get("parents") or []:
+            if not isinstance(p, dict):
+                raise RosterError("Malformed parent entry.")
+            parents.append(
+                Parent(
+                    position=_int(p.get("position")),
+                    card_id=_int(p.get("card_id")),
+                    factors=_factor_list(p.get("factors")),
+                    borrowed=bool(p.get("borrowed")),
+                )
+            )
+        stats = item.get("stats")
+        stats = [_int(s) for s in stats[:5]] if isinstance(stats, list) else []
+        stats += [0] * (5 - len(stats))
+        veterans.append(
+            Veteran(
+                id=_int(item.get("id")),
+                card_id=_int(item.get("card_id")),
+                rank_score=_int(item.get("rank_score")),
+                rank=_int(item.get("rank")),
+                stats=stats,
+                scenario_id=_int(item.get("scenario_id")),
+                locked=bool(item.get("locked")),
+                created=str(item.get("created") or "")[:32],
+                factors=_factor_list(item.get("factors")),
+                parents=parents[:2],
+            )
+        )
+    return veterans
+
+
+def _veteran_items(raw: Any) -> list[dict]:
+    if isinstance(raw, dict):
+        for path in (("trained_chara_array",), ("data", "trained_chara_array"), ("data", "trained_chara")):
+            node: Any = raw
+            for key in path:
+                node = node.get(key) if isinstance(node, dict) else None
+            if isinstance(node, list):
+                raw = node
+                break
+    if not isinstance(raw, list):
+        raise RosterError(
+            "Unrecognized file: expected the veteran list exported by UmaDump (trained_chara_data.json)."
+        )
+    return [v for v in raw if isinstance(v, dict) and v.get("card_id")]
+
+
+def _parse_veteran(v: dict, by_trained_id: dict[int, dict]) -> Veteran | None:
+    card_id = _int(v.get("card_id"))
+    if not card_id:
+        return None
+    extends = v.get("factor_extend_array") or []
+
+    factors = [
+        apply_factor_extends(fid, POSITION_SELF, extends)
+        for fid in _factor_ids(v.get("factor_info_array"))
+    ]
+
+    succession = {
+        _int(s.get("position_id")): s
+        for s in v.get("succession_chara_array") or []
+        if isinstance(s, dict)
+    }
+    own_viewer = _int(v.get("viewer_id"))
+    parents = []
+    for idx, position in enumerate(PARENT_POSITIONS):
+        entry = succession.get(position)
+        if entry is None:
+            # Older exports may link the parent by trained_chara_id instead.
+            linked = by_trained_id.get(_int(v.get(f"succession_trained_chara_id_{idx + 1}")))
+            if linked is None:
+                continue
+            entry = {"card_id": linked.get("card_id"), "factor_info_array": linked.get("factor_info_array")}
+        entry_extends = list(extends) + list(entry.get("factor_extend_array") or [])
+        owner = _int(entry.get("owner_viewer_id"))
+        parents.append(
+            Parent(
+                position=position,
+                card_id=_int(entry.get("card_id")),
+                factors=[
+                    apply_factor_extends(fid, position, entry_extends)
+                    for fid in _factor_ids(entry.get("factor_info_array"))
+                ],
+                borrowed=owner != 0 and owner != own_viewer,
+            )
+        )
+
+    return Veteran(
+        id=_int(v.get("trained_chara_id")),
+        card_id=card_id,
+        rank_score=_int(v.get("rank_score")),
+        rank=_int(v.get("rank")),
+        stats=[_int(v.get(k)) for k in STAT_KEYS],
+        scenario_id=_int(v.get("scenario_id")),
+        locked=bool(v.get("is_locked")),
+        created=str(v.get("create_time") or "")[:32],
+        factors=factors,
+        parents=parents,
+    )
+
+
+def _factor_ids(array: Any) -> list[int]:
+    ids = []
+    for f in array or []:
+        fid = _int(f.get("factor_id")) if isinstance(f, dict) else _int(f)
+        if fid > 0:
+            ids.append(fid)
+    return ids[:MAX_FACTORS]
+
+
+def _factor_list(value: Any) -> list[int]:
+    if not isinstance(value, list):
+        return []
+    return [f for f in (_int(x) for x in value[:MAX_FACTORS]) if f > 0]
+
+
+def _int(value: Any) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
