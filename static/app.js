@@ -6,6 +6,8 @@ const STORE_ROSTER = "upt.roster.v2";
 const STORE_API_KEY = "upt.apiKey";
 const LEGACY_API_KEY = "uma_api_key";
 const STORE_TAB = "upt.tab";
+const STORE_WISHLIST = "upt.wishlist";
+const MAX_WISHLIST = 40;
 
 const state = {
     roster: null,      // compact roster, sent back to the API
@@ -386,6 +388,7 @@ function planCard(p, i) {
                 ? h("div", { class: "text-[11px] text-slate-500" },
                     "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)})`).join(", "))
                 : null),
+        wishlistBlock(p),
         h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
             "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
             h("button", { class: "btn-ghost", onclick: copyId, title: "Copy trainer ID" }, `ID ${r.account_id}`),
@@ -439,6 +442,70 @@ async function runRental() {
             `${data.rentals_scanned} rentals scanned against ${data.veterans_considered} of your veterans`;
         renderResults("rental-results", data.results, rentalCard, "uma.moe returned no rentals for these settings.");
     });
+}
+
+// ---------- Wishlist (white sparks the user wants) ----------
+
+function wishlist() {
+    try {
+        const list = JSON.parse(localStorage.getItem(STORE_WISHLIST) || "[]");
+        return Array.isArray(list) ? list.filter((w) => w && Number.isInteger(w.base) && typeof w.name === "string") : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveWishlist(list) {
+    localStorage.setItem(STORE_WISHLIST, JSON.stringify(list));
+    renderWishlist();
+}
+
+function sparkBaseByName(name) {
+    const wanted = name.trim().toLowerCase();
+    for (const opt of $("white-spark-list").options) {
+        if (opt.value.toLowerCase() === wanted) return { base: Number(opt.dataset.base), name: opt.value };
+    }
+    return null;
+}
+
+function addToWishlist() {
+    const input = $("wishlist-input");
+    if (!input.value.trim()) return;
+    const spark = sparkBaseByName(input.value);
+    if (!spark) {
+        showMessage(`"${input.value.trim()}" is not a white spark. Pick one from the list.`);
+        return;
+    }
+    const list = wishlist();
+    if (list.length >= MAX_WISHLIST) {
+        showMessage(`The wishlist holds at most ${MAX_WISHLIST} sparks.`);
+        return;
+    }
+    if (!list.some((w) => w.base === spark.base)) saveWishlist([...list, spark]);
+    input.value = "";
+    clearMessage();
+}
+
+function renderWishlist() {
+    const list = wishlist();
+    $("wishlist-chips").replaceChildren(...list.map((w) =>
+        h("span", { class: "chip chip-skill inline-flex items-center gap-1" }, w.name,
+            h("button", {
+                class: "text-slate-400 hover:text-white", "aria-label": `Remove ${w.name}`,
+                onclick: () => saveWishlist(wishlist().filter((x) => x.base !== w.base)),
+            }, "✕"))));
+    $("wishlist-clear").classList.toggle("hidden", !list.length);
+}
+
+function wishlistBlock(p) {
+    if (!p.wishlist || !p.wishlist.length) return null;
+    const have = p.wishlist.filter((w) => w.chance != null);
+    return h("div", { class: "text-[11px] space-y-1" },
+        h("div", { class: "text-slate-300 font-semibold" },
+            `Wishlist: ${have.length}/${p.wishlist.length} on these parents · ≈ ${p.wishlist_expected.toFixed(1)} inherited`),
+        h("div", { class: "chips" }, p.wishlist.map((w) => w.chance != null
+            ? h("span", { class: "chip chip-skill", title: "Chance the trainee inherits it" }, `${w.name} · ${w.chance}%`)
+            : h("span", { class: "chip opacity-50 line-through", title: "Not on these parents" }, w.name))));
 }
 
 // ---------- Scenario and deck (from the user's own runs) ----------
@@ -538,11 +605,15 @@ async function runPlan() {
         requireRoster();
         await loadCareer();
         if (!apiKey()) throw new Error("Save your uma.moe API key first, in the box at the top of the page.");
+        if ($("plan-rank").value === "wishlist" && !wishlist().length) {
+            throw new Error("Add some sparks to the wishlist first, or rank by another criterion.");
+        }
         const body = {
             ...pairOptions(),
             limit: 20,
             trainee: Number($("plan-trainee").value) || null,
             rank_by: $("plan-rank").value,
+            wishlist: wishlist().map((w) => w.base),
             pages: Number($("plan-pages").value),
             min_main_white_count: Number($("plan-min-main-white").value) || null,
         };
@@ -603,6 +674,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);
+    $("wishlist-add").addEventListener("click", addToWishlist);
+    $("wishlist-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); addToWishlist(); }
+    });
+    // Picking a suggestion from the list adds it right away.
+    $("wishlist-input").addEventListener("change", () => { if (sparkBaseByName($("wishlist-input").value)) addToWishlist(); });
+    $("wishlist-clear").addEventListener("click", () => saveWishlist([]));
+    renderWishlist();
     $("local-anchor-clear").addEventListener("click", () => { state.anchor = null; renderAnchor(); });
     for (const btn of document.querySelectorAll(".tab")) {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));

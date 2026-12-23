@@ -10,6 +10,7 @@ Live: <https://uma-parent-tool.onrender.com>
 2. Load that file in the tool. It is parsed once and kept **only in your browser** (localStorage); the server stores nothing.
 3. **Local pairs**: the best pairs among your veterans. "Best partners for this veteran" on a roster card keeps one parent fixed.
 4. **Rental pairs**: paste your uma.moe API key (create it from your uma.moe account). The tool scans the uma.moe rentals with the most whites on the rental itself and, for each one, picks the veteran of yours that adds the most whites.
+5. **Best plan**: one of your veterans + a rental + the uma to train. For each promising pair the tool picks the uma that is expected to inherit the most whites, among the umas you have trained (or the one you choose). Plans are ranked by those expected whites, by the distinct whites on the two parents, or by your **wishlist**: pick the white sparks you want (saved in your browser) and the tool ranks plans by how many of them the trainee is expected to inherit, choosing the trainee for them. The same tab shows the **scenario and deck** that gave you the most whites, from your own runs (no API key needed).
 
 Filters: blue spark of your parent (stat, minimum stars, own or with its parents) and, for rentals, a minimum number of whites on the rental itself.
 

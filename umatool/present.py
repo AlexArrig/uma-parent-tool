@@ -162,6 +162,15 @@ def plan(gd: GameData, p: Plan) -> dict:
             }
             for base, chance in sorted(p.odds.items(), key=lambda kv: kv[1], reverse=True)
         ],
+        "wishlist_expected": round(p.wish_expected, 2),
+        "wishlist": [
+            {
+                "base": base,
+                "name": gd.base_name(base),
+                "chance": round(p.odds[base] * 100, 1) if base in p.odds else None,
+            }
+            for base in sorted(p.wishlist, key=lambda b: (-p.odds.get(b, -1), gd.base_name(b)))
+        ],
         "alternatives": [
             {"chara_id": t, "name": gd.chara_name(t), "affinity": total, "expected_whites": round(e, 2)}
             for t, total, e in p.alternatives

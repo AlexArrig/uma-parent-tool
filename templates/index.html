@@ -173,6 +173,7 @@
                 <select id="plan-rank" class="input">
                     <option value="expected" selected>Whites the trainee inherits (expected)</option>
                     <option value="whites">Distinct whites on the two parents</option>
+                    <option value="wishlist">Wishlist whites the trainee inherits (expected)</option>
                 </select>
             </div>
             <div>
@@ -190,6 +191,18 @@
             </div>
             <button id="plan-run" class="btn-primary">Find the best plan</button>
             <span id="plan-info" class="text-xs text-slate-400"></span>
+            <div class="basis-full space-y-2">
+                <label for="wishlist-input" class="field-label">Wishlist: white sparks you want</label>
+                <div class="flex flex-wrap gap-2">
+                    <input id="wishlist-input" list="white-spark-list" class="input md:w-80" placeholder="Type a skill, race or scenario spark" autocomplete="off">
+                    <button id="wishlist-add" type="button" class="btn-ghost">Add</button>
+                    <button id="wishlist-clear" type="button" class="btn-ghost hidden">Clear</button>
+                </div>
+                <div id="wishlist-chips" class="chips"></div>
+                <datalist id="white-spark-list">
+                    {% for s in white_sparks %}<option value="{{ s.name }}" data-base="{{ s.base }}"></option>{% endfor %}
+                </datalist>
+            </div>
         </div>
         <p class="text-[11px] text-slate-500">
             For every pair of one of your veterans and a uma.moe rental, the tool counts the distinct whites on the two parents and

@@ -204,3 +204,59 @@ def test_expected_ranking_prefers_stars_over_one_more_white():
     assert [p.match.b.account_id for p in plans] == ["A", "B"]
     plans, _ = best_plans(rentals, vets, aff, trainees=[1004], rank_by="whites")
     assert [p.match.b.account_id for p in plans] == ["B", "A"]
+
+
+def test_wishlist_ranking_puts_wanted_sparks_first():
+    aff = Affinity(CHARS, [0] * N * N, [0] * N ** 3)
+    vets = [_vet(1, 1001, [2000103])]
+    rentals = [
+        _rental("A", 1002, [2000403, 2000503, 2000603]),  # more whites
+        _rental("B", 1003, [2000701]),                    # has the wanted spark
+    ]
+    wanted = frozenset({200070})
+    plans, _ = best_plans(rentals, vets, aff, trainees=[1004], wishlist=wanted)
+    assert [p.match.b.account_id for p in plans] == ["A", "B"]
+    plans, _ = best_plans(rentals, vets, aff, trainees=[1004], rank_by="wishlist", wishlist=wanted)
+    assert [p.match.b.account_id for p in plans] == ["B", "A"]
+    assert plans[0].wish_expected > 0 and plans[1].wish_expected == 0
+
+
+def test_wishlist_ranking_picks_the_trainee_for_the_wishlist():
+    # Trainee 1004 boosts parent 1 (has the wanted spark); 1003 boosts parent 2 more overall.
+    aff2 = [0] * N * N
+    idx = {c: i for i, c in enumerate(CHARS)}
+    aff2[idx[1004] * N + idx[1001]] = 100   # 1004 with parent 1
+    aff2[idx[1003] * N + idx[1002]] = 300   # 1003 with parent 2
+    aff = Affinity(CHARS, aff2, [0] * N ** 3)
+    mine = _vet(1, 1001, [2000703])
+    rental = _rental("A", 1002, [2000103, 2000203, 2000303])
+    by_total, _ = best_plans([rental], [mine], aff, trainees=[1003, 1004])
+    by_wish, _ = best_plans([rental], [mine], aff, trainees=[1003, 1004], rank_by="wishlist",
+                            wishlist=frozenset({200070}))
+    assert by_total[0].trainee == 1003
+    assert by_wish[0].trainee == 1004
+
+
+def test_plan_endpoint_wishlist(client, monkeypatch):
+    roster = upload(client, sample_export()).get_json()["roster"]
+    monkeypatch.setattr(
+        umamoe, "search_inheritance",
+        lambda api_key, **kw: [api_item("B", 100701, [2000101, 2000901], [2000101, 2000901])],
+    )
+    headers = {"X-Uma-Api-Key": "k"}
+    res = client.post("/api/plan", json={"roster": roster, "rank_by": "wishlist", "wishlist": [200090, 200555]},
+                      headers=headers)
+    body = res.get_json()
+    assert res.status_code == 200, body
+    top = body["plans"][0]
+    wl = {w["base"]: w for w in top["wishlist"]}
+    assert wl[200090]["chance"] > 0 and wl[200555]["chance"] is None
+    assert top["wishlist_expected"] > 0
+    for bad in ({"rank_by": "wishlist"}, {"wishlist": [10]}, {"wishlist": "x"}, {"wishlist": list(range(200001, 200050))}):
+        res = client.post("/api/plan", json={"roster": roster, **bad}, headers=headers)
+        assert res.status_code == 400, bad
+
+
+def test_index_lists_white_sparks_for_the_wishlist(client):
+    res = client.get("/")
+    assert b'id="white-spark-list"' in res.data and b"Right-Handed" in res.data

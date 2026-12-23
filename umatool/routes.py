@@ -12,10 +12,10 @@ from . import present, umamoe
 from .affinity import Affinity
 from .gamedata import GameData
 from .career import deck_ranking, scenario_ranking
-from .planner import RANK_EXPECTED, RANK_WHITES, best_plans, owned_trainees
+from .planner import RANK_EXPECTED, RANK_WISHLIST, RANKINGS, best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
 from .scoring import BlueFilter, Rental, filter_veterans, local_pairs, rental_matches
-from .sparks import BLUE_STATS
+from .sparks import BLUE_STATS, WHITE, spark_kind
 
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
@@ -25,6 +25,21 @@ MAX_RESULTS = 100
 
 def _gd() -> GameData:
     return current_app.extensions["gamedata"]
+
+
+MAX_WISHLIST = 40
+
+
+def _wishlist(value) -> frozenset[int]:
+    """White spark base IDs (factor ID // 10) the user wants."""
+    if value is None:
+        return frozenset()
+    if not isinstance(value, list) or len(value) > MAX_WISHLIST:
+        raise RosterError(f"The wishlist must be a list of at most {MAX_WISHLIST} sparks.")
+    bases = frozenset(_int(b) for b in value)
+    if any(b <= 0 or spark_kind(b * 10 + 1) != WHITE for b in bases):
+        raise RosterError("The wishlist can only hold white sparks.")
+    return bases
 
 
 def _affinity() -> Affinity:
@@ -38,7 +53,13 @@ def index():
         ({"chara_id": c, "name": gd.chara_name(c)} for c in aff.chars if gd.knows_chara(c)),
         key=lambda t: t["name"],
     )
-    return render_template("index.html", blue_stats=list(BLUE_STATS.values()), trainees=trainees)
+    white_sparks = sorted(
+        ({"base": b, "name": n} for b, n in gd.base_names.items() if spark_kind(b * 10 + 1) == WHITE),
+        key=lambda s: s["name"].lower(),
+    )
+    return render_template(
+        "index.html", blue_stats=list(BLUE_STATS.values()), trainees=trainees, white_sparks=white_sparks
+    )
 
 
 @bp.get("/healthz")
@@ -154,10 +175,13 @@ def plan():
     )
     rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
     rank_by = body.get("rank_by") or RANK_EXPECTED
-    if rank_by not in (RANK_EXPECTED, RANK_WHITES):
+    if rank_by not in RANKINGS:
         raise RosterError("Unknown ranking.")
+    wishlist = _wishlist(body.get("wishlist"))
+    if rank_by == RANK_WISHLIST and not wishlist:
+        raise RosterError("Add some sparks to the wishlist first.")
     plans, considered = best_plans(
-        rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by
+        rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by, wishlist=wishlist
     )
     gd = _gd()
     return jsonify(

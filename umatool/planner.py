@@ -7,8 +7,11 @@
    career (``odds.py``). The trainee with the most expected whites wins
    (then the highest affinity). A trainee can't be the same character as
    either parent.
-3. Plans are ranked by expected inherited whites (default) or by distinct
-   whites on the two parents; one plan per rental.
+3. Plans are ranked by expected inherited whites (default), by distinct
+   whites on the two parents, or by the expected inherited whites of the
+   user's wishlist (then all expected whites); one plan per rental. With the
+   wishlist ranking the trainee is the one that inherits the most wishlist
+   whites.
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ POOL = 400  # pairs that get a trainee assigned, per ranking criterion
 ALTERNATIVES = 3  # runner-up trainees shown with each plan
 RANK_EXPECTED = "expected"
 RANK_WHITES = "whites"
+RANK_WISHLIST = "wishlist"
+RANKINGS = (RANK_EXPECTED, RANK_WHITES, RANK_WISHLIST)
 
 
 @dataclass
@@ -36,15 +41,22 @@ class Plan:
     affinity: AffinityBreakdown
     odds: dict[int, float]  # white base -> chance it is inherited in a career
     alternatives: list[tuple[int, int, float]] = field(default_factory=list)  # (trainee, affinity, expected)
+    wishlist: frozenset[int] = frozenset()
 
     @property
     def expected(self) -> float:
         return sum(self.odds.values())
 
+    @property
+    def wish_expected(self) -> float:
+        return sum(self.odds.get(b, 0.0) for b in self.wishlist)
+
     def key(self, rank_by: str = RANK_EXPECTED) -> tuple:
         m = self.match
         if rank_by == RANK_WHITES:
             return (len(m.white), self.expected, self.affinity.total, m.white_stars)
+        if rank_by == RANK_WISHLIST:
+            return (round(self.wish_expected, 6), round(self.expected, 6), len(m.white), self.affinity.total)
         return (round(self.expected, 6), len(m.white), self.affinity.total, m.white_stars)
 
 
@@ -108,6 +120,7 @@ def best_plans(
     trainees: list[int],
     limit: int = 20,
     rank_by: str = RANK_EXPECTED,
+    wishlist: frozenset[int] = frozenset(),
 ) -> tuple[list[Plan], int]:
     """Returns (best plans, number of valid parent pairs considered)."""
     seen: set[tuple[str, int]] = set()
@@ -137,7 +150,17 @@ def best_plans(
         return x.expected + y.expected - overlap
 
     by_odds = heapq.nlargest(POOL, pairs, key=base_expected)
-    pool = list({id(m): m for m in by_whites + by_odds}.values())
+    by_wish: list[Match] = []
+    if wishlist:
+
+        def base_wish(m: Match) -> tuple[float, float]:
+            base_expected(m)  # fills no_bonus for both parents
+            x, y = no_bonus[id(m.a)], no_bonus[id(m.b)]
+            wish = sum(1 - x.miss.get(b, 1.0) * y.miss.get(b, 1.0) for b in wishlist)
+            return wish, x.expected + y.expected
+
+        by_wish = heapq.nlargest(POOL, pairs, key=base_wish)
+    pool = list({id(m): m for m in by_whites + by_odds + by_wish}.values())
 
     plans = []
     for m in pool:
@@ -165,11 +188,14 @@ def best_plans(
             odds = odds_from_chances(
                 [(chances_one, a.source_one), (chances_two, a.source_two)], INHERITANCE_EVENTS
             )
-            scored.append((sum(odds.values()), a.total, t, a, odds))
-        scored.sort(key=lambda s: (s[0], s[1], -s[2]), reverse=True)
-        _, _, trainee, best, odds = scored[0]
-        alternatives = [(t, a.total, e) for e, _, t, a, _ in scored[1 : ALTERNATIVES + 1]]
-        plans.append(Plan(m, trainee, best, odds, alternatives))
+            total = sum(odds.values())
+            # With the wishlist ranking the trainee is chosen for the wishlist first.
+            goal = sum(odds.get(b, 0.0) for b in wishlist) if rank_by == RANK_WISHLIST else total
+            scored.append((goal, total, a.total, -t, t, a, odds))
+        scored.sort(key=lambda s: s[:4], reverse=True)
+        _, _, _, _, trainee, best, odds = scored[0]
+        alternatives = [(t, a.total, e) for _, e, _, _, t, a, _ in scored[1 : ALTERNATIVES + 1]]
+        plans.append(Plan(m, trainee, best, odds, alternatives, wishlist))
 
     plans.sort(key=lambda p: p.key(rank_by), reverse=True)
     result, used = [], set()
