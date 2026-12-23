@@ -260,3 +260,64 @@ def test_plan_endpoint_wishlist(client, monkeypatch):
 def test_index_lists_white_sparks_for_the_wishlist(client):
     res = client.get("/")
     assert b'id="white-spark-list"' in res.data and b"Right-Handed" in res.data
+
+
+def _rental_bp(account, chara, whites, main_blue=0, main_pink=0, left_blue=0, left_pink=0):
+    r = _rental(account, chara, whites)
+    r.main_blue, r.main_pink, r.left_blue, r.left_pink = main_blue, main_pink, left_blue, left_pink
+    return r
+
+
+def test_pair_needs_count_stars_on_parents_or_lineage():
+    from umatool.scoring import Match, PairNeed
+
+    mine = Veteran(id=1, card_id=100101, factors=[103, 3402, 2000101],             # Speed 3, Long 2
+                   parents=[Parent(10, 100201, [102, 3401])])                      # its parent: Speed 2, Long 1
+    rental = _rental_bp("A", 1002, [2000201], main_blue=101, left_blue=103, main_pink=1103)
+    m = Match(mine, rental)
+    assert PairNeed(10, 1, "parents").stars(m) == 3 + 1
+    assert PairNeed(10, 1, "lineage").stars(m) == 3 + 2 + 1 + 3
+    assert PairNeed(340, 1, "parents").stars(m) == 2
+    assert PairNeed(340, 1, "lineage").stars(m) == 3
+    assert PairNeed(110, 3).matches(m) and not PairNeed(110, 4).matches(m)
+    assert PairNeed(20, 1).stars(m) == 0
+
+
+def test_best_plan_drops_pairs_without_the_needed_sparks():
+    from umatool.scoring import PairNeed
+
+    aff = toy()
+    vets = [_vet(1, 1001, [2000101, 2000201])]
+    rentals = [
+        _rental_bp("A", 1002, [2000301, 2000401, 2000501]),        # more whites, no Long
+        _rental_bp("B", 1003, [2000601], main_pink=3403),          # Long 3
+    ]
+    plans, _ = best_plans(rentals, vets, aff, trainees=[1004])
+    assert [p.match.b.account_id for p in plans][0] == "A"
+    plans, considered = best_plans(rentals, vets, aff, trainees=[1004], needs=(PairNeed(340, 3),))
+    assert [p.match.b.account_id for p in plans] == ["B"] and considered == 1
+
+
+def test_plan_endpoint_needs(client, monkeypatch):
+    roster = upload(client, sample_export()).get_json()["roster"]
+    item = api_item("B", 100701, [2000101, 2000901], [2000101, 2000901])
+    item["inheritance"].update(main_blue_factors=203, left_blue_factors=202, main_pink_factors=3402)
+    monkeypatch.setattr(umamoe, "search_inheritance", lambda api_key, **kw: [item])
+    headers = {"X-Uma-Api-Key": "k"}
+    ok = client.post("/api/plan", headers=headers, json={
+        "roster": roster, "needs": [{"base": 20, "min_stars": 5, "scope": "lineage"}, {"base": 340, "min_stars": 2}]})
+    body = ok.get_json()
+    assert ok.status_code == 200, body
+    assert body["plans"] and body["plans"][0]["needs"][0]["name"] == "Stamina"
+    assert body["plans"][0]["needs"][0]["stars"] >= 5
+    none = client.post("/api/plan", headers=headers, json={"roster": roster, "needs": [{"base": 20, "min_stars": 18}]})
+    assert none.status_code == 200 and none.get_json()["plans"] == []
+    for bad in ([{"base": 200010}], [{"base": 20, "scope": "x"}], "x", [{"base": 20}] * 5):
+        assert client.post("/api/plan", headers=headers, json={"roster": roster, "needs": bad}).status_code == 400, bad
+
+
+def test_rental_reads_parents_blue_and_pink():
+    item = api_item("A", 100101, [2000101], [2000101])
+    item["inheritance"].update(left_blue_factors=402, right_pink_factors=3202)
+    r = Rental.from_api(item)
+    assert r.left_blue == 402 and r.right_pink == 3202

@@ -24,7 +24,7 @@ from .affinity import Affinity, AffinityBreakdown, Uma
 from .gamedata import chara_id_of
 from .odds import INHERITANCE_EVENTS, odds_from_chances, white_chances
 from .roster import Veteran
-from .scoring import Match, Rental
+from .scoring import Match, PairNeed, Rental
 
 POOL = 400  # pairs that get a trainee assigned, per ranking criterion
 ALTERNATIVES = 3  # runner-up trainees shown with each plan
@@ -121,8 +121,12 @@ def best_plans(
     limit: int = 20,
     rank_by: str = RANK_EXPECTED,
     wishlist: frozenset[int] = frozenset(),
+    needs: tuple[PairNeed, ...] = (),
 ) -> tuple[list[Plan], int]:
-    """Returns (best plans, number of valid parent pairs considered)."""
+    """Returns (best plans, number of valid parent pairs considered).
+
+    ``needs``: blue/pink sparks the pair must carry; pairs without them are dropped.
+    """
     seen: set[tuple[str, int]] = set()
     unique_rentals = []
     for r in rentals:
@@ -131,8 +135,12 @@ def best_plans(
             seen.add(ident)
             unique_rentals.append(r)
 
-    pairs = [Match(v, r) for r in unique_rentals for v in veterans if v.chara_id != r.chara_id]
-    # Two pools, so neither ranking misses its best pairs: most whites, and
+    pairs = [
+        m
+        for m in (Match(v, r) for r in unique_rentals for v in veterans if v.chara_id != r.chara_id)
+        if all(n.matches(m) for n in needs)
+    ]
+    # Pools, so no ranking misses its best pairs: most whites, and
     # most expected whites before affinity (where stars count).
     by_whites = heapq.nlargest(POOL, pairs, key=lambda m: (len(m.white), m.white_stars))
     no_bonus: dict[int, _NoBonus] = {}

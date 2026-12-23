@@ -17,7 +17,7 @@ from typing import Iterable
 
 from .gamedata import chara_id_of
 from .roster import Veteran
-from .sparks import WHITE, blue_stat, merge_sparks, spark_kind, spark_stars, white_bases
+from .sparks import BLUE, PINK, WHITE, blue_stat, merge_sparks, spark_kind, spark_stars, white_bases
 
 
 @dataclass
@@ -58,6 +58,10 @@ class Rental:
     main_blue: int
     main_pink: int
     main_green: int
+    left_blue: int = 0
+    right_blue: int = 0
+    left_pink: int = 0
+    right_pink: int = 0
     main_wins: list[int] = field(default_factory=list)
     left_wins: list[int] = field(default_factory=list)
     right_wins: list[int] = field(default_factory=list)
@@ -94,10 +98,51 @@ class Rental:
             main_blue=_int(inh.get("main_blue_factors")),
             main_pink=_int(inh.get("main_pink_factors")),
             main_green=_int(inh.get("main_green_factors")),
+            left_blue=_int(inh.get("left_blue_factors")),
+            right_blue=_int(inh.get("right_blue_factors")),
+            left_pink=_int(inh.get("left_pink_factors")),
+            right_pink=_int(inh.get("right_pink_factors")),
             main_wins=_int_list(inh.get("main_win_saddles"))[:128],
             left_wins=_int_list(inh.get("left_win_saddles"))[:128],
             right_wins=_int_list(inh.get("right_win_saddles"))[:128],
         )
+
+
+SCOPE_PARENTS = "parents"
+SCOPE_LINEAGE = "lineage"
+
+
+def stat_factors(uma: "Veteran | Rental", scope: str = SCOPE_PARENTS) -> list[int]:
+    """Blue and pink factor IDs of a parent; with ``lineage``, also of its own parents."""
+    if isinstance(uma, Veteran):
+        source = uma.lineage_factors if scope == SCOPE_LINEAGE else uma.factors
+        return [f for f in source if spark_kind(f) in (BLUE, PINK)]
+    ids = [uma.main_blue, uma.main_pink]
+    if scope == SCOPE_LINEAGE:
+        ids += [uma.left_blue, uma.left_pink, uma.right_blue, uma.right_pink]
+    return [f for f in ids if f > 0]
+
+
+@dataclass(frozen=True)
+class PairNeed:
+    """A blue or pink spark the pair must carry: at least ``min_stars`` stars of
+    ``base`` summed over the two parents (``parents``) or over the parents and
+    their own parents (``lineage``, the six umas the trainee inherits from)."""
+
+    base: int  # factor ID // 10, e.g. 10 Speed, 340 Long
+    min_stars: int = 1
+    scope: str = SCOPE_PARENTS
+
+    def stars(self, m: "Match") -> int:
+        return sum(
+            spark_stars(f)
+            for uma in (m.a, m.b)
+            for f in stat_factors(uma, self.scope)
+            if f // 10 == self.base
+        )
+
+    def matches(self, m: "Match") -> bool:
+        return self.stars(m) >= self.min_stars
 
 
 @dataclass

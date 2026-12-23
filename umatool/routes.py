@@ -14,8 +14,17 @@ from .gamedata import GameData
 from .career import deck_ranking, scenario_ranking
 from .planner import RANK_EXPECTED, RANK_WISHLIST, RANKINGS, best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
-from .scoring import BlueFilter, Rental, filter_veterans, local_pairs, rental_matches
-from .sparks import BLUE_STATS, WHITE, spark_kind
+from .scoring import (
+    SCOPE_LINEAGE,
+    SCOPE_PARENTS,
+    BlueFilter,
+    PairNeed,
+    Rental,
+    filter_veterans,
+    local_pairs,
+    rental_matches,
+)
+from .sparks import BLUE, BLUE_STATS, PINK, WHITE, spark_kind
 
 bp = Blueprint("main", __name__)
 log = logging.getLogger(__name__)
@@ -28,6 +37,27 @@ def _gd() -> GameData:
 
 
 MAX_WISHLIST = 40
+MAX_NEEDS = 4
+
+
+def _needs(value) -> tuple[PairNeed, ...]:
+    """Blue/pink requirements on the pair: ``[{base, min_stars, scope}]``."""
+    if value is None:
+        return ()
+    if not isinstance(value, list) or len(value) > MAX_NEEDS:
+        raise RosterError(f"At most {MAX_NEEDS} spark requirements.")
+    needs = []
+    for item in value:
+        if not isinstance(item, dict):
+            raise RosterError("Malformed spark requirement.")
+        base = _int(item.get("base"))
+        scope = item.get("scope") or SCOPE_PARENTS
+        if base <= 0 or spark_kind(base * 10 + 1) not in (BLUE, PINK):
+            raise RosterError("Requirements can only be blue or pink sparks.")
+        if scope not in (SCOPE_PARENTS, SCOPE_LINEAGE):
+            raise RosterError("Unknown requirement scope.")
+        needs.append(PairNeed(base, max(1, min(_int(item.get("min_stars")) or 1, 18)), scope))
+    return tuple(needs)
 
 
 def _wishlist(value) -> frozenset[int]:
@@ -57,8 +87,17 @@ def index():
         ({"base": b, "name": n} for b, n in gd.base_names.items() if spark_kind(b * 10 + 1) == WHITE),
         key=lambda s: s["name"].lower(),
     )
+    stat_sparks = {
+        kind: [{"base": b, "name": n} for b, n in sorted(gd.base_names.items()) if spark_kind(b * 10 + 1) == kind]
+        for kind in (BLUE, PINK)
+    }
     return render_template(
-        "index.html", blue_stats=list(BLUE_STATS.values()), trainees=trainees, white_sparks=white_sparks
+        "index.html",
+        blue_stats=list(BLUE_STATS.values()),
+        trainees=trainees,
+        white_sparks=white_sparks,
+        blue_sparks=stat_sparks[BLUE],
+        pink_sparks=stat_sparks[PINK],
     )
 
 
@@ -178,14 +217,16 @@ def plan():
     if rank_by not in RANKINGS:
         raise RosterError("Unknown ranking.")
     wishlist = _wishlist(body.get("wishlist"))
+    needs = _needs(body.get("needs"))
     if rank_by == RANK_WISHLIST and not wishlist:
         raise RosterError("Add some sparks to the wishlist first.")
     plans, considered = best_plans(
-        rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by, wishlist=wishlist
+        rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by, wishlist=wishlist,
+        needs=needs,
     )
     gd = _gd()
     return jsonify(
-        plans=[present.plan(gd, p) for p in plans],
+        plans=[present.plan(gd, p, needs) for p in plans],
         rentals_scanned=len(rentals),
         veterans_considered=len(veterans),
         pairs_considered=considered,

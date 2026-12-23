@@ -8,7 +8,7 @@ from .gamedata import GameData
 from .roster import Parent, Veteran
 from .career import FEW_RUNS, DeckStat, ScenarioStat
 from .planner import Plan
-from .scoring import Match, Rental, combined_whites
+from .scoring import Match, PairNeed, Rental, combined_whites
 from .sparks import (
     BLUE,
     GREEN,
@@ -139,9 +139,18 @@ def match(gd: GameData, m: Match) -> dict:
     }
 
 
-def plan(gd: GameData, p: Plan) -> dict:
+def plan(gd: GameData, p: Plan, needs: Iterable[PairNeed] = ()) -> dict:
     return {
         **match(gd, p.match),
+        "needs": [
+            {
+                "name": gd.base_name(n.base),
+                "stars": n.stars(p.match),
+                "min_stars": n.min_stars,
+                "scope": n.scope,
+            }
+            for n in needs
+        ],
         "trainee": {"chara_id": p.trainee, "name": gd.chara_name(p.trainee)},
         "affinity": {
             "total": p.affinity.total,

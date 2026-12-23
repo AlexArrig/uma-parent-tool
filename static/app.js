@@ -7,6 +7,8 @@ const STORE_API_KEY = "upt.apiKey";
 const LEGACY_API_KEY = "uma_api_key";
 const STORE_TAB = "upt.tab";
 const STORE_WISHLIST = "upt.wishlist";
+const STORE_NEEDS = "upt.needs";
+const NEED_KINDS = ["blue", "pink"];
 const MAX_WISHLIST = 40;
 
 const state = {
@@ -388,6 +390,7 @@ function planCard(p, i) {
                 ? h("div", { class: "text-[11px] text-slate-500" },
                     "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)})`).join(", "))
                 : null),
+        needsBlock(p),
         wishlistBlock(p),
         h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
             "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
@@ -458,6 +461,8 @@ function wishlist() {
 function saveWishlist(list) {
     localStorage.setItem(STORE_WISHLIST, JSON.stringify(list));
     renderWishlist();
+    restoreNeeds();
+    for (const el of document.querySelectorAll(".need-input")) el.addEventListener("change", saveNeeds);
 }
 
 function sparkBaseByName(name) {
@@ -495,6 +500,47 @@ function renderWishlist() {
                 onclick: () => saveWishlist(wishlist().filter((x) => x.base !== w.base)),
             }, "✕"))));
     $("wishlist-clear").classList.toggle("hidden", !list.length);
+}
+
+// ---------- Blue/pink the pair must carry ----------
+
+function needs() {
+    return NEED_KINDS
+        .filter((kind) => $(`need-${kind}-base`).value)
+        .map((kind) => ({
+            base: Number($(`need-${kind}-base`).value),
+            min_stars: Number($(`need-${kind}-stars`).value),
+            scope: $(`need-${kind}-scope`).value,
+        }));
+}
+
+function saveNeeds() {
+    const saved = {};
+    for (const kind of NEED_KINDS) {
+        saved[kind] = ["base", "stars", "scope"].map((f) => $(`need-${kind}-${f}`).value);
+    }
+    localStorage.setItem(STORE_NEEDS, JSON.stringify(saved));
+}
+
+function restoreNeeds() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE_NEEDS) || "{}") || {}; } catch { /* ignore */ }
+    for (const kind of NEED_KINDS) {
+        const values = Array.isArray(saved[kind]) ? saved[kind] : [];
+        ["base", "stars", "scope"].forEach((f, i) => {
+            const el = $(`need-${kind}-${f}`);
+            if (values[i] != null && [...el.options].some((o) => o.value === values[i])) el.value = values[i];
+        });
+    }
+}
+
+function needsBlock(p) {
+    if (!p.needs || !p.needs.length) return null;
+    return h("div", { class: "text-[11px] text-slate-300 flex flex-wrap gap-x-3" },
+        p.needs.map((n) => h("span", {},
+            h("strong", {}, `${n.name} ${n.stars}★`),
+            h("span", { class: "text-slate-500" },
+                ` (needed ${n.min_stars}★, ${n.scope === "lineage" ? "with their parents" : "on the two parents"})`))));
 }
 
 function wishlistBlock(p) {
@@ -614,6 +660,7 @@ async function runPlan() {
             trainee: Number($("plan-trainee").value) || null,
             rank_by: $("plan-rank").value,
             wishlist: wishlist().map((w) => w.base),
+            needs: needs(),
             pages: Number($("plan-pages").value),
             min_main_white_count: Number($("plan-min-main-white").value) || null,
         };
@@ -624,7 +671,9 @@ async function runPlan() {
             `${data.rentals_scanned} rentals × ${data.veterans_considered} veterans · ` +
             `${data.trainees_considered} umas to train compared` +
             (noWins ? " · Load your file again to include G1 race affinity." : "");
-        renderResults("plan-results", data.plans, planCard, "No plan found for these settings.");
+        renderResults("plan-results", data.plans, planCard, body.needs.length
+            ? "No pair carries the blue/pink sparks you asked for. Lower the stars or count their parents too."
+            : "No plan found for these settings.");
     });
 }
 
@@ -682,6 +731,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("wishlist-input").addEventListener("change", () => { if (sparkBaseByName($("wishlist-input").value)) addToWishlist(); });
     $("wishlist-clear").addEventListener("click", () => saveWishlist([]));
     renderWishlist();
+    restoreNeeds();
+    for (const el of document.querySelectorAll(".need-input")) el.addEventListener("change", saveNeeds);
     $("local-anchor-clear").addEventListener("click", () => { state.anchor = null; renderAnchor(); });
     for (const btn of document.querySelectorAll(".tab")) {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));

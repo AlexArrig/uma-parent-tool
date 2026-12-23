@@ -191,6 +191,26 @@
             </div>
             <button id="plan-run" class="btn-primary">Find the best plan</button>
             <span id="plan-info" class="text-xs text-slate-400"></span>
+            <div class="basis-full grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for kind, label, sparks in [("blue", "Blue spark the pair must carry", blue_sparks), ("pink", "Pink spark the pair must carry", pink_sparks)] %}
+                <div>
+                    <label for="need-{{ kind }}-base" class="field-label">{{ label }}</label>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="need-{{ kind }}-base" class="input need-input">
+                            <option value="">None</option>
+                            {% for s in sparks %}<option value="{{ s.base }}">{{ s.name }}</option>{% endfor %}
+                        </select>
+                        <select id="need-{{ kind }}-stars" class="input need-input" aria-label="Minimum stars">
+                            {% for n in range(1, 19) %}<option value="{{ n }}">at least {{ n }}★</option>{% endfor %}
+                        </select>
+                        <select id="need-{{ kind }}-scope" class="input need-input" aria-label="Counted on">
+                            <option value="parents">on the two parents</option>
+                            <option value="lineage">incl. their parents</option>
+                        </select>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
             <div class="basis-full space-y-2">
                 <label for="wishlist-input" class="field-label">Wishlist: white sparks you want</label>
                 <div class="flex flex-wrap gap-2">
