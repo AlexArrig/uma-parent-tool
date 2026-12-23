@@ -77,8 +77,8 @@
             <div class="flex items-center gap-2 text-sm">
                 <label for="roster-sort" class="text-slate-400">Order by</label>
                 <select id="roster-sort" class="input">
-                    <option value="white_count">White sparks (lineage)</option>
-                    <option value="main_white_count">White sparks (own)</option>
+                    <option value="main_white_count">White sparks</option>
+                    <option value="white_count">White sparks incl. its parents</option>
                     <option value="rank_score">Rank score</option>
                     <option value="created">Newest</option>
                 </select>
@@ -90,7 +90,7 @@
 
     <!-- Shared filters for pair searches -->
     <section id="pair-filters" class="hidden panel space-y-4 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
                 <label for="blue-stat" class="field-label">My parent's blue spark</label>
                 <select id="blue-stat" class="input w-full">
@@ -111,17 +111,10 @@
                     <option value="main">Parent only</option>
                 </select>
             </div>
-            <div>
-                <label for="pair-sort" class="field-label">Rank by distinct whites of</label>
-                <select id="pair-sort" class="input w-full">
-                    <option value="lineage">Full lineage (6 umas)</option>
-                    <option value="main">The two parents only</option>
-                </select>
-            </div>
         </div>
         <p class="text-[11px] text-slate-500">
-            Whites = skill, race and scenario sparks, counted like uma.moe: same spark in several umas counts once, stars add up (max 9★).
-            Two parents can't be the same character.
+            Pairs are ranked by the distinct whites on the two parents themselves (uma.moe's "Main white count"):
+            skill, race and scenario sparks, and a spark both parents have counts once. Two parents can't be the same character.
         </p>
     </section>
 
@@ -158,8 +151,7 @@
             <span id="rental-info" class="text-xs text-slate-400"></span>
         </div>
         <p class="text-[11px] text-slate-500">
-            Rentals come from uma.moe and include only trainers who can still accept friend requests.
-            They are scanned in uma.moe's order: by lineage white count, or by the rental's own white count when ranking by the two parents only.
+            Rentals come from uma.moe, starting from those with the most whites on the rental itself, and include only trainers who can still accept friend requests.
             For each rental the tool picks the veteran of yours that adds the most whites.
         </p>
         <div id="rental-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>

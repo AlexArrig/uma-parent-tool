@@ -11,15 +11,7 @@ from werkzeug.exceptions import HTTPException
 from . import present, umamoe
 from .gamedata import GameData
 from .roster import RosterError, from_compact, parse_export
-from .scoring import (
-    SORT_LINEAGE,
-    SORT_MAIN,
-    BlueFilter,
-    Rental,
-    filter_veterans,
-    local_pairs,
-    rental_matches,
-)
+from .scoring import BlueFilter, Rental, filter_veterans, local_pairs, rental_matches
 from .sparks import BLUE_STATS
 
 bp = Blueprint("main", __name__)
@@ -75,15 +67,10 @@ def pairs_local():
     body = _body()
     veterans = filter_veterans(from_compact(body.get("roster")), _blue_filter(body))
     anchor = _int(body.get("anchor_id")) or None
-    pairs, total = local_pairs(
-        veterans,
-        sort=_sort(body),
-        limit=_limit(body),
-        anchor_id=anchor,
-    )
+    pairs, total = local_pairs(veterans, limit=_limit(body), anchor_id=anchor)
     gd = _gd()
     return jsonify(
-        pairs=[present.local_pair(gd, p) for p in pairs],
+        pairs=[present.match(gd, p) for p in pairs],
         veterans_considered=len(veterans),
         pairs_considered=total,
     )
@@ -101,13 +88,14 @@ def pairs_rental():
         pages=_int(body.get("pages")) or 2,
         min_white_count=_int(body.get("min_white_count")) or None,
         min_main_white_count=_int(body.get("min_main_white_count")) or None,
-        sort_by="main_white_count" if _sort(body) == SORT_MAIN else "white_count",
+        # Scan the rentals with the most whites on the rental itself first.
+        sort_by="main_white_count",
     )
     rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
-    matches = rental_matches(rentals, veterans, sort=_sort(body), limit=_limit(body))
+    matches = rental_matches(rentals, veterans, limit=_limit(body))
     gd = _gd()
     return jsonify(
-        results=[present.rental_match(gd, m) for m in matches],
+        results=[present.match(gd, m) for m in matches],
         rentals_scanned=len(rentals),
         veterans_considered=len(veterans),
     )
@@ -147,10 +135,6 @@ def _blue_filter(body: dict) -> BlueFilter:
         scope="main" if body.get("blue_scope") == "main" else "lineage",
         min_stars=_int(body.get("blue_min_stars")) or 1,
     )
-
-
-def _sort(body: dict) -> str:
-    return SORT_MAIN if body.get("sort") == SORT_MAIN else SORT_LINEAGE
 
 
 def _limit(body: dict) -> int:

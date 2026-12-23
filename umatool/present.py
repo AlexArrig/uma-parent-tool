@@ -6,7 +6,7 @@ from typing import Iterable
 
 from .gamedata import GameData
 from .roster import Parent, Veteran
-from .scoring import LocalPair, Rental, RentalMatch, combined_whites
+from .scoring import Match, Rental, combined_whites
 from .sparks import (
     BLUE,
     GREEN,
@@ -98,18 +98,6 @@ def veteran_brief(gd: GameData, v: Veteran) -> dict:
     }
 
 
-def local_pair(gd: GameData, p: LocalPair) -> dict:
-    return {
-        "a": veteran_brief(gd, p.a),
-        "b": veteran_brief(gd, p.b),
-        "white_count": len(p.white),
-        "main_white_count": len(p.main_white),
-        "white_stars": p.white_stars,
-        "shared": p.shared,
-        "whites": white_list(gd, combined_whites(p.a.lineage_factors + p.b.lineage_factors)),
-    }
-
-
 def rental(gd: GameData, r: Rental) -> dict:
     blue = [spark(gd, r.main_blue)] if r.main_blue else []
     pink = [spark(gd, r.main_pink)] if r.main_pink else []
@@ -130,17 +118,22 @@ def rental(gd: GameData, r: Rental) -> dict:
     }
 
 
-def rental_match(gd: GameData, m: RentalMatch) -> dict:
+def match(gd: GameData, m: Match) -> dict:
+    """A pair: ``a`` is the user's veteran, ``b`` a veteran or a rental."""
+    if isinstance(m.b, Rental):
+        b = rental(gd, m.b)
+        b_factors = m.b.main_white_factors
+    else:
+        b = veteran_brief(gd, m.b)
+        b_factors = m.b.factors
     return {
-        "rental": rental(gd, m.rental),
-        "veteran": veteran_brief(gd, m.veteran),
+        "a": veteran_brief(gd, m.a),
+        "b": b,
         "white_count": len(m.white),
-        "main_white_count": len(m.main_white),
-        "white_stars": m.white_stars,
         "shared": m.shared,
-        "whites": white_list(
-            gd, combined_whites(m.rental.white_sparks + m.veteran.lineage_factors)
-        ),
+        "white_stars": m.white_stars,
+        "lineage_white_count": len(m.lineage_white),
+        "whites": white_list(gd, combined_whites(m.a.factors + b_factors)),
     }
 
 

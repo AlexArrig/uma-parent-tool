@@ -1,9 +1,11 @@
-"""Pair scoring: which two parents give a new trainee the most distinct whites.
+"""Pair scoring: which two parents carry the most distinct whites between them.
 
-A trainee inherits from two parents and, through them, from the four
-grandparents. So the whites on offer from a pair are the union of the two
-parents' lineages (parent + its own two parents). That union's size is the
-score, as uma.moe counts it: distinct white sparks (skill, race, scenario).
+The score of a pair is the number of distinct white sparks (skill, race,
+scenario) on the two parents themselves, as uma.moe's "Main white count" counts
+them: a spark both parents have counts once. Their own parents (the trainee's
+grandparents) are not part of the score; their whites are only a tie-breaker.
+
+Example: my parent has 15 whites, the rental 22, and 2 are the same: 35.
 """
 
 from __future__ import annotations
@@ -15,17 +17,7 @@ from typing import Iterable
 
 from .gamedata import chara_id_of
 from .roster import Veteran
-from .sparks import (
-    WHITE,
-    blue_stat,
-    merge_sparks,
-    spark_kind,
-    spark_stars,
-    white_bases,
-)
-
-SORT_LINEAGE = "lineage"
-SORT_MAIN = "main"
+from .sparks import WHITE, blue_stat, merge_sparks, spark_kind, spark_stars, white_bases
 
 
 @dataclass
@@ -53,64 +45,6 @@ def filter_veterans(veterans: Iterable[Veteran], blue: BlueFilter) -> list[Veter
 
 
 @dataclass
-class LocalPair:
-    a: Veteran
-    b: Veteran
-    white: frozenset[int]
-    main_white: frozenset[int]
-    white_stars: int
-
-    @property
-    def shared(self) -> int:
-        return len(self.a.lineage_white & self.b.lineage_white)
-
-
-def local_pairs(
-    veterans: list[Veteran],
-    sort: str = SORT_LINEAGE,
-    limit: int = 30,
-    anchor_id: int | None = None,
-) -> tuple[list[LocalPair], int]:
-    """Best pairs among ``veterans``; returns (top pairs, number of valid pairs).
-
-    Two parents can't be the same character, even in different outfits.
-    With ``anchor_id`` only pairs that include that veteran are considered.
-    """
-
-    def key(p: LocalPair):
-        if sort == SORT_MAIN:
-            return (len(p.main_white), len(p.white), p.white_stars)
-        return (len(p.white), len(p.main_white), p.white_stars)
-
-    def candidates():
-        if anchor_id:
-            anchor = next((v for v in veterans if v.id == anchor_id), None)
-            if anchor is None:
-                return
-            for other in veterans:
-                if other is not anchor:
-                    yield anchor, other
-        else:
-            yield from combinations(veterans, 2)
-
-    def pairs():
-        for a, b in candidates():
-            if a.chara_id == b.chara_id:
-                continue
-            yield LocalPair(
-                a=a,
-                b=b,
-                white=a.lineage_white | b.lineage_white,
-                main_white=a.main_white | b.main_white,
-                white_stars=a.white_stars + b.white_stars,
-            )
-
-    counter = _Counter()
-    top = heapq.nlargest(limit, counter.wrap(pairs()), key=key)
-    return top, counter.n
-
-
-@dataclass
 class Rental:
     account_id: str
     trainer_name: str
@@ -124,18 +58,15 @@ class Rental:
     main_blue: int
     main_pink: int
     main_green: int
-    blue_sparks: list[int]
-    pink_sparks: list[int]
-    api_white_count: int
     white: frozenset[int] = field(init=False)
     main_white: frozenset[int] = field(init=False)
-    white_stars: int = field(init=False)
+    main_white_stars: int = field(init=False)
 
     def __post_init__(self) -> None:
         self.white = frozenset(white_bases(self.white_sparks))
         self.main_white = frozenset(white_bases(self.main_white_factors))
-        self.white_stars = sum(
-            spark_stars(f) for f in self.white_sparks if spark_kind(f) == WHITE
+        self.main_white_stars = sum(
+            spark_stars(f) for f in self.main_white_factors if spark_kind(f) == WHITE
         )
 
     @property
@@ -160,38 +91,65 @@ class Rental:
             main_blue=_int(inh.get("main_blue_factors")),
             main_pink=_int(inh.get("main_pink_factors")),
             main_green=_int(inh.get("main_green_factors")),
-            blue_sparks=_int_list(inh.get("blue_sparks")),
-            pink_sparks=_int_list(inh.get("pink_sparks")),
-            api_white_count=_int(inh.get("white_count")),
         )
 
 
 @dataclass
-class RentalMatch:
-    rental: Rental
-    veteran: Veteran
-    white: frozenset[int]
-    main_white: frozenset[int]
-    white_stars: int
+class Match:
+    """Two parents: ``a`` is always one of the user's veterans; ``b`` is another
+    veteran (local pair) or a rental from uma.moe."""
+
+    a: Veteran
+    b: "Veteran | Rental"
+
+    def __post_init__(self) -> None:
+        self.white: frozenset[int] = self.a.main_white | self.b.main_white
+        self.shared: int = len(self.a.main_white & self.b.main_white)
+        self.white_stars: int = self.a.main_white_stars + self.b.main_white_stars
+        b_lineage = self.b.lineage_white if isinstance(self.b, Veteran) else self.b.white
+        self.lineage_white: frozenset[int] = self.a.lineage_white | b_lineage
 
     @property
-    def shared(self) -> int:
-        return len(self.rental.white & self.veteran.lineage_white)
+    def key(self) -> tuple[int, int, int]:
+        # Distinct whites on the two parents, then their stars, then whites
+        # carried by the grandparents.
+        return (len(self.white), self.white_stars, len(self.lineage_white))
 
 
-def rental_matches(
-    rentals: list[Rental],
+def local_pairs(
     veterans: list[Veteran],
-    sort: str = SORT_LINEAGE,
     limit: int = 30,
-) -> list[RentalMatch]:
+    anchor_id: int | None = None,
+) -> tuple[list[Match], int]:
+    """Best pairs among ``veterans``; returns (top pairs, number of valid pairs).
+
+    Two parents can't be the same character, even in different outfits.
+    With ``anchor_id`` only pairs that include that veteran are considered.
+    """
+
+    def candidates():
+        if anchor_id:
+            anchor = next((v for v in veterans if v.id == anchor_id), None)
+            if anchor is None:
+                return
+            for other in veterans:
+                if other is not anchor:
+                    yield anchor, other
+        else:
+            yield from combinations(veterans, 2)
+
+    def pairs():
+        for a, b in candidates():
+            if a.chara_id != b.chara_id:
+                yield Match(a, b)
+
+    counter = _Counter()
+    top = heapq.nlargest(limit, counter.wrap(pairs()), key=lambda m: m.key)
+    return top, counter.n
+
+
+def rental_matches(rentals: list[Rental], veterans: list[Veteran], limit: int = 30) -> list[Match]:
     """For each rental, the veteran that adds the most whites; best rentals first."""
-
-    def key(m: RentalMatch):
-        if sort == SORT_MAIN:
-            return (len(m.main_white), len(m.white), m.white_stars)
-        return (len(m.white), len(m.main_white), m.white_stars)
-
     seen: set[tuple[str, int]] = set()
     matches = []
     for r in rentals:
@@ -199,27 +157,16 @@ def rental_matches(
         if ident in seen:
             continue
         seen.add(ident)
-        best = None
-        for v in veterans:
-            if v.chara_id == r.chara_id:
-                continue
-            m = RentalMatch(
-                rental=r,
-                veteran=v,
-                white=r.white | v.lineage_white,
-                main_white=r.main_white | v.main_white,
-                white_stars=r.white_stars + v.white_stars,
-            )
-            if best is None or key(m) > key(best):
-                best = m
+        candidates = (Match(v, r) for v in veterans if v.chara_id != r.chara_id)
+        best = max(candidates, key=lambda m: m.key, default=None)
         if best is not None:
             matches.append(best)
-    matches.sort(key=key, reverse=True)
+    matches.sort(key=lambda m: m.key, reverse=True)
     return matches[:limit]
 
 
 def combined_whites(factor_ids: Iterable[int]) -> dict[int, int]:
-    """``{white base: merged stars}`` for a set of lineages, uma.moe-style."""
+    """``{white base: merged stars}``, uma.moe-style (stars add up, max 9)."""
     return {b: s for b, s in merge_sparks(factor_ids).items() if spark_kind(b * 10 + 1) == WHITE}
 
 

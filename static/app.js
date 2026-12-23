@@ -160,15 +160,15 @@ function veteranCard(v) {
                 h("h3", { class: "font-bold text-lg text-slate-100" }, v.name),
                 h("p", { class: "text-xs text-slate-500" }, `Card ${v.card_id} · Rank score ${v.rank_score.toLocaleString()}`)),
             h("div", { class: "text-right space-y-1" },
-                h("span", { class: "badge", title: "Distinct whites in this veteran and its two parents" }, `${v.white_count} whites`),
-                h("div", { class: "text-[11px] text-slate-400" }, `${v.main_white_count} own`))),
+                h("span", { class: "badge", title: "Distinct white sparks on this veteran" }, `${v.main_white_count} whites`),
+                h("div", { class: "text-[11px] text-slate-400", title: "Including the whites of its two parents" }, `${v.white_count} with its parents`))),
         h("div", { class: "grid grid-cols-5 gap-1 text-center bg-slate-950 p-2 rounded-lg border border-slate-800/60 text-xs" },
             stats.map((label, i) => h("div", {},
                 h("span", { class: "block text-slate-500 font-semibold" }, label),
                 h("span", { class: "font-bold text-slate-200" }, v.stats[i])))),
         h("div", { class: "chips" }, colorSparks(v.sparks)),
         h("details", { class: "text-xs" },
-            h("summary", { class: "text-slate-400 font-semibold" }, `Own whites (${whites.length})`),
+            h("summary", { class: "text-slate-400 font-semibold" }, `Whites (${whites.length})`),
             h("div", { class: "chips scroll mt-2" }, whites.length ? whites.map(chip) : h("span", { class: "text-slate-500" }, "None"))),
         h("details", { class: "text-xs" },
             h("summary", { class: "text-slate-400 font-semibold" }, "Parents"),
@@ -276,7 +276,6 @@ function pairOptions() {
         blue_stat: $("blue-stat").value || null,
         blue_min_stars: Number($("blue-min-stars").value),
         blue_scope: $("blue-scope").value,
-        sort: $("pair-sort").value,
         limit: 30,
     };
 }
@@ -299,45 +298,46 @@ function parentBlock(label, v, extra) {
         h("div", { class: "chips" }, [...v.blue, ...v.pink, ...v.green].map(chip)));
 }
 
-function scoreHeader(rank, result) {
-    return h("div", { class: "flex flex-wrap justify-between items-center gap-2" },
-        h("div", { class: "flex items-center gap-2" },
+function scoreHeader(rank, result, aLabel, bLabel) {
+    return h("div", { class: "space-y-1" },
+        h("div", { class: "flex flex-wrap items-center gap-2" },
             h("span", { class: "text-slate-500 text-sm font-bold" }, `#${rank}`),
-            h("span", { class: "badge", title: "Distinct whites across both parents and their parents" },
+            h("span", { class: "badge", title: "Distinct whites on the two parents (a spark both have counts once)" },
                 `${result.white_count} distinct whites`)),
-        h("span", { class: "text-xs text-slate-400" },
-            `Parents only: `, h("strong", { class: "text-slate-200" }, result.main_white_count),
-            ` · Overlap: ${result.shared} · ★ ${result.white_stars}`));
+        h("div", { class: "text-xs text-slate-400" },
+            `${aLabel} ${result.a.main_white_count} + ${bLabel} ${result.b.main_white_count}`,
+            result.shared ? ` − ${result.shared} in common` : "",
+            ` · ★ ${result.white_stars}`));
 }
 
 function whitesBlock(result) {
     return h("details", { class: "text-xs" },
-        h("summary", { class: "text-slate-400 font-semibold" }, `All ${result.whites.length} whites`),
+        h("summary", { class: "text-slate-400 font-semibold" }, `The ${result.whites.length} whites`),
         h("div", { class: "chips scroll mt-2" }, result.whites.map(whiteChip)));
 }
 
 function localPairCard(p, i) {
     return h("article", { class: "card space-y-3" },
-        scoreHeader(i + 1, p),
-        parentBlock("Parent 1:", p.a, `${p.a.white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
+        scoreHeader(i + 1, p, "Parent 1", "Parent 2"),
+        parentBlock("Parent 1:", p.a, `${p.a.main_white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
         h("div", { class: "border-t border-slate-800/80" }),
-        parentBlock("Parent 2:", p.b, `${p.b.white_count} whites · RS ${p.b.rank_score.toLocaleString()}`),
+        parentBlock("Parent 2:", p.b, `${p.b.main_white_count} whites · RS ${p.b.rank_score.toLocaleString()}`),
         whitesBlock(p));
 }
 
 function rentalCard(m, i) {
-    const r = m.rental;
+    const r = m.b;
     const copyId = () => navigator.clipboard && navigator.clipboard.writeText(r.account_id)
         .then(() => showMessage(`Trainer ID ${r.account_id} copied.`, "ok"));
     return h("article", { class: "card space-y-3" },
-        scoreHeader(i + 1, m),
+        scoreHeader(i + 1, m, "Mine", "Rental"),
         h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
             "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
             h("button", { class: "btn-ghost", onclick: copyId, title: "Copy trainer ID" }, `ID ${r.account_id}`),
             r.follower_num != null ? h("span", {}, `${r.follower_num} followers`) : null),
-        parentBlock("Rental:", r, `${r.white_count} whites`),
+        parentBlock("Rental:", r, `${r.main_white_count} whites`),
         h("div", { class: "border-t border-slate-800/80" }),
-        parentBlock("My parent:", m.veteran, `${m.veteran.white_count} whites · RS ${m.veteran.rank_score.toLocaleString()}`),
+        parentBlock("My parent:", m.a, `${m.a.main_white_count} whites · RS ${m.a.rank_score.toLocaleString()}`),
         whitesBlock(m));
 }
 

@@ -1,6 +1,6 @@
 # Uma Parent Tool
 
-A small web app for *Uma Musume Pretty Derby* players: load your veteran list and find the parent pairs that pass on the **most distinct white sparks** to a new trainee. It covers pairs of your own veterans and pairs of one veteran plus a rental found on [uma.moe](https://uma.moe/).
+A small web app for *Uma Musume Pretty Derby* players: load your veteran list and find the parent pairs with the **most distinct white sparks between the two parents**. It covers pairs of your own veterans and pairs of one veteran plus a rental found on [uma.moe](https://uma.moe/).
 
 Live: <https://uma-parent-tool.onrender.com>
 
@@ -9,9 +9,9 @@ Live: <https://uma-parent-tool.onrender.com>
 1. Export your veterans with [UmaDump](https://github.com/Werseter/umadump). It writes `trained_chara_data.json`.
 2. Load that file in the tool. It is parsed once and kept **only in your browser** (localStorage); the server stores nothing.
 3. **Local pairs**: the best pairs among your veterans. "Best partners for this veteran" on a roster card keeps one parent fixed.
-4. **Rental pairs**: paste your uma.moe API key (create it from your uma.moe account). The tool scans the top uma.moe rentals by white count and, for each one, picks the veteran of yours that adds the most whites.
+4. **Rental pairs**: paste your uma.moe API key (create it from your uma.moe account). The tool scans the uma.moe rentals with the most whites on the rental itself and, for each one, picks the veteran of yours that adds the most whites.
 
-Filters: blue spark of your parent (stat, minimum stars, own or with its parents), and ranking on the full lineage or on the two parents only.
+Filters: blue spark of your parent (stat, minimum stars, own or with its parents) and, for rentals, a minimum number of whites on the rental itself.
 
 ## How whites are counted
 
@@ -21,7 +21,8 @@ It follows uma.moe's own rules (from its open-source backend):
 - A parent's lineage is the parent plus its own two parents. Its grandparents are not inherited.
 - The same spark in several umas counts once; its stars add up (max 9★).
 - Spark upgrades from the game (`factor_extend_array`) are applied.
-- A pair's score is the number of distinct whites across both lineages (up to 6 umas). Two parents can't be the same character, even in different outfits.
+- A pair's score is the number of distinct whites on the two parents themselves (uma.moe's "Main white count"): a spark both have counts once. Example: my parent 15 whites, the rental 22, all different = 37. Their own parents are only a tie-breaker.
+- Two parents can't be the same character, even in different outfits.
 
 ## Development
 

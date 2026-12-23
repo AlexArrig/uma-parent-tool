@@ -73,6 +73,9 @@ class Veteran:
         self.white_stars: int = sum(
             spark_stars(f) for f in self.lineage_factors if spark_kind(f) == WHITE
         )
+        self.main_white_stars: int = sum(
+            spark_stars(f) for f in self.factors if spark_kind(f) == WHITE
+        )
 
     @property
     def chara_id(self) -> int:

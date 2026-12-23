@@ -61,7 +61,9 @@ def test_local_pairs_skip_same_character():
     assert {(p.a.id, p.b.id) for p in pairs} == {(1, 3), (2, 3)}
     best = pairs[0]
     assert (best.a.id, best.b.id) == (1, 3)
-    assert len(best.white) == 5
+    # Only the two parents' own whites count: 2 + 1, nothing in common.
+    assert len(best.white) == 3 and best.shared == 0
+    assert len(best.lineage_white) == 5  # tie-breaker only
 
 
 def test_local_pairs_anchor():
@@ -101,12 +103,23 @@ def test_rental_matches_pick_best_veteran_and_skip_same_character():
         Rental.from_api(api_item("B", 100701, [RIGHT_HANDED_1], [RIGHT_HANDED_1])),
     ]
     matches = rental_matches(rentals, vets)
-    by_account = {m.rental.account_id: m for m in matches}
-    assert by_account["A"].veteran.id != 3
-    assert by_account["A"].veteran.id == 1
-    assert len(by_account["A"].white) == 6
+    by_account = {m.b.account_id: m for m in matches}
+    assert by_account["A"].a.id != 3  # same character as the rental
+    assert by_account["A"].a.id == 1
+    # Main whites only: rental 1 + mine 2; the rental's parents don't count.
+    assert len(by_account["A"].white) == 3
     assert by_account["B"].shared == 1
-    assert matches[0].rental.account_id == "A"
+    assert matches[0].b.account_id == "A"
+
+
+def test_score_example_from_the_user():
+    """My parent has 15 whites, the rental 22, all different: 37."""
+    mine = [2000001 + 100 * i for i in range(15)]
+    theirs = [2100001 + 100 * i for i in range(22)]
+    raw = [make_export_veteran(1, 100101, mine, parents=[(10, 100201, [2099001], 0)])]
+    rental = Rental.from_api(api_item("R", 100701, theirs + [2098001], theirs))
+    (m,) = rental_matches([rental], parse_export(raw))
+    assert len(m.white) == 37 and m.shared == 0
 
 
 def test_rental_from_api_rejects_items_without_inheritance():

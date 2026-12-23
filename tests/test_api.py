@@ -50,7 +50,7 @@ def test_local_pairs_endpoint(client):
     body = res.get_json()
     assert res.status_code == 200
     assert body["pairs_considered"] == 2
-    assert body["pairs"][0]["white_count"] == 5
+    assert body["pairs"][0]["white_count"] == 3
     assert client.post("/api/pairs/local", json={"roster": roster, "blue_stat": "Wisdom"}).status_code == 400
 
 
@@ -77,10 +77,13 @@ def test_rental_endpoint(client, monkeypatch):
     )
     body = res.get_json()
     assert res.status_code == 200, body
-    assert seen["key"] == "k" and seen["pages"] == 3
+    assert seen["key"] == "k" and seen["pages"] == 3 and seen["sort_by"] == "main_white_count"
     assert seen["min_main_white_count"] == 20 and seen["min_white_count"] is None
-    assert body["results"][0]["rental"]["name"]
-    assert body["results"][0]["white_count"] == 5
+    top = body["results"][0]
+    assert top["b"]["name"] and top["b"]["trainer_name"] == "TB"
+    # Rental main RH + my best veteran's own whites (RH + Feb. S): 2 distinct.
+    assert top["white_count"] == 2 and top["shared"] == 1
+    assert len(top["whites"]) == 2
 
 
 def test_umamoe_error_is_reported(client, monkeypatch):

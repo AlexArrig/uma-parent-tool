@@ -122,9 +122,10 @@ def test_rental_endpoint_end_to_end():
     vets = {v["id"]: v for v in roster}
     previous = None
     for r in body["results"]:
-        assert r["white_count"] >= max(r["rental"]["white_count"], r["veteran"]["white_count"])
+        mine, rental = r["a"], r["b"]
+        assert r["white_count"] == mine["main_white_count"] + rental["main_white_count"] - r["shared"]
         assert r["white_count"] == len(r["whites"])
-        assert chara_id_of(r["rental"]["card_id"]) != chara_id_of(vets[r["veteran"]["id"]]["card_id"])
+        assert chara_id_of(rental["card_id"]) != chara_id_of(vets[mine["id"]]["card_id"])
         if previous is not None:
             assert r["white_count"] <= previous
         previous = r["white_count"]

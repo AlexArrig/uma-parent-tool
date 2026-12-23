@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Uma Parent Tool: a Flask app for *Uma Musume* players. The user loads the veteran list exported by UmaDump (`trained_chara_data.json`) and the tool ranks parent pairs by **distinct white sparks**: pairs of the user's own veterans (local) and pairs of one veteran plus a rental from the uma.moe API (the user provides their own API key). Deployed on Render (uma-parent-tool.onrender.com), which redeploys on every push to `main`.
+Uma Parent Tool: a Flask app for *Uma Musume* players. The user loads the veteran list exported by UmaDump (`trained_chara_data.json`) and the tool ranks parent pairs by **distinct white sparks on the two parents themselves**: pairs of the user's own veterans (local) and pairs of one veteran plus a rental from the uma.moe API (the user provides their own API key). Deployed on Render (uma-parent-tool.onrender.com), which redeploys on every push to `main`.
 
 ## Run and test
 
@@ -29,7 +29,8 @@ uma.moe's backend is open source: github.com/uma-moe/umamoe-backend (`src/extend
 - The lineage of a parent is the veteran itself plus `succession_chara_array` positions 10 and 20. Positions 11/12/21/22 are grandparents and are not inherited.
 - Merging: the same base counts once and the stars add up, capped at 9. The white count is the number of distinct white bases.
 - `factor_extend_array` (on the veteran, or on a succession entry) upgrades a spark; it is applied per `position_id` (1 = the veteran itself).
-- A pair's score is the distinct whites across both lineages. Tie-breakers: whites of the two parents only, then the summed white stars. Two parents can't share a character: `chara_id = card_id // 100`.
+- **A pair's score is the distinct whites on the two parents themselves** (veteran's own `factor_info_array` and the rental's `main_white_factors`, i.e. uma.moe's "Main white count"); a spark both have counts once. This is what the user wants: e.g. mine 15 + rental 22, all different = 37. Lineage whites (the parents' own parents) are not the score; they are only the last tie-breaker, after the summed white stars of the two parents. Two parents can't share a character: `chara_id = card_id // 100`.
+- Rental search always asks uma.moe for `sort_by=main_white_count`, so the scanned pool is the rentals with the most whites on themselves.
 - uma.moe `Inheritance`: `white_sparks` is the already merged lineage (main + left + right); `main_white_factors` is the main parent only. `main_parent_id` is a card ID. Search: `GET /api/v3/search`, `limit` ≤ 100, `search_type=inheritance`, `sort_by=white_count|main_white_count`, `max_follower_num=999` (999 = still accepts friend requests).
 
 ## UmaDump export quirks
