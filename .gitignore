@@ -11,3 +11,6 @@ data/data_*.json
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# uma.moe API key for live tests
+/.umamoe_key
