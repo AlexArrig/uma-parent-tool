@@ -53,6 +53,8 @@ python -m venv .venv
 
 Production runs `gunicorn app:app` (see `Procfile`).
 
+GitHub Actions runs the tests on every push to `main` and on pull requests (`.github/workflows/tests.yml`, Python 3.12 and 3.13). Render's Auto-Deploy is meant to be set to "After CI Checks Pass", so a push with failing tests is not deployed.
+
 ```text
 app.py               entry point (exposes `app`)
 umatool/

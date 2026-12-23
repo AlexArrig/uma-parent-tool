@@ -10,7 +10,7 @@ Uma Parent Tool: a Flask app for *Uma Musume* players. The user loads the vetera
 .venv/bin/python -m pytest       # unit + API tests (no network)
 ```
 
-Production: `gunicorn app:app`. Keep `app.py` exposing `app`, since Render's start command depends on it.
+Production: `gunicorn app:app`. CI: `.github/workflows/tests.yml` runs pytest on push to `main` and on PRs (3.12 and 3.13, no API key and no personal export, so live and real-data tests skip); Render should deploy only after CI passes. Check CI runs through the public GitHub API (`api.github.com/repos/AlexArrig/uma-parent-tool/actions/runs`), not `gh`. Keep `app.py` exposing `app`, since Render's start command depends on it.
 
 A real export may sit in the project root as `trained_chara_data.json` for manual testing. It is personal data: it is git-ignored and must never be committed or copied into `static/`, `data/` or `tests/`.
 

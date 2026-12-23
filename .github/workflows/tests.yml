@@ -1,0 +1,42 @@
+# Runs the test suite on every push to main and on pull requests.
+# With Render's Auto-Deploy set to "After CI Checks Pass", a push whose tests
+# fail is not deployed. The live uma.moe tests are skipped here (no API key),
+# and so are the tests that need the personal trained_chara_data.json.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The local venv uses 3.12; Render may run a newer default.
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Check the app imports as gunicorn loads it
+        run: python -c "from app import app; assert app.url_map"
