@@ -58,6 +58,8 @@ class Rental:
     main_blue: int
     main_pink: int
     main_green: int
+    left_white_factors: list[int] = field(default_factory=list)  # the rental's own parents
+    right_white_factors: list[int] = field(default_factory=list)
     left_blue: int = 0
     right_blue: int = 0
     left_pink: int = 0
@@ -98,6 +100,8 @@ class Rental:
             main_blue=_int(inh.get("main_blue_factors")),
             main_pink=_int(inh.get("main_pink_factors")),
             main_green=_int(inh.get("main_green_factors")),
+            left_white_factors=_int_list(inh.get("left_white_factors")),
+            right_white_factors=_int_list(inh.get("right_white_factors")),
             left_blue=_int(inh.get("left_blue_factors")),
             right_blue=_int(inh.get("right_blue_factors")),
             left_pink=_int(inh.get("left_pink_factors")),

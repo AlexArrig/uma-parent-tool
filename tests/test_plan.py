@@ -152,7 +152,10 @@ def test_plan_endpoint(client, monkeypatch):
     parents = {top["a"]["card_id"] // 100, top["b"]["card_id"] // 100}
     assert top["trainee"]["chara_id"] in {1001, 1004} - parents
     assert top["trainee"]["name"] and top["affinity"]["total"] > 0
-    assert top["white_count"] == len(top["whites"]) == len(top["odds"])
+    assert top["white_count"] == len(top["whites"])
+    on_parents = [o for o in top["odds"] if not o["grandparent_only"]]
+    assert len(on_parents) == top["white_count"]
+    assert {o["name"] for o in top["odds"] if o["grandparent_only"]}  # the grandparents' whites count too
     assert 0 < top["expected_whites"] <= top["white_count"]
     assert all(0 < o["chance"] <= 100 for o in top["odds"])
     assert top["affinity"]["source_one"] > 0
@@ -321,3 +324,46 @@ def test_rental_reads_parents_blue_and_pink():
     item["inheritance"].update(left_blue_factors=402, right_pink_factors=3202)
     r = Rental.from_api(item)
     assert r.left_blue == 402 and r.right_pink == 3202
+
+
+def test_grandparent_affinity_is_their_triple_plus_their_g1_bonus():
+    aff = toy()
+    one = Uma(1002, wins=[10], parents=[1003, 1004], parent_wins=[[11], []])
+    two = Uma(1003, wins=[], parents=[1004], parent_wins=[[]])
+    s = aff.score(1001, one, two)
+    assert s.grand_one == (123 + 3, 124)  # G1 #1 shared with its first parent
+    assert s.grand_two == (134,)
+    # uma.moe's affinity total doesn't include them twice.
+    assert s.total == s.parent_one + s.parent_two + s.parent_pair + s.race
+
+
+def test_whites_only_on_a_grandparent_are_inherited_at_their_affinity():
+    flat = Affinity(CHARS, [0] * N * N, [0] * N ** 3)
+    mine = _vet(1, 1001, [2000101])
+    mine.parents[:] = [Parent(10, 100201, [2000501])]  # its parent has a 1★ skill white
+    rental = _rental("A", 1003, [2000201])
+    rental.left_white_factors = [2000603]  # the rental's parent: a 3★ skill white
+    plans, _ = best_plans([rental], [mine], flat, trainees=[1004])
+    odds = plans[0].odds
+    assert abs(odds[200050] - (1 - 0.97 ** 2)) < 1e-9  # 3% per event, no affinity
+    assert abs(odds[200060] - (1 - 0.91 ** 2)) < 1e-9  # 9% per event
+    assert set(odds) == {200010, 200020, 200050, 200060}
+    # With affinity through that grandparent its chance grows.
+    aff3 = [0] * N ** 3
+    idx = {c: i for i, c in enumerate(CHARS)}
+    aff3[(idx[1004] * N + idx[1001]) * N + idx[1002]] = 100  # trainee 1004, parent 1001, grandparent 1002
+    boosted, _ = best_plans([rental], [mine], Affinity(CHARS, [0] * N * N, aff3), trainees=[1004])
+    assert abs(boosted[0].odds[200050] - (1 - 0.94 ** 2)) < 1e-9
+
+
+def test_frontier_keeps_trainees_not_beaten_on_every_source():
+    from umatool.planner import _frontier
+
+    assert sorted(_frontier({1: (5, 5, 1), 2: (5, 5, 2), 3: (6, 1, 0), 4: (5, 5, 2)})) == [2, 3]
+
+
+def test_rental_reads_its_parents_whites():
+    item = api_item("A", 100101, [2000101], [2000101])
+    item["inheritance"].update(left_white_factors=[2000201, 1000101], right_white_factors=[2000301])
+    r = Rental.from_api(item)
+    assert r.left_white_factors == [2000201, 1000101] and r.right_white_factors == [2000301]

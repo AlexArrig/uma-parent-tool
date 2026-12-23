@@ -37,7 +37,7 @@ The trainee can't be the same character as either parent.
 
 ## Expected inherited whites (Best plan)
 
-As uma.moe computes inheritance odds: at each of the two inheritance events of a career, each white on a parent procs with a base chance by kind and stars (skill and scenario 3/6/9%, race 1/2/3%), multiplied by `1 + affinity/100` of that parent. A parent's affinity here is the trainee with it and its parents, plus the two parents together, plus its G1 bonuses. The expected whites are the sum, over each distinct white, of the chance it is inherited at least once. More stars and more affinity can beat one or two extra 1★ whites.
+As uma.moe computes inheritance odds: at each of the two inheritance events of a career, each white on a parent procs with a base chance by kind and stars (skill and scenario 3/6/9%, race 1/2/3%), multiplied by `1 + affinity/100` of that parent. A parent's affinity here is the trainee with it and its parents, plus the two parents together, plus its G1 bonuses. The parents' own parents (the trainee's grandparents) pass on their whites too, with a smaller affinity of their own: the trainee with that parent and that grandparent, plus the G1s the two share. So whites found only on a grandparent count as well, with lower odds (shown in italics in a plan's odds). The expected whites are the sum, over each distinct white, of the chance it is inherited at least once. More stars and more affinity can beat one or two extra 1★ whites.
 
 ## How the scenario and deck are chosen (Best plan)
 

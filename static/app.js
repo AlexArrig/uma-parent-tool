@@ -370,11 +370,17 @@ function planHeader(rank, p) {
 }
 
 function oddsBlock(p) {
+    const fromGrand = p.odds.filter((o) => o.grandparent_only).length;
     return h("details", { class: "text-xs" },
-        h("summary", { class: "text-slate-400 font-semibold" }, `The ${p.odds.length} whites and their odds`),
+        h("summary", { class: "text-slate-400 font-semibold" },
+            `The ${p.odds.length} whites and their odds` + (fromGrand ? ` (${fromGrand} only on a grandparent)` : "")),
         h("div", { class: "chips scroll mt-2" }, p.odds.map((o) =>
-            h("span", { class: `chip chip-${o.subtype}`, title: "Chance the trainee inherits it at least once in a career" },
-                `${o.name} · ${o.chance}%`))));
+            h("span", {
+                class: `chip chip-${o.subtype}` + (o.grandparent_only ? " opacity-60 italic" : ""),
+                title: o.grandparent_only
+                    ? "Only on a grandparent (a parent's own parent): inherited at a lower affinity"
+                    : "Chance the trainee inherits it at least once in a career, from the parents and their parents",
+            }, `${o.name} · ${o.chance}%`))));
 }
 
 function planCard(p, i) {

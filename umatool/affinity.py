@@ -15,6 +15,11 @@ For a trainee T with parents P1, P2 and grandparents G1a, G1b, G2a, G2b:
 G1 wins are compared by ``group_id`` (``data/g1_saddles.json``), so the same
 G1 won in different years counts once. Race affinity doesn't depend on the
 trainee. Higher affinity raises the chance that sparks are inherited.
+
+Each grandparent's own sparks are inherited too, with a smaller affinity of
+their own (uma.moe's ``plannerAffinityBreakdown`` for ``p1-1`` etc.): the
+triple aff3(T, parent, grandparent) plus the G1 bonus of that parent with that
+grandparent; no pair term and no parent-parent term.
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ class AffinityBreakdown:
     race_pair: int = 0  # G1 bonus, parent 1 - parent 2
     race_one: int = 0  # G1 bonus, parent 1 - its own parents
     race_two: int = 0
+    grand_one: tuple[int, ...] = ()  # affinity of each of parent 1's parents' own sparks
+    grand_two: tuple[int, ...] = ()
 
     @property
     def race(self) -> int:
@@ -122,16 +129,38 @@ class Affinity:
     def race(self, one: Uma, two: Uma) -> int:
         return sum(self.race_parts(one, two))
 
+    def grand_race(self, uma: Uma) -> tuple[int, ...]:
+        """G1 bonus of ``uma`` with each of its parents (doesn't depend on the trainee)."""
+        return tuple(
+            self.shared_wins(uma.wins, uma.parent_wins[i]) if i < len(uma.parent_wins) else 0
+            for i in range(len(uma.parents[:2]))
+        )
+
+    def grand_sources(
+        self, trainee: int, uma: Uma, race: tuple[int, ...] | None = None
+    ) -> tuple[int, ...]:
+        """Affinity of each of ``uma``'s parents as a source of its own sparks."""
+        race = self.grand_race(uma) if race is None else race
+        return tuple(self.triple(trainee, uma.chara_id, g) + r for g, r in zip(uma.parents[:2], race))
+
     def relation(self, trainee: int, uma: Uma) -> int:
         return self.pair(trainee, uma.chara_id) + sum(
             self.triple(trainee, uma.chara_id, g) for g in uma.parents[:2]
         )
 
     def score(
-        self, trainee: int, one: Uma, two: Uma, race: tuple[int, int, int] | None = None
+        self,
+        trainee: int,
+        one: Uma,
+        two: Uma,
+        race: tuple[int, int, int] | None = None,
+        grand_race: tuple[tuple[int, ...], tuple[int, ...]] | None = None,
     ) -> AffinityBreakdown:
-        """``race`` (from ``race_parts``) can be passed in when scoring many trainees for one pair."""
+        """``race`` (from ``race_parts``) and ``grand_race`` (``grand_race`` of
+        each parent) can be passed in when scoring many trainees for one pair."""
         race_pair, race_one, race_two = self.race_parts(one, two) if race is None else race
+        if grand_race is None:
+            grand_race = (self.grand_race(one), self.grand_race(two))
         return AffinityBreakdown(
             parent_one=self.relation(trainee, one),
             parent_two=self.relation(trainee, two),
@@ -139,4 +168,6 @@ class Affinity:
             race_pair=race_pair,
             race_one=race_one,
             race_two=race_two,
+            grand_one=self.grand_sources(trainee, one, grand_race[0]),
+            grand_two=self.grand_sources(trainee, two, grand_race[1]),
         )

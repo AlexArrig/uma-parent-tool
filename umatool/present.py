@@ -168,6 +168,8 @@ def plan(gd: GameData, p: Plan, needs: Iterable[PairNeed] = ()) -> dict:
                 "name": gd.base_name(base),
                 "subtype": white_subtype(base * 10 + 1),
                 "chance": round(chance * 100, 1),
+                # Not on the two parents: only one of their own parents has it.
+                "grandparent_only": base not in p.match.white,
             }
             for base, chance in sorted(p.odds.items(), key=lambda kv: kv[1], reverse=True)
         ],
