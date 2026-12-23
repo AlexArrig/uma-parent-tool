@@ -2,7 +2,7 @@ import pytest
 
 from umatool import create_app
 
-# Real IDs from data/factors.json.
+# Real factor IDs (names in data/sparks.json).
 SPEED_3 = 103            # blue, Speed 3*
 WIT_2 = 502              # blue, Wit 2*
 TURF_2 = 1102            # pink

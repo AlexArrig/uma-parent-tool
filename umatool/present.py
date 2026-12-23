@@ -150,9 +150,9 @@ def unknown_ids(gd: GameData, veterans: Iterable[Veteran]) -> dict[str, list[int
     factors: set[int] = set()
     for v in veterans:
         for card in [v.card_id] + [p.card_id for p in v.parents]:
-            if card and card not in gd.card_names and card // 100 not in gd.chara_names:
+            if card and not gd.knows_chara(card):
                 cards.add(card)
         for fid in v.lineage_factors:
-            if gd.spark_name(fid).startswith("Spark #"):
+            if not gd.knows_spark(fid):
                 factors.add(fid)
     return {"cards": sorted(cards), "sparks": sorted(factors)}

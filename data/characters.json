@@ -1,477 +1,1160 @@
 {
-    "100101": {
-        "chara_id": 1001,
-        "name": "Special Week",
-        "title": "Card ID 100101"
-    },
-    "100102": {
-        "chara_id": 1001,
-        "name": "Special Week",
-        "title": "Card ID 100102"
-    },
-    "100103": {
-        "chara_id": 1001,
-        "name": "Special Week",
-        "title": "Card ID 100103"
-    },
-    "9100101": {
-        "chara_id": 1001,
-        "name": "Special Week",
-        "title": "Card ID 9100101"
-    },
-    "100201": {
-        "chara_id": 1002,
-        "name": "Silence Suzuka",
-        "title": "Card ID 100201"
-    },
-    "100301": {
-        "chara_id": 1003,
-        "name": "Tokai Teio",
-        "title": "Card ID 100301"
-    },
-    "100302": {
-        "chara_id": 1003,
-        "name": "Tokai Teio",
-        "title": "Card ID 100302"
-    },
-    "100401": {
-        "chara_id": 1004,
-        "name": "Maruzensky",
-        "title": "Card ID 100401"
-    },
-    "100402": {
-        "chara_id": 1004,
-        "name": "Maruzensky",
-        "title": "Card ID 100402"
-    },
-    "100501": {
-        "chara_id": 1005,
-        "name": "Fuji Kiseki",
-        "title": "Card ID 100501"
-    },
-    "100502": {
-        "chara_id": 1005,
-        "name": "Fuji Kiseki",
-        "title": "Card ID 100502"
-    },
-    "100601": {
-        "chara_id": 1006,
-        "name": "Oguri Cap",
-        "title": "Card ID 100601"
-    },
-    "100602": {
-        "chara_id": 1006,
-        "name": "Oguri Cap",
-        "title": "Card ID 100602"
-    },
-    "100701": {
-        "chara_id": 1007,
-        "name": "Gold Ship",
-        "title": "Card ID 100701"
-    },
-    "100702": {
-        "chara_id": 1007,
-        "name": "Gold Ship",
-        "title": "Card ID 100702"
-    },
-    "100801": {
-        "chara_id": 1008,
-        "name": "Vodka",
-        "title": "Card ID 100801"
-    },
-    "100901": {
-        "chara_id": 1009,
-        "name": "Daiwa Scarlet",
-        "title": "Card ID 100901"
-    },
-    "101001": {
-        "chara_id": 1010,
-        "name": "Taiki Shuttle",
-        "title": "Card ID 101001"
-    },
-    "101002": {
-        "chara_id": 1010,
-        "name": "Taiki Shuttle",
-        "title": "Card ID 101002"
-    },
-    "101101": {
-        "chara_id": 1011,
-        "name": "Grass Wonder",
-        "title": "Card ID 101101"
-    },
-    "101102": {
-        "chara_id": 1011,
-        "name": "Grass Wonder",
-        "title": "Card ID 101102"
-    },
-    "9101101": {
-        "chara_id": 1011,
-        "name": "Grass Wonder",
-        "title": "Card ID 9101101"
-    },
-    "101201": {
-        "chara_id": 1012,
-        "name": "Hishi Amazon",
-        "title": "Card ID 101201"
-    },
-    "101301": {
-        "chara_id": 1013,
-        "name": "Mejiro McQueen",
-        "title": "Card ID 101301"
-    },
-    "101302": {
-        "chara_id": 1013,
-        "name": "Mejiro McQueen",
-        "title": "Card ID 101302"
-    },
-    "101303": {
-        "chara_id": 1013,
-        "name": "Mejiro McQueen",
-        "title": "Card ID 101303"
-    },
-    "101401": {
-        "chara_id": 1014,
-        "name": "El Condor Pasa",
-        "title": "Card ID 101401"
-    },
-    "101402": {
-        "chara_id": 1014,
-        "name": "El Condor Pasa",
-        "title": "Card ID 101402"
-    },
-    "101501": {
-        "chara_id": 1015,
-        "name": "T.M. Opera O",
-        "title": "Card ID 101501"
-    },
-    "101502": {
-        "chara_id": 1015,
-        "name": "T.M. Opera O",
-        "title": "Card ID 101502"
-    },
-    "101601": {
-        "chara_id": 1016,
-        "name": "Narita Brian",
-        "title": "Card ID 101601"
-    },
-    "101701": {
-        "chara_id": 1017,
-        "name": "Symboli Rudolf",
-        "title": "Card ID 101701"
-    },
-    "101702": {
-        "chara_id": 1017,
-        "name": "Symboli Rudolf",
-        "title": "Card ID 101702"
-    },
-    "101801": {
-        "chara_id": 1018,
-        "name": "Air Groove",
-        "title": "Card ID 101801"
-    },
-    "101802": {
-        "chara_id": 1018,
-        "name": "Air Groove",
-        "title": "Card ID 101802"
-    },
-    "101901": {
-        "chara_id": 1019,
-        "name": "Agnes Digital",
-        "title": "Card ID 101901"
-    },
-    "102001": {
-        "chara_id": 1020,
-        "name": "Seiun Sky",
-        "title": "Card ID 102001"
-    },
-    "102002": {
-        "chara_id": 1020,
-        "name": "Seiun Sky",
-        "title": "Card ID 102002"
-    },
-    "102101": {
-        "chara_id": 1021,
-        "name": "Tamamo Cross",
-        "title": "Card ID 102101"
-    },
-    "102201": {
-        "chara_id": 1022,
-        "name": "Fine Motion",
-        "title": "Card ID 102201"
-    },
-    "102202": {
-        "chara_id": 1022,
-        "name": "Fine Motion",
-        "title": "Card ID 102202"
-    },
-    "102301": {
-        "chara_id": 1023,
-        "name": "Biwa Hayahide",
-        "title": "Card ID 102301"
-    },
-    "102302": {
-        "chara_id": 1023,
-        "name": "Biwa Hayahide",
-        "title": "Card ID 102302"
-    },
-    "102401": {
-        "chara_id": 1024,
-        "name": "Mayano Top Gun",
-        "title": "Card ID 102401"
-    },
-    "102402": {
-        "chara_id": 1024,
-        "name": "Mayano Top Gun",
-        "title": "Card ID 102402"
-    },
-    "102501": {
-        "chara_id": 1025,
-        "name": "Manhattan Cafe",
-        "title": "Card ID 102501"
-    },
-    "102601": {
-        "chara_id": 1026,
-        "name": "Mihono Bourbon",
-        "title": "Card ID 102601"
-    },
-    "102602": {
-        "chara_id": 1026,
-        "name": "Mihono Bourbon",
-        "title": "Card ID 102602"
-    },
-    "102701": {
-        "chara_id": 1027,
-        "name": "Mejiro Ryan",
-        "title": "Card ID 102701"
-    },
-    "102801": {
-        "chara_id": 1028,
-        "name": "Hishi Akebono",
-        "title": "Card ID 102801"
-    },
-    "103001": {
-        "chara_id": 1030,
-        "name": "Rice Shower",
-        "title": "Card ID 103001"
-    },
-    "103002": {
-        "chara_id": 1030,
-        "name": "Rice Shower",
-        "title": "Card ID 103002"
-    },
-    "103101": {
-        "chara_id": 1031,
-        "name": "Ines Fujin",
-        "title": "Card ID 103101"
-    },
-    "103201": {
-        "chara_id": 1032,
-        "name": "Agnes Tachyon",
-        "title": "Card ID 103201"
-    },
-    "103301": {
-        "chara_id": 1033,
-        "name": "Admire Vega",
-        "title": "Card ID 103301"
-    },
-    "103401": {
-        "chara_id": 1034,
-        "name": "Inari One",
-        "title": "Card ID 103401"
-    },
-    "103501": {
-        "chara_id": 1035,
-        "name": "Winning Ticket",
-        "title": "Card ID 103501"
-    },
-    "103601": {
-        "chara_id": 1036,
-        "name": "Air Shakur",
-        "title": "Card ID 103601"
-    },
-    "103701": {
-        "chara_id": 1037,
-        "name": "Eishin Flash",
-        "title": "Card ID 103701"
-    },
-    "103702": {
-        "chara_id": 1037,
-        "name": "Eishin Flash",
-        "title": "Card ID 103702"
-    },
-    "103801": {
-        "chara_id": 1038,
-        "name": "Curren Chan",
-        "title": "Card ID 103801"
-    },
-    "103802": {
-        "chara_id": 1038,
-        "name": "Curren Chan",
-        "title": "Card ID 103802"
-    },
-    "103901": {
-        "chara_id": 1039,
-        "name": "Kawakami Princess",
-        "title": "Card ID 103901"
-    },
-    "104001": {
-        "chara_id": 1040,
-        "name": "Gold City",
-        "title": "Card ID 104001"
-    },
-    "104002": {
-        "chara_id": 1040,
-        "name": "Gold City",
-        "title": "Card ID 104002"
-    },
-    "104101": {
-        "chara_id": 1041,
-        "name": "Sakura Bakushin O",
-        "title": "Card ID 104101"
-    },
-    "104401": {
-        "chara_id": 1044,
-        "name": "Sweep Tosho",
-        "title": "Card ID 104401"
-    },
-    "104501": {
-        "chara_id": 1045,
-        "name": "Super Creek",
-        "title": "Card ID 104501"
-    },
-    "104502": {
-        "chara_id": 1045,
-        "name": "Super Creek",
-        "title": "Card ID 104502"
-    },
-    "104601": {
-        "chara_id": 1046,
-        "name": "Smart Falcon",
-        "title": "Card ID 104601"
-    },
-    "104602": {
-        "chara_id": 1046,
-        "name": "Smart Falcon",
-        "title": "Card ID 104602"
-    },
-    "104801": {
-        "chara_id": 1048,
-        "name": "Tosen Jordan",
-        "title": "Card ID 104801"
-    },
-    "105001": {
-        "chara_id": 1050,
-        "name": "Narita Taishin",
-        "title": "Card ID 105001"
-    },
-    "105101": {
-        "chara_id": 1051,
-        "name": "Nishino Flower",
-        "title": "Card ID 105101"
-    },
-    "105201": {
-        "chara_id": 1052,
-        "name": "Haru Urara",
-        "title": "Card ID 105201"
-    },
-    "105202": {
-        "chara_id": 1052,
-        "name": "Haru Urara",
-        "title": "Card ID 105202"
-    },
-    "105301": {
-        "chara_id": 1053,
-        "name": "Bamboo Memory",
-        "title": "Card ID 105301"
-    },
-    "105601": {
-        "chara_id": 1056,
-        "name": "Matikanefukukitaru",
-        "title": "Card ID 105601"
-    },
-    "105602": {
-        "chara_id": 1056,
-        "name": "Matikanefukukitaru",
-        "title": "Card ID 105602"
-    },
-    "105801": {
-        "chara_id": 1058,
-        "name": "Meisho Doto",
-        "title": "Card ID 105801"
-    },
-    "105901": {
-        "chara_id": 1059,
-        "name": "Mejiro Dober",
-        "title": "Card ID 105901"
-    },
-    "105902": {
-        "chara_id": 1059,
-        "name": "Mejiro Dober",
-        "title": "Card ID 105902"
-    },
-    "106001": {
-        "chara_id": 1060,
-        "name": "Nice Nature",
-        "title": "Card ID 106001"
-    },
-    "106002": {
-        "chara_id": 1060,
-        "name": "Nice Nature",
-        "title": "Card ID 106002"
-    },
-    "106101": {
-        "chara_id": 1061,
-        "name": "King Halo",
-        "title": "Card ID 106101"
-    },
-    "106102": {
-        "chara_id": 1061,
-        "name": "King Halo",
-        "title": "Card ID 106102"
-    },
-    "106201": {
-        "chara_id": 1062,
-        "name": "Matikanetannhauser",
-        "title": "Card ID 106201"
-    },
-    "106401": {
-        "chara_id": 1064,
-        "name": "Mejiro Palmer",
-        "title": "Card ID 106401"
-    },
-    "106701": {
-        "chara_id": 1067,
-        "name": "Satono Diamond",
-        "title": "Card ID 106701"
-    },
-    "106801": {
-        "chara_id": 1068,
-        "name": "Kitasan Black",
-        "title": "Card ID 106801"
-    },
-    "106901": {
-        "chara_id": 1069,
-        "name": "Sakura Chiyono O",
-        "title": "Card ID 106901"
-    },
-    "107101": {
-        "chara_id": 1071,
-        "name": "Mejiro Ardan",
-        "title": "Card ID 107101"
-    },
-    "107201": {
-        "chara_id": 1072,
-        "name": "Yaeno Muteki",
-        "title": "Card ID 107201"
-    },
-    "107401": {
-        "chara_id": 1074,
-        "name": "Mejiro Bright",
-        "title": "Card ID 107401"
-    },
-    "109801": {
-        "chara_id": 1098,
-        "name": "Copano Rickey",
-        "title": "Card ID 109801"
-    }
+ "source": "https://uma.moe/resources/en/manifest.json",
+ "game_version": "1.36.0-10009000-1d8684edb174",
+ "characters": {
+  "1001": {
+   "name": "Special Week",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer",
+    "03": "Commander"
+   }
+  },
+  "1002": {
+   "name": "Silence Suzuka",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer"
+   }
+  },
+  "1003": {
+   "name": "Tokai Teio",
+   "outfits": {
+    "01": "Original",
+    "02": "Anime Collab",
+    "03": "Festival"
+   }
+  },
+  "1004": {
+   "name": "Maruzensky",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer",
+    "03": "New Year"
+   }
+  },
+  "1005": {
+   "name": "Fuji Kiseki",
+   "outfits": {
+    "01": "Original",
+    "02": "Ballroom",
+    "03": "Blanche Étoile"
+   }
+  },
+  "1006": {
+   "name": "Oguri Cap",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas",
+    "03": "Anime Collab"
+   }
+  },
+  "1007": {
+   "name": "Gold Ship",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer",
+    "03": "Project L'arc"
+   }
+  },
+  "1008": {
+   "name": "Vodka",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas"
+   }
+  },
+  "1009": {
+   "name": "Daiwa Scarlet",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas",
+    "03": "Festival"
+   }
+  },
+  "1010": {
+   "name": "Taiki Shuttle",
+   "outfits": {
+    "01": "Original",
+    "02": "Camping",
+    "03": "Valentine"
+   }
+  },
+  "1011": {
+   "name": "Grass Wonder",
+   "outfits": {
+    "01": "Original",
+    "02": "Fantasy",
+    "03": "New Year"
+   }
+  },
+  "1012": {
+   "name": "Hishi Amazon",
+   "outfits": {
+    "01": "Original",
+    "02": "Wedding"
+   }
+  },
+  "1013": {
+   "name": "Mejiro McQueen",
+   "outfits": {
+    "01": "Original",
+    "02": "Anime Collab",
+    "03": "Summer"
+   }
+  },
+  "1014": {
+   "name": "El Condor Pasa",
+   "outfits": {
+    "01": "Original",
+    "02": "Fantasy"
+   }
+  },
+  "1015": {
+   "name": "T.M. Opera O",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year"
+   }
+  },
+  "1016": {
+   "name": "Narita Brian",
+   "outfits": {
+    "01": "Original",
+    "02": "Blaze"
+   }
+  },
+  "1017": {
+   "name": "Symboli Rudolf",
+   "outfits": {
+    "01": "Original",
+    "02": "Festival",
+    "03": "Adamant Sovereign"
+   }
+  },
+  "1018": {
+   "name": "Air Groove",
+   "outfits": {
+    "01": "Original",
+    "02": "Wedding",
+    "03": "Halloween"
+   }
+  },
+  "1019": {
+   "name": "Agnes Digital",
+   "outfits": {
+    "01": "Original",
+    "02": "Halloween"
+   }
+  },
+  "1020": {
+   "name": "Seiun Sky",
+   "outfits": {
+    "01": "Original",
+    "02": "Ballroom",
+    "03": "Summer"
+   }
+  },
+  "1021": {
+   "name": "Tamamo Cross",
+   "outfits": {
+    "01": "Original",
+    "02": "Festival"
+   }
+  },
+  "1022": {
+   "name": "Fine Motion",
+   "outfits": {
+    "01": "Original",
+    "02": "Titania",
+    "03": "Radiant Noodle Saga: Supreme"
+   }
+  },
+  "1023": {
+   "name": "Biwa Hayahide",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas",
+    "03": "Engineered Victory"
+   }
+  },
+  "1024": {
+   "name": "Mayano Top Gun",
+   "outfits": {
+    "01": "Original",
+    "02": "Wedding",
+    "03": "Halloween"
+   }
+  },
+  "1025": {
+   "name": "Manhattan Cafe",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine",
+    "03": "Wedding"
+   }
+  },
+  "1026": {
+   "name": "Mihono Bourbon",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine"
+   }
+  },
+  "1027": {
+   "name": "Mejiro Ryan",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine"
+   }
+  },
+  "1028": {
+   "name": "Hishi Akebono",
+   "outfits": {
+    "01": "Original",
+    "02": "Halloween"
+   }
+  },
+  "1029": {
+   "name": "Yukino Bijin",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine",
+    "03": "Ripe Harvest Princess"
+   }
+  },
+  "1030": {
+   "name": "Rice Shower",
+   "outfits": {
+    "01": "Original",
+    "02": "Make up Vampire!",
+    "03": "Yummy Dreamy Fairy"
+   }
+  },
+  "1031": {
+   "name": "Ines Fujin",
+   "outfits": {
+    "01": "Original",
+    "02": "MELTY GIFT",
+    "03": "Hello Hello Island"
+   }
+  },
+  "1032": {
+   "name": "Agnes Tachyon",
+   "outfits": {
+    "01": "Original",
+    "02": "Lunatic Lab",
+    "03": "Σ Experiment"
+   }
+  },
+  "1033": {
+   "name": "Admire Vega",
+   "outfits": {
+    "01": "Original",
+    "02": "Glacialis Vega"
+   }
+  },
+  "1034": {
+   "name": "Inari One",
+   "outfits": {
+    "01": "Original",
+    "02": "Festival"
+   }
+  },
+  "1035": {
+   "name": "Winning Ticket",
+   "outfits": {
+    "01": "Original",
+    "02": "Dream Deliverer",
+    "03": "Glorious Coat"
+   }
+  },
+  "1036": {
+   "name": "Air Shakur",
+   "outfits": {
+    "01": "Original",
+    "02": "Belphegor's Prime"
+   }
+  },
+  "1037": {
+   "name": "Eishin Flash",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine",
+    "03": "Reines Plätschern"
+   }
+  },
+  "1038": {
+   "name": "Curren Chan",
+   "outfits": {
+    "01": "Original",
+    "02": "Wedding"
+   }
+  },
+  "1039": {
+   "name": "Kawakami Princess",
+   "outfits": {
+    "01": "Original",
+    "02": "Festival"
+   }
+  },
+  "1040": {
+   "name": "Gold City",
+   "outfits": {
+    "01": "Original",
+    "02": "Festival",
+    "03": "Boho Flare"
+   }
+  },
+  "1041": {
+   "name": "Sakura Bakushin O",
+   "outfits": {
+    "01": "Original",
+    "02": "Sports Festival",
+    "03": "Spring Thunder Sprinter"
+   }
+  },
+  "1042": {
+   "name": "Seeking the Pearl",
+   "outfits": {
+    "01": "Original",
+    "02": "Be♪Witched"
+   }
+  },
+  "1043": {
+   "name": "Shinko Windy",
+   "outfits": {
+    "01": "Original",
+    "02": "Chomp Chomp☆Scamp"
+   }
+  },
+  "1044": {
+   "name": "Sweep Tosho",
+   "outfits": {
+    "01": "Original",
+    "02": "Wedding"
+   }
+  },
+  "1045": {
+   "name": "Super Creek",
+   "outfits": {
+    "01": "Original",
+    "02": "Halloween",
+    "03": "Warfare"
+   }
+  },
+  "1046": {
+   "name": "Smart Falcon",
+   "outfits": {
+    "01": "Original",
+    "02": "Grand Live",
+    "03": "Parade"
+   }
+  },
+  "1047": {
+   "name": "Zenno Rob Roy",
+   "outfits": {
+    "01": "Original",
+    "02": "Inlaid Stories"
+   }
+  },
+  "1048": {
+   "name": "Tosen Jordan",
+   "outfits": {
+    "01": "Original",
+    "02": "Aurore☆Vacances",
+    "03": "Highkey☆Hallowed"
+   }
+  },
+  "1049": {
+   "name": "Nakayama Festa",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas"
+   }
+  },
+  "1050": {
+   "name": "Narita Taishin",
+   "outfits": {
+    "01": "Original",
+    "02": "Steampunk",
+    "03": "Mecha"
+   }
+  },
+  "1051": {
+   "name": "Nishino Flower",
+   "outfits": {
+    "01": "Original",
+    "02": "Sweet Juneberry"
+   }
+  },
+  "1052": {
+   "name": "Haru Urara",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year"
+   }
+  },
+  "1053": {
+   "name": "Bamboo Memory",
+   "outfits": {
+    "01": "Original",
+    "02": "Ultra☆Marine"
+   }
+  },
+  "1054": {
+   "name": "Biko Pegasus",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1055": {
+   "name": "Marvelous Sunday",
+   "outfits": {
+    "01": "Original",
+    "02": "Halloween"
+   }
+  },
+  "1056": {
+   "name": "Matikanefukukitaru",
+   "outfits": {
+    "01": "Original",
+    "02": "Full Armor"
+   }
+  },
+  "1057": {
+   "name": "Mr. C.B.",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year"
+   }
+  },
+  "1058": {
+   "name": "Meisho Doto",
+   "outfits": {
+    "01": "Original",
+    "02": "Dot-o'-Lantern"
+   }
+  },
+  "1059": {
+   "name": "Mejiro Dober",
+   "outfits": {
+    "01": "Original",
+    "02": "Camping"
+   }
+  },
+  "1060": {
+   "name": "Nice Nature",
+   "outfits": {
+    "01": "Original",
+    "02": "Cheerleader",
+    "03": "New Year"
+   }
+  },
+  "1061": {
+   "name": "King Halo",
+   "outfits": {
+    "01": "Original",
+    "02": "Cheerleader",
+    "03": "Evergreen Identity"
+   }
+  },
+  "1062": {
+   "name": "Matikanetannhauser",
+   "outfits": {
+    "01": "Original",
+    "02": "Sports Festival"
+   }
+  },
+  "1063": {
+   "name": "Ikuno Dictus",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year"
+   }
+  },
+  "1064": {
+   "name": "Mejiro Palmer",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas"
+   }
+  },
+  "1065": {
+   "name": "Daitaku Helios",
+   "outfits": {
+    "01": "Original",
+    "02": "Joyful Jamboree!"
+   }
+  },
+  "1066": {
+   "name": "Twin Turbo",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1067": {
+   "name": "Satono Diamond",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year",
+    "03": "Project L'Arc"
+   }
+  },
+  "1068": {
+   "name": "Kitasan Black",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year",
+    "03": "Anime Collab"
+   }
+  },
+  "1069": {
+   "name": "Sakura Chiyono O",
+   "outfits": {
+    "01": "Original",
+    "02": "Fleur Enneigée"
+   }
+  },
+  "1070": {
+   "name": "Sirius Symboli",
+   "outfits": {
+    "01": "Original",
+    "02": "Louve stellaire"
+   }
+  },
+  "1071": {
+   "name": "Mejiro Ardan",
+   "outfits": {
+    "01": "Original",
+    "02": "Neige Émeraude"
+   }
+  },
+  "1072": {
+   "name": "Yaeno Muteki",
+   "outfits": {
+    "01": "Original",
+    "02": "Warfare"
+   }
+  },
+  "1073": {
+   "name": "Tsurumaru Tsuyoshi",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1074": {
+   "name": "Mejiro Bright",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas",
+    "03": "Summer"
+   }
+  },
+  "1075": {
+   "name": "Daring Tact",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1076": {
+   "name": "Sakura Laurel",
+   "outfits": {
+    "01": "Original",
+    "02": "Nouvelle pousse"
+   }
+  },
+  "1077": {
+   "name": "Narita Top Road",
+   "outfits": {
+    "01": "Original",
+    "02": "Celestial Road",
+    "03": "Blessed Dragon Broth: Peak"
+   }
+  },
+  "1078": {
+   "name": "Yamanin Zephyr",
+   "outfits": {
+    "01": "Original",
+    "02": "Sugary Wind"
+   }
+  },
+  "1079": {
+   "name": "Furioso",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1080": {
+   "name": "Transcend",
+   "outfits": {
+    "01": "Original",
+    "02": "Onsen"
+   }
+  },
+  "1081": {
+   "name": "Espoir City",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1082": {
+   "name": "North Flight",
+   "outfits": {
+    "01": "Original",
+    "02": "Pale Blue Flash"
+   }
+  },
+  "1083": {
+   "name": "Symboli Kris S",
+   "outfits": {
+    "01": "Original",
+    "02": "Jetblack Automaton"
+   }
+  },
+  "1084": {
+   "name": "Tanino Gimlet",
+   "outfits": {
+    "01": "Original",
+    "02": "With a Twist"
+   }
+  },
+  "1085": {
+   "name": "Daiichi Ruby",
+   "outfits": {
+    "01": "Original",
+    "02": "Flowing Blue"
+   }
+  },
+  "1086": {
+   "name": "Mejiro Ramonu",
+   "outfits": {
+    "01": "Original",
+    "02": "Untouchable Eden"
+   }
+  },
+  "1087": {
+   "name": "Aston Machan",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine"
+   }
+  },
+  "1088": {
+   "name": "Satono Crown",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer"
+   }
+  },
+  "1089": {
+   "name": "Cheval Grand",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer"
+   }
+  },
+  "1090": {
+   "name": "Verxina",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1091": {
+   "name": "Vivlos",
+   "outfits": {
+    "01": "Original",
+    "02": "Éclat d'été"
+   }
+  },
+  "1092": {
+   "name": "Dantsu Flame",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1093": {
+   "name": "K.S.Miracle",
+   "outfits": {
+    "01": "Original",
+    "02": "Autumn-Hued Andante"
+   }
+  },
+  "1094": {
+   "name": "Jungle Pocket",
+   "outfits": {
+    "01": "Original",
+    "02": "Vermilion Head"
+   }
+  },
+  "1095": {
+   "name": "Believe",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1096": {
+   "name": "No Reason",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1097": {
+   "name": "Still in Love",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1098": {
+   "name": "Copano Rickey",
+   "outfits": {
+    "01": "Original",
+    "02": "Parade"
+   }
+  },
+  "1099": {
+   "name": "Hokko Tarumae",
+   "outfits": {
+    "01": "Original",
+    "02": "Summer Trip"
+   }
+  },
+  "1100": {
+   "name": "Wonder Acute",
+   "outfits": {
+    "01": "Original",
+    "02": "Onsen"
+   }
+  },
+  "1102": {
+   "name": "Sounds of Earth",
+   "outfits": {
+    "01": "Original",
+    "02": "Valentine"
+   }
+  },
+  "1103": {
+   "name": "Royce and Royce",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1104": {
+   "name": "Katsuragi Ace",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year"
+   }
+  },
+  "1105": {
+   "name": "Neo Universe",
+   "outfits": {
+    "01": "Original",
+    "02": "Like “ZEER”"
+   }
+  },
+  "1106": {
+   "name": "Hishi Miracle",
+   "outfits": {
+    "01": "Original",
+    "02": "Happy Little Notes"
+   }
+  },
+  "1107": {
+   "name": "Tap Dance City",
+   "outfits": {
+    "01": "Original",
+    "02": "Tap! Tap! Tap!"
+   }
+  },
+  "1108": {
+   "name": "Duramente",
+   "outfits": {
+    "01": "Original",
+    "02": "Claret Nosferatu"
+   }
+  },
+  "1109": {
+   "name": "Rhein Kraft",
+   "outfits": {
+    "01": "Original",
+    "02": "Eternal Fairytale"
+   }
+  },
+  "1110": {
+   "name": "Cesario",
+   "outfits": {
+    "01": "Original",
+    "02": "Twinbell Queen"
+   }
+  },
+  "1111": {
+   "name": "Air Messiah",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas"
+   }
+  },
+  "1112": {
+   "name": "Daring Heart",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1113": {
+   "name": "Fusaichi Pandora",
+   "outfits": {
+    "01": "Original",
+    "02": "Snatchin' Hearts ♡"
+   }
+  },
+  "1114": {
+   "name": "Buena Vista",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1115": {
+   "name": "Orfevre",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1116": {
+   "name": "Gentildonna",
+   "outfits": {
+    "01": "Original",
+    "02": "La dama perfetta"
+   }
+  },
+  "1117": {
+   "name": "Win Variation",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1118": {
+   "name": "Admire Groove",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1119": {
+   "name": "Dream Journey",
+   "outfits": {
+    "01": "Original",
+    "02": "Christmas"
+   }
+  },
+  "1120": {
+   "name": "Calstone Light O",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1121": {
+   "name": "Durandal",
+   "outfits": {
+    "01": "Original",
+    "02": "Décoration sacrée"
+   }
+  },
+  "1124": {
+   "name": "Bubble Gum Fellow",
+   "outfits": {
+    "01": "Original",
+    "02": "New Year"
+   }
+  },
+  "1126": {
+   "name": "Sakura Chitose O",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1127": {
+   "name": "Fenomeno",
+   "outfits": {
+    "01": "Original",
+    "02": "Stalwart Violet Flame"
+   }
+  },
+  "1128": {
+   "name": "Blast One Piece",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1129": {
+   "name": "Almond Eye",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1130": {
+   "name": "Lucky Lilac",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1131": {
+   "name": "Gran Alegria",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1132": {
+   "name": "Loves Only You",
+   "outfits": {
+    "01": "Original",
+    "02": "Love-Linked Aster"
+   }
+  },
+  "1133": {
+   "name": "Chrono Genesis",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1134": {
+   "name": "Curren Bouquetd'or",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1135": {
+   "name": "Stay Gold",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1136": {
+   "name": "Red Desire",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1137": {
+   "name": "Kiseki",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1138": {
+   "name": "Forever Young",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1139": {
+   "name": "Casino Drive",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1140": {
+   "name": "Marche Lorraine",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1141": {
+   "name": "Epiphaneia",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1142": {
+   "name": "Logotype",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1143": {
+   "name": "Victoire Pisa",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1144": {
+   "name": "Rose Kingdom",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "1145": {
+   "name": "Rulership",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2001": {
+   "name": "Happy Meek",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2002": {
+   "name": "Bitter Glasse",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2003": {
+   "name": "Little Cocon",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2004": {
+   "name": "Montjeu",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2005": {
+   "name": "Venus Park",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2006": {
+   "name": "Rigantona",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2007": {
+   "name": "Sonon Elphy",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "2008": {
+   "name": "ST-2",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9001": {
+   "name": "Tazuna Hayakawa",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9002": {
+   "name": "Director Akikawa",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9003": {
+   "name": "Etsuko Otonashi",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9004": {
+   "name": "Trainer Kiryuin",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9005": {
+   "name": "Sasami Anshinzawa",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9006": {
+   "name": "Riko Kashimoto",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9007": {
+   "name": "Beauty Anshinzawa",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9008": {
+   "name": "Light Hello",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9040": {
+   "name": "Darley Arabian",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9041": {
+   "name": "Godolphin Barb",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9042": {
+   "name": "Byerley Turk",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9043": {
+   "name": "Mei Sadake",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9044": {
+   "name": "Ryoka Tsurugi",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9045": {
+   "name": "Sugar Lights",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9046": {
+   "name": "St. Lite",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9047": {
+   "name": "Speed Symboli",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9048": {
+   "name": "Haiseiko",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9049": {
+   "name": "Tucker Brine",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9050": {
+   "name": "Kenko Hoshina",
+   "outfits": {
+    "01": "Original"
+   }
+  },
+  "9051": {
+   "name": "Yunohana Bloom",
+   "outfits": {
+    "01": "Original"
+   }
+  }
+ }
 }

@@ -46,11 +46,16 @@ umatool/
   routes.py          page + JSON API
 templates/index.html page
 static/              app.js, app.css
-data/                characters.json, factors.json (name tables)
+data/                characters.json, sparks.json (name tables)
+scripts/             update_gamedata.py (refreshes the name tables)
 tests/               pytest
 ```
 
-New characters or sparks missing from `data/*.json` still count correctly; they are only shown by ID until the tables are updated.
+The name tables come from uma.moe's public game resources. When the game adds characters or sparks, the tool keeps counting them correctly and shows them by ID; refresh the tables with:
+
+```bash
+.venv/bin/python scripts/update_gamedata.py
+```
 
 ## Credits
 
