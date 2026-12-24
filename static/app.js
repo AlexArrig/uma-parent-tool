@@ -396,7 +396,7 @@ function veteranCard(v) {
     return h("article", { class: "card" },
         h("div", { class: "vet-head" },
             h("div", {},
-                h("div", { class: "vet-name" }, v.name,
+                h("div", { class: "vet-name" }, h("span", { class: "vet-name-text" }, v.name),
                     k && h("span", { class: `tag ${k.keep ? "ok" : "warn"}` }, t(k.keep ? "keep.tag_keep" : "keep.tag_go"))),
                 h("div", { class: "vet-meta" }, [t("roster.rank_score", { n: num(v.rank_score) }), day(v.created)].filter(Boolean).join(" · "))),
             h("div", { class: "vet-count", title: t("roster.count_t") },
@@ -1154,7 +1154,7 @@ function switchTab(name) {
 
 // ---------- Language ----------
 
-const RANKS = ["expected", "veteran", "child", "whites", "wishlist"];
+const RANKS = ["whites", "expected", "veteran", "child", "wishlist"];
 
 // The hint under "Rank by", the tooltip on its i (every ranking in one line) and,
 // when opened, the panel with the details of the selected ranking.

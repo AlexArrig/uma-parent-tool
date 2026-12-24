@@ -59,7 +59,7 @@ const I18N = {
         "rank.expected": "Whites inherited",
         "rank.veteran": "Whites on the new veteran",
         "rank.child": "Lineage whites on the new veteran",
-        "rank.whites": "Whites on the two parents",
+        "rank.whites": "Unique whites across the two parents",
         "rank.wishlist": "Wishlist whites inherited",
         "hint.expected": "Whites the uma you train is expected to inherit in one career, with uma.moe's odds and affinity.",
         "hint.veteran": "Whites expected on the veteran you'll get: the uma that wins the most G1s in your runs, plus what this lineage adds.",
@@ -72,9 +72,9 @@ const I18N = {
         "rankinfo.use": "When to use it",
         "rankinfo.note": "Good to know",
         "rankinfo.close": "Close",
-        "rankinfo.expected.tip": "the whites the uma you train should inherit (default)",
+        "rankinfo.expected.tip": "the whites the uma you train should inherit",
         "rankinfo.expected.what": "How many distinct whites the uma you train should inherit in one career, from the two parents and their four parents. At each of the two inheritance events every white has its own chance, by type and stars (skill and scenario 3/6/9%, race 1/2/3%), raised by affinity; the grandparents pass theirs with a lower affinity.",
-        "rankinfo.expected.use": "The default: the best choice if you want as many white hints as possible during the career.",
+        "rankinfo.expected.use": "The best choice if you want as many white hints as possible during the career.",
         "rankinfo.expected.note": "These are uma.moe's odds, and on real runs they match the whites actually inherited on average. An inherited white gives a hint, not the skill on the veteran: for that, rank by whites on the new veteran.",
         "rankinfo.veteran.tip": "the whites on the veteran you'll get, from the G1s each uma wins in your runs",
         "rankinfo.veteran.what": "How many whites the veteran you'll get should end up with. In your runs a uma wins about the same G1s every time, and each G1 is worth about half a white: the uma to train is the one that usually wins the most. The pair then adds how much its lineage beats your usual one.",
@@ -84,9 +84,9 @@ const I18N = {
         "rankinfo.child.what": "For each white on the parents and grandparents, the chance it ends up on the veteran you'll get, added up. The chance is measured on your veterans: how often a white that was on 1, 2… 6 of the six ancestors ended up on the veteran.",
         "rankinfo.child.use": "To prefer pairs whose whites repeat across the lineage: a white on many ancestors ends up on the veteran much more often.",
         "rankinfo.child.note": "It doesn't know which skills you'll learn or which G1s you'll win, and those matter more. Between pairs that are all good it barely tells them apart, which is why it isn't the default.",
-        "rankinfo.whites.tip": "the distinct whites on the two parents, as on uma.moe",
+        "rankinfo.whites.tip": "the distinct whites on the two parents, as on uma.moe (default)",
         "rankinfo.whites.what": "The distinct whites on the two parents themselves, uma.moe's \"Main white count\"; a white both have counts once. Ties go to the most white stars, then to the whites of their parents.",
-        "rankinfo.whites.use": "To compare pairs the way uma.moe does, or when you've already chosen the uma to train and don't mind the affinity.",
+        "rankinfo.whites.use": "The default: it compares pairs the way uma.moe does. Good also when you've already chosen the uma to train and don't mind the affinity.",
         "rankinfo.whites.note": "It ignores affinity and stars: a 1★ white counts as much as a 3★ one.",
         "rankinfo.wishlist.tip": "only the whites in your wishlist",
         "rankinfo.wishlist.what": "Only the whites in your wishlist: how many of them the uma you train should inherit, with the same odds as whites inherited. Ties go to the most whites inherited overall.",
@@ -107,10 +107,10 @@ const I18N = {
         "how.title": "How it works",
         "how.body": `<p>Every pair of one of your veterans and a uma.moe rental is checked, with every uma you could train. Two parents can't be the same character, and the uma you train can't be either of them.</p>
 <ul>
+<li><strong>Unique whites across the two parents</strong>: distinct whites, uma.moe's "Main white count"; a spark both parents have counts once.</li>
 <li><strong>Whites inherited</strong>: whites the uma you train is expected to inherit, with uma.moe's odds. Each white has a chance by its kind and stars (skill and scenario 3/6/9%, race 1/2/3%), raised by affinity, at each of the two inheritance events of a career. The parents' own parents pass on their whites too, at a lower affinity.</li>
 <li><strong>Whites on the new veteran</strong>: what the uma you train is expected to end with. In your runs a uma wins about the same G1s every time, and each G1 is worth about half a white. The uma to train is the one that usually wins the most; the score adds how much this pair's lineage beats your usual one.</li>
 <li><strong>Lineage whites on the new veteran</strong>: inheriting a white only gives skill hints; whether the veteran carries it is decided by a roll at the end of the career. This counts how often a white on 1, 2… 6 of the six ancestors ended up on your own veterans.</li>
-<li><strong>Whites on the two parents</strong>: distinct whites, uma.moe's "Main white count"; a spark both parents have counts once.</li>
 <li><strong>Affinity</strong> is computed like uma.moe: the trainee with each parent and grandparent, the two parents with each other, and +3 for each G1 won by both a parent and its partner or its own parent.</li>
 </ul>`,
         "sort.rank": "Rank by (as searched)",
@@ -371,7 +371,7 @@ const I18N = {
         "rank.expected": "Skill bianche ereditate",
         "rank.veteran": "Skill bianche sul nuovo veterano",
         "rank.child": "Skill bianche della linea sul nuovo veterano",
-        "rank.whites": "Skill bianche sui due genitori",
+        "rank.whites": "Skill bianche univoche fra due genitori",
         "rank.wishlist": "Skill bianche della wishlist ereditate",
         "hint.expected": "Skill bianche che l'uma da allenare dovrebbe ereditare in una carriera, con le probabilità e l'affinità di uma.moe.",
         "hint.veteran": "Skill bianche attese sul veterano che otterrai: alleni l'uma che nelle tue run vince più G1, e questa linea ne aggiunge altre.",
@@ -384,9 +384,9 @@ const I18N = {
         "rankinfo.use": "Quando usarla",
         "rankinfo.note": "Da sapere",
         "rankinfo.close": "Chiudi",
-        "rankinfo.expected.tip": "le skill bianche che l'uma da allenare dovrebbe ereditare (predefinita)",
+        "rankinfo.expected.tip": "le skill bianche che l'uma da allenare dovrebbe ereditare",
         "rankinfo.expected.what": "Quante skill bianche distinte l'uma da allenare dovrebbe ereditare in una carriera, dai due genitori e dai quattro nonni. In ciascuno dei due eventi di eredità ogni skill bianca ha la sua probabilità, che dipende da tipo e stelle (skill e scenario 3/6/9%, gara 1/2/3%) ed è aumentata dall'affinità; i nonni trasmettono le loro con un'affinità più bassa.",
-        "rankinfo.expected.use": "È quella predefinita: la scelta migliore se vuoi più hint di skill bianche possibile durante la carriera.",
+        "rankinfo.expected.use": "La scelta migliore se vuoi più hint di skill bianche possibile durante la carriera.",
         "rankinfo.expected.note": "Sono le probabilità di uma.moe, e sulle run reali corrispondono in media alle skill bianche ereditate davvero. Una skill bianca ereditata dà un hint, non la skill sul veterano: per quello, classifica per skill bianche sul nuovo veterano.",
         "rankinfo.veteran.tip": "le skill bianche sul veterano che otterrai, dalle G1 che ogni uma vince nelle tue run",
         "rankinfo.veteran.what": "Quante skill bianche dovrebbe avere il veterano che otterrai. Nelle tue run un'uma vince più o meno le stesse G1 ogni volta, e ogni G1 vale circa mezza skill bianca: l'uma da allenare è quella che di solito ne vince di più. La coppia aggiunge poi di quanto la sua linea batte quella che hai di solito.",
@@ -396,9 +396,9 @@ const I18N = {
         "rankinfo.child.what": "Per ogni skill bianca di genitori e nonni, la probabilità che finisca sul veterano che otterrai, sommate. La probabilità è misurata sui tuoi veterani: quante volte una skill bianca presente su 1, 2… 6 dei sei antenati è finita sul veterano.",
         "rankinfo.child.use": "Per preferire le coppie con skill bianche ripetute nella linea: una skill bianca presente su molti antenati finisce sul veterano molto più spesso.",
         "rankinfo.child.note": "Non sa quali skill imparerai né quali G1 vincerai, che contano di più. Tra coppie tutte buone distingue poco, ed è per questo che non è la predefinita.",
-        "rankinfo.whites.tip": "le skill bianche distinte sui due genitori, come su uma.moe",
+        "rankinfo.whites.tip": "le skill bianche distinte sui due genitori, come su uma.moe (predefinita)",
         "rankinfo.whites.what": "Le skill bianche distinte sui due genitori, il \"Main white count\" di uma.moe; se ce l'hanno entrambi, conta una volta sola. A parità vincono più stelle bianche, poi le skill bianche dei loro genitori.",
-        "rankinfo.whites.use": "Per confrontare le coppie come fa uma.moe, o quando hai già scelto l'uma da allenare e l'affinità non ti interessa.",
+        "rankinfo.whites.use": "È quella predefinita: confronta le coppie come fa uma.moe. Va bene anche quando hai già scelto l'uma da allenare e l'affinità non ti interessa.",
         "rankinfo.whites.note": "Non tiene conto di affinità e stelle: una skill bianca da 1★ vale quanto una da 3★.",
         "rankinfo.wishlist.tip": "solo le skill bianche della tua wishlist",
         "rankinfo.wishlist.what": "Solo le skill bianche della tua wishlist: quante l'uma da allenare dovrebbe ereditarne, con le stesse probabilità delle skill bianche ereditate. A parità vince chi ne eredita di più in totale.",
@@ -419,10 +419,10 @@ const I18N = {
         "how.title": "Come funziona",
         "how.body": `<p>Si prova ogni coppia formata da un tuo veterano e dall'uma di un amico su uma.moe, con ogni uma che potresti allenare. I due genitori non possono essere lo stesso personaggio, e l'uma da allenare non può essere nessuno dei due.</p>
 <ul>
+<li><strong>Skill bianche univoche fra due genitori</strong>: le skill bianche distinte, il "Main white count" di uma.moe; se ce l'hanno entrambi i genitori, conta una volta sola.</li>
 <li><strong>Skill bianche ereditate</strong>: le skill bianche che l'uma da allenare dovrebbe ereditare, con le probabilità di uma.moe. Ognuna ha una probabilità che dipende da tipo e stelle (skill e scenario 3/6/9%, gara 1/2/3%), aumentata dall'affinità, in ciascuno dei due eventi di eredità della carriera. Anche i nonni trasmettono le loro skill bianche, ma con un'affinità più bassa.</li>
 <li><strong>Skill bianche sul nuovo veterano</strong>: quante skill bianche dovrebbe avere l'uma allenata a fine carriera. Nelle tue run un'uma vince più o meno le stesse G1 ogni volta, e ogni G1 vale circa mezza skill bianca. L'uma da allenare è quella che di solito ne vince di più; il punteggio aggiunge di quanto la linea di questa coppia batte quella che hai di solito.</li>
 <li><strong>Skill bianche della linea sul nuovo veterano</strong>: ereditare una skill bianca dà solo degli hint; se il veterano l'avrà lo decide un tiro casuale a fine carriera. Qui si conta quanto spesso una skill bianca presente su 1, 2… 6 dei sei antenati (genitori e nonni) è finita sui tuoi veterani.</li>
-<li><strong>Skill bianche sui due genitori</strong>: le skill bianche distinte, il "Main white count" di uma.moe; se ce l'hanno entrambi i genitori, conta una volta sola.</li>
 <li>L'<strong>affinità</strong> è calcolata come su uma.moe: l'uma da allenare con ogni genitore e nonno, i due genitori tra loro, e +3 per ogni G1 vinta sia da un genitore sia dall'altro genitore o da uno dei suoi genitori.</li>
 </ul>`,
         "sort.rank": "Come nella ricerca",

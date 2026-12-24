@@ -26,7 +26,7 @@ from .career import (
     trainee_ranking,
     trainee_summary,
 )
-from .planner import RANK_EXPECTED, RANK_WISHLIST, RANKINGS, best_plans, owned_trainees
+from .planner import RANK_WHITES, RANK_WISHLIST, RANKINGS, best_plans, owned_trainees
 from .roster import RosterError, from_compact, parse_export
 from .scoring import (
     SCOPE_LINEAGE,
@@ -309,7 +309,7 @@ def plan():
         # With a fixed trainee uma.moe leaves out rentals of that character.
         player_chara_id=trainee or None,
     )
-    rank_by = body.get("rank_by") or RANK_EXPECTED
+    rank_by = body.get("rank_by") or RANK_WHITES
     if rank_by not in RANKINGS:
         raise RosterError("Unknown ranking.")
     wishlist = _wishlist(body.get("wishlist"))
