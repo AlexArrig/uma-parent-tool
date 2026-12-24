@@ -11,6 +11,7 @@ const STORE_WISHLIST = "upt.wishlist";
 const STORE_NEEDS = "upt.needs";
 const NEED_KINDS = ["blue", "pink"];
 const MAX_WISHLIST = 40;
+const TABS = ["plan", "career", "roster", "local", "rental"];
 
 const state = {
     roster: null,      // compact roster, sent back to the API
@@ -22,7 +23,39 @@ const state = {
     owned: null,       // {cards: [[support card, limit break]], fileName, loadedAt} from support_card_data.json
     plans: null,       // last /api/plan plans, each with its search rank in "rank"
     plansEmpty: "",    // message when the search found no plan
+    planRank: "expected", // the "Rank by" of the last search
     outlook: null,     // last /api/plan outlook: the user's average whites and G1s, whites per G1
+};
+
+// What each "Rank by" means, in one line under the select.
+const RANK_HINTS = {
+    expected: "Whites the uma you train is expected to inherit in one career, with uma.moe's odds and affinity.",
+    veteran: "Whites expected on the veteran you'll get: the uma that wins the most G1s in your runs, plus what this lineage adds.",
+    child: "Whites of the parents and grandparents expected to end up on the veteran you'll get, measured on your own veterans.",
+    whites: "Distinct whites on the two parents themselves (uma.moe's \"Main white count\").",
+    wishlist: "Whites from your wishlist the uma you train is expected to inherit. Add them in More options.",
+};
+
+// The numbers on a plan card, in order; "key" matches "Rank by" and "Order by".
+const PLAN_STATS = [
+    { key: "expected", label: "Inherited", value: (p) => p.expected_whites, digits: 1,
+      title: "Whites the uma you train is expected to inherit in one career" },
+    { key: "veteran", label: "New veteran", value: (p) => p.veteran_expected, digits: 1,
+      title: "Whites expected on the veteran you'll get: what this uma usually ends with, plus what this lineage adds" },
+    { key: "child", label: "From the lineage", value: (p) => p.child_expected, digits: 1,
+      title: "Whites of the parents and grandparents expected to end up on the veteran you'll get" },
+    { key: "whites", label: "Parents' whites", value: (p) => p.white_count, digits: 0,
+      title: "Distinct whites on the two parents (a spark both have counts once)" },
+    { key: "wishlist", label: "Wishlist", value: (p) => (p.wishlist && p.wishlist.length ? p.wishlist_expected : null), digits: 1,
+      title: "Wishlist whites the uma you train is expected to inherit" },
+    { key: "affinity", label: "Affinity", value: (p) => p.affinity.total, digits: 0,
+      title: "Affinity of the uma you train with the parents and their parents, as uma.moe computes it" },
+];
+
+// Values the results can be reordered by, highest first; ties keep the search order.
+const PLAN_SORTS = {
+    ...Object.fromEntries(PLAN_STATS.map((s) => [s.key, s.value])),
+    stars: (p) => p.white_stars,
 };
 
 // ---------- DOM helpers ----------
@@ -45,16 +78,17 @@ function h(tag, props, ...children) {
     return el;
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 function showMessage(text, kind = "error") {
     const box = $("message");
     box.textContent = text;
-    box.className = "mb-6 rounded-xl border px-4 py-3 text-sm " + (kind === "error"
-        ? "border-red-800 bg-red-950/50 text-red-300"
-        : "border-emerald-800 bg-emerald-950/40 text-emerald-300");
+    box.className = `message ${kind === "error" ? "error" : "ok"}`;
+    box.hidden = false;
 }
 
 function clearMessage() {
-    $("message").className = "hidden";
+    $("message").hidden = true;
 }
 
 async function api(path, { json, form, headers } = {}) {
@@ -91,6 +125,11 @@ async function withBusy(button, fn) {
     }
 }
 
+function copyTrainerId(id) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(id).then(() => showMessage(`Trainer ID ${id} copied.`, "ok"));
+}
+
 // ---------- Storage ----------
 
 function saveRoster() {
@@ -113,7 +152,7 @@ function apiKey() {
     return localStorage.getItem(STORE_API_KEY) || "";
 }
 
-// ---------- Sparks ----------
+// ---------- Small building blocks ----------
 
 function chip(spark) {
     const cls = spark.kind === "white" ? `chip-${spark.subtype}` : `chip-${spark.kind}`;
@@ -121,30 +160,95 @@ function chip(spark) {
         `${spark.name} ${spark.stars}★`);
 }
 
-function whiteChip(w) {
-    return chip({ ...w, kind: "white" });
-}
-
 function colorSparks(sparks) {
     return [...(sparks.blue || []), ...(sparks.pink || []), ...(sparks.green || [])].map(chip);
 }
 
-// ---------- Roster ----------
+// A white with a percentage: the chance it is inherited, or ends up on the veteran.
+function oddsChip(w, extra = "", title = "") {
+    return h("span", { class: `chip chip-${w.subtype}${extra}`, title },
+        w.name, h("span", { class: "pct" }, `${w.chance}%`));
+}
+
+function stat(value, label, { main = false, title = "", digits = 0 } = {}) {
+    return h("div", { class: `stat${main ? " main" : ""}`, title },
+        h("span", { class: "stat-value" }, typeof value === "number" ? value.toFixed(digits) : value),
+        h("span", { class: "stat-label" }, label));
+}
+
+function section(title, ...children) {
+    return h("div", { class: "section" }, h("h4", { class: "section-title" }, title), ...children);
+}
+
+function legend() {
+    return h("div", { class: "legend" },
+        h("span", {}, "Skill"), h("span", { class: "race" }, "Race"), h("span", { class: "scenario" }, "Scenario"));
+}
+
+function cardHead(position, title, ...lines) {
+    return h("div", { class: "card-head" },
+        h("span", { class: "rank" }, position),
+        h("div", { class: "card-title" }, title, ...lines));
+}
+
+function pairTitle(a, b, aRole, bRole) {
+    return h("div", { class: "pair" },
+        a.name, aRole ? h("span", { class: "role" }, ` ${aRole}`) : null,
+        h("span", { class: "plus" }, "+"),
+        b.name, bRole ? h("span", { class: "role" }, ` ${bRole}`) : null);
+}
+
+function trainerLine(r) {
+    return h("div", { class: "sub" },
+        h("span", {}, "Rental from ", h("strong", {}, r.trainer_name)),
+        r.follower_num != null ? h("span", {}, plural(r.follower_num, "follower")) : null,
+        h("button", { class: "btn btn-small", onclick: () => copyTrainerId(r.account_id), title: "Copy the trainer ID to add them as a friend" },
+            `Copy ID ${r.account_id}`));
+}
+
+// One parent in a card's details: its whites, its own parents, its blue/pink/green.
+function parentDetail(role, v) {
+    const rs = v.rank_score != null ? ` · rank score ${v.rank_score.toLocaleString()}` : "";
+    return h("div", { class: "parent" },
+        h("span", { class: "role" }, role),
+        h("span", { class: "parent-name" }, v.name),
+        h("span", {}, `${plural(v.main_white_count, "white")}${rs}`),
+        v.parents && v.parents.length ? h("span", {}, `Its parents: ${v.parents.join(", ")}`) : null,
+        h("div", { class: "chips" }, [...v.blue, ...v.pink, ...v.green].map(chip)));
+}
+
+function whitesSection(result) {
+    return section(`All ${result.whites.length} whites on the two parents`,
+        h("div", { class: "chips scroll" }, result.whites.map((w) => chip({ ...w, kind: "white" }))), legend());
+}
+
+function details(...children) {
+    return h("details", { class: "details" }, h("summary", {}, "Details"), h("div", { class: "details-body" }, ...children));
+}
+
+// ---------- Your data (status in the top bar, files and key in the setup panel) ----------
+
+function setStatus(id, ok, text) {
+    $(id).textContent = text;
+    $(id).className = `status-item ${ok ? "ok" : "missing"}`;
+}
+
+function openSetup(open) {
+    $("setup").hidden = !open;
+    $("setup-toggle").setAttribute("aria-expanded", String(open));
+}
 
 function updateRosterStatus() {
     const n = state.roster ? state.roster.length : 0;
-    $("roster-count").textContent = n;
+    setStatus("status-roster", n > 0, n ? plural(n, "veteran") : "No veterans");
     if (n) {
         const when = state.meta && state.meta.loadedAt ? new Date(state.meta.loadedAt).toLocaleString() : "";
         const name = (state.meta && state.meta.fileName) || "file";
-        $("roster-status").textContent = `● ${n} veterans from ${name}${when ? ` (${when})` : ""}`;
-        $("roster-status").className = "text-emerald-400 font-medium";
-        $("roster-clear").classList.remove("hidden");
+        $("roster-status").replaceChildren(h("span", { class: "ok" }, `✓ ${plural(n, "veteran")}`), ` from ${name}${when ? `, ${when}` : ""}`);
     } else {
-        $("roster-status").textContent = "No roster loaded.";
-        $("roster-status").className = "text-slate-400";
-        $("roster-clear").classList.add("hidden");
+        $("roster-status").textContent = "Not loaded.";
     }
+    $("roster-clear").hidden = !n;
 }
 
 function showUnknown(unknown) {
@@ -152,44 +256,64 @@ function showUnknown(unknown) {
     const sparks = (unknown && unknown.sparks) || [];
     const cards = (unknown && unknown.cards) || [];
     if (!sparks.length && !cards.length) {
-        box.classList.add("hidden");
+        box.hidden = true;
         return;
     }
     const parts = [];
     if (sparks.length) parts.push(`${sparks.length} sparks`);
     if (cards.length) parts.push(`${cards.length} characters`);
-    box.textContent = `${parts.join(" and ")} in your roster are missing from the name tables (shown by ID). Counts are not affected.`;
-    box.classList.remove("hidden");
+    box.textContent = `${parts.join(" and ")} in your roster have no name yet (shown by ID). Counts are not affected.`;
+    box.hidden = false;
 }
+
+function updateApiKeyStatus() {
+    const has = Boolean(apiKey());
+    setStatus("status-key", has, has ? "API key" : "No API key");
+    $("api-key-status").replaceChildren(has ? h("span", { class: "ok" }, "✓ Saved") : "Not saved: needed for rentals.");
+    $("api-key-clear").hidden = !has;
+    $("api-key-input").value = has ? apiKey() : "";
+}
+
+function saveApiKey() {
+    const value = $("api-key-input").value.trim();
+    if (!value) {
+        showMessage("Paste your uma.moe API key first.");
+        return;
+    }
+    localStorage.setItem(STORE_API_KEY, value);
+    updateApiKeyStatus();
+    showMessage("API key saved in this browser.", "ok");
+}
+
+function clearApiKey() {
+    localStorage.removeItem(STORE_API_KEY);
+    updateApiKeyStatus();
+}
+
+// ---------- Roster ----------
 
 function veteranCard(v) {
     const stats = ["SPD", "STA", "PWR", "GUT", "WIT"];
     const whites = v.sparks.white;
-    return h("article", { class: "card flex flex-col gap-3" },
-        h("div", { class: "flex justify-between items-start gap-3" },
+    return h("article", { class: "card" },
+        h("div", { class: "vet-head" },
             h("div", {},
-                h("h3", { class: "font-bold text-lg text-slate-100" }, v.name),
-                h("p", { class: "text-xs text-slate-500" }, `Card ${v.card_id} · Rank score ${v.rank_score.toLocaleString()}`)),
-            h("div", { class: "text-right space-y-1" },
-                h("span", { class: "badge", title: "Distinct white sparks on this veteran" }, `${v.main_white_count} whites`),
-                h("div", { class: "text-[11px] text-slate-400", title: "Including the whites of its two parents" }, `${v.white_count} with its parents`))),
-        h("div", { class: "grid grid-cols-5 gap-1 text-center bg-slate-950 p-2 rounded-lg border border-slate-800/60 text-xs" },
-            stats.map((label, i) => h("div", {},
-                h("span", { class: "block text-slate-500 font-semibold" }, label),
-                h("span", { class: "font-bold text-slate-200" }, v.stats[i])))),
+                h("div", { class: "vet-name" }, v.name),
+                h("div", { class: "vet-meta" }, `Rank score ${v.rank_score.toLocaleString()}`)),
+            h("div", { class: "vet-count", title: "Distinct whites on this veteran" },
+                h("div", { class: "stat-value" }, v.main_white_count),
+                h("div", { class: "stat-label" }, `whites · ${v.white_count} with its parents`))),
+        h("div", { class: "vet-stats" },
+            stats.map((label, i) => h("div", {}, h("span", {}, label), h("strong", {}, v.stats[i])))),
         h("div", { class: "chips" }, colorSparks(v.sparks)),
-        h("details", { class: "text-xs" },
-            h("summary", { class: "text-slate-400 font-semibold" }, `Whites (${whites.length})`),
-            h("div", { class: "chips scroll mt-2" }, whites.length ? whites.map(chip) : h("span", { class: "text-slate-500" }, "None"))),
-        h("details", { class: "text-xs" },
-            h("summary", { class: "text-slate-400 font-semibold" }, "Parents"),
-            h("div", { class: "space-y-2 mt-2" }, v.parents.map((p) => h("div", {},
-                h("div", { class: "text-slate-300" },
-                    h("strong", {}, p.name),
-                    p.borrowed ? h("span", { class: "text-slate-500" }, " (borrowed)") : null),
-                h("div", { class: "chips scroll mt-1" }, [...colorSparks(p.sparks), ...p.sparks.white.map(chip)]))))),
-        h("div", { class: "pt-2 border-t border-slate-800" },
-            h("button", { class: "btn-ghost", onclick: () => anchorOn(v) }, "Best partners for this veteran →")));
+        h("details", { class: "details" },
+            h("summary", {}, "Whites and parents"),
+            h("div", { class: "details-body" },
+                section(`${plural(whites.length, "white")}`,
+                    h("div", { class: "chips scroll" }, whites.length ? whites.map(chip) : "None"), legend()),
+                ...v.parents.map((p) => section(`Parent: ${p.name}${p.borrowed ? " (borrowed)" : ""}`,
+                    h("div", { class: "chips scroll" }, [...colorSparks(p.sparks), ...p.sparks.white.map(chip)]))))),
+        h("button", { class: "btn btn-small", onclick: () => anchorOn(v) }, "Best partners among my veterans →"));
 }
 
 function renderRoster() {
@@ -201,7 +325,7 @@ function renderRoster() {
             ? String(b.created).localeCompare(String(a.created))
             : (b[sortKey] - a[sortKey]) || (b.white_count - a.white_count));
     $("roster-list").replaceChildren(...list.map(veteranCard));
-    $("roster-empty").classList.toggle("hidden", state.veterans.length > 0);
+    $("roster-empty").hidden = state.veterans.length > 0;
 }
 
 async function refreshVeterans() {
@@ -235,7 +359,8 @@ async function uploadRoster(event) {
         showUnknown(data.unknown);
         renderRoster();
         clearResults();
-        showMessage(`Loaded ${data.roster.length} veterans.`, "ok");
+        showMessage(`Loaded ${plural(data.roster.length, "veteran")}.`, "ok");
+        if (apiKey()) openSetup(false);
         maybeLoadCareer();
     });
 }
@@ -254,32 +379,6 @@ function clearRoster() {
     clearResults();
 }
 
-// ---------- API key ----------
-
-function updateApiKeyStatus() {
-    const has = Boolean(apiKey());
-    $("api-key-status").textContent = has ? "● API key saved" : "No API key saved.";
-    $("api-key-status").className = has ? "text-emerald-400 font-medium" : "text-slate-400";
-    $("api-key-clear").classList.toggle("hidden", !has);
-    $("api-key-input").value = has ? apiKey() : "";
-}
-
-function saveApiKey() {
-    const value = $("api-key-input").value.trim();
-    if (!value) {
-        showMessage("Paste your uma.moe API key first.");
-        return;
-    }
-    localStorage.setItem(STORE_API_KEY, value);
-    updateApiKeyStatus();
-    showMessage("API key saved in this browser.", "ok");
-}
-
-function clearApiKey() {
-    localStorage.removeItem(STORE_API_KEY);
-    updateApiKeyStatus();
-}
-
 // ---------- Pair searches ----------
 
 function pairOptions() {
@@ -294,168 +393,46 @@ function pairOptions() {
 
 function requireRoster() {
     if (!state.roster || !state.roster.length) {
-        throw new Error("Load your trained_chara_data.json first.");
+        openSetup(true);
+        throw new Error("Load your trained_chara_data.json first, in “Your data”.");
     }
 }
 
-function parentBlock(label, v, extra) {
-    return h("div", { class: "space-y-1.5 text-xs" },
-        h("div", { class: "flex flex-wrap items-baseline gap-1.5" },
-            h("span", { class: "text-slate-400 font-semibold" }, label),
-            h("strong", { class: "text-purple-300 text-sm" }, v.name),
-            h("span", { class: "text-slate-500" }, extra)),
-        v.parents && v.parents.length
-            ? h("div", { class: "text-slate-500" }, `Parents: ${v.parents.join(", ")}`)
-            : null,
-        h("div", { class: "chips" }, [...v.blue, ...v.pink, ...v.green].map(chip)));
+function requireKey() {
+    if (!apiKey()) {
+        openSetup(true);
+        throw new Error("Save your uma.moe API key first, in “Your data”.");
+    }
 }
 
-function scoreHeader(rank, result, aLabel, bLabel) {
-    return h("div", { class: "space-y-1" },
-        h("div", { class: "flex flex-wrap items-center gap-2" },
-            h("span", { class: "text-slate-500 text-sm font-bold" }, `#${rank}`),
-            h("span", { class: "badge", title: "Distinct whites on the two parents (a spark both have counts once)" },
-                `${result.white_count} distinct whites`)),
-        h("div", { class: "text-xs text-slate-400" },
-            `${aLabel} ${result.a.main_white_count} + ${bLabel} ${result.b.main_white_count}`,
-            result.shared ? ` − ${result.shared} in common` : "",
-            ` · ★ ${result.white_stars}`));
-}
-
-function whitesBlock(result) {
-    return h("details", { class: "text-xs" },
-        h("summary", { class: "text-slate-400 font-semibold" }, `The ${result.whites.length} whites`),
-        h("div", { class: "chips scroll mt-2" }, result.whites.map(whiteChip)));
+function pairStats(result) {
+    return h("div", { class: "stats" },
+        stat(result.white_count, "Distinct whites", { main: true, title: "Distinct whites on the two parents (a spark both have counts once)" }),
+        stat(result.white_stars, "White stars"),
+        stat(result.shared, "In common", { title: "Whites both parents have: they count once" }));
 }
 
 function localPairCard(p, i) {
-    return h("article", { class: "card space-y-3" },
-        scoreHeader(i + 1, p, "Parent 1", "Parent 2"),
-        parentBlock("Parent 1:", p.a, `${p.a.main_white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
-        h("div", { class: "border-t border-slate-800/80" }),
-        parentBlock("Parent 2:", p.b, `${p.b.main_white_count} whites · RS ${p.b.rank_score.toLocaleString()}`),
-        whitesBlock(p));
+    return h("article", { class: "card" },
+        cardHead(i + 1, pairTitle(p.a, p.b),
+            h("div", { class: "sub" }, `${p.a.main_white_count} + ${p.b.main_white_count} whites`)),
+        pairStats(p),
+        details(
+            h("div", { class: "two-col" }, parentDetail("Parent 1", p.a), parentDetail("Parent 2", p.b)),
+            whitesSection(p)));
 }
 
 function rentalCard(m, i) {
-    const r = m.b;
-    const copyId = () => navigator.clipboard && navigator.clipboard.writeText(r.account_id)
-        .then(() => showMessage(`Trainer ID ${r.account_id} copied.`, "ok"));
-    return h("article", { class: "card space-y-3" },
-        scoreHeader(i + 1, m, "Mine", "Rental"),
-        h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
-            "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
-            h("button", { class: "btn-ghost", onclick: copyId, title: "Copy trainer ID" }, `ID ${r.account_id}`),
-            r.follower_num != null ? h("span", {}, `${r.follower_num} followers`) : null),
-        parentBlock("Rental:", r, `${r.main_white_count} whites`),
-        h("div", { class: "border-t border-slate-800/80" }),
-        parentBlock("My parent:", m.a, `${m.a.main_white_count} whites · RS ${m.a.rank_score.toLocaleString()}`),
-        whitesBlock(m));
-}
-
-function affinityLine(a) {
-    const parts = [`Mine ${a.parent_one}`, `Rental ${a.parent_two}`, `Parents together ${a.parent_pair}`];
-    if (a.race) parts.push(`G1 races ${a.race}`);
-    return parts.join(" + ");
-}
-
-function planHeader(position, p) {
-    return h("div", { class: "space-y-1" },
-        h("div", { class: "flex flex-wrap items-center gap-2" },
-            h("span", { class: "text-slate-500 text-sm font-bold" }, `#${position}`),
-            p.rank != null && p.rank !== position
-                ? h("span", { class: "text-[11px] text-slate-500", title: "Position by the search's \"Rank by\"" }, `(ranked #${p.rank})`)
-                : null,
-            h("span", { class: "badge", title: "Distinct whites the trainee is expected to inherit in one career (two inheritance events), with this affinity" },
-                `≈ ${p.expected_whites.toFixed(1)} whites inherited`),
-            p.veteran_expected != null
-                ? h("span", { class: "badge", title: "Whites expected on the veteran: what this uma usually ends with in your runs, plus how much this lineage beats your usual one" },
-                    `≈ ${p.veteran_expected.toFixed(1)} on the veteran`)
-                : null,
-            p.child_expected != null
-                ? h("span", { class: "badge", title: "Lineage whites expected on the uma you train, from your own veterans" },
-                    `≈ ${p.child_expected.toFixed(1)} on the child`)
-                : null,
-            h("span", { class: "text-xs text-slate-300 font-semibold" }, `${p.white_count} distinct whites`)),
-        h("div", { class: "text-xs text-slate-400" },
-            `Mine ${p.a.main_white_count} + Rental ${p.b.main_white_count}`,
-            p.shared ? ` − ${p.shared} in common` : "",
-            ` · ★ ${p.white_stars}`));
-}
-
-function childBlock(p) {
-    if (!p.child || !p.child.length) return null;
-    return h("details", { class: "text-xs" },
-        h("summary", { class: "text-slate-400 font-semibold" },
-            `≈ ${p.child_expected.toFixed(1)} lineage whites on the child`),
-        h("p", { class: "text-[11px] text-slate-500 mt-1" },
-            "Chance each white of the parents and their parents ends up on the uma you train, from how often that happened " +
-            "on your veterans with as many ancestors carrying it."),
-        h("div", { class: "chips scroll mt-2" }, p.child.map((w) =>
-            h("span", { class: `chip chip-${w.subtype}`, title: "Chance it is on the child" }, `${w.name} · ${w.chance}%`))));
-}
-
-// In a plan card: the G1s the chosen uma usually wins in your runs and the whites that suggests.
-function outlookLine(trainee) {
-    if (trainee.outlook_whites == null || !state.outlook) return null;
-    const o = state.outlook;
-    return h("div", { class: "text-[11px] text-slate-400", title: `In your runs each G1 won goes with about ${o.slope} more whites` },
-        `${trainee.name} usually wins ≈ ${trainee.g1} G1s (${trainee.runs} run${trainee.runs === 1 ? "" : "s"}; ` +
-        `your average ${o.mean_g1}) → ≈ ${trainee.outlook_whites} whites (your average ${o.mean_whites})`);
-}
-
-function oddsBlock(p) {
-    const fromGrand = p.odds.filter((o) => o.grandparent_only).length;
-    return h("details", { class: "text-xs" },
-        h("summary", { class: "text-slate-400 font-semibold" },
-            `The ${p.odds.length} whites and their odds` + (fromGrand ? ` (${fromGrand} only on a grandparent)` : "")),
-        h("div", { class: "chips scroll mt-2" }, p.odds.map((o) =>
-            h("span", {
-                class: `chip chip-${o.subtype}` + (o.grandparent_only ? " opacity-60 italic" : ""),
-                title: o.grandparent_only
-                    ? "Only on a grandparent (a parent's own parent): inherited at a lower affinity"
-                    : "Chance the trainee inherits it at least once in a career, from the parents and their parents",
-            }, `${o.name} · ${o.chance}%`))));
-}
-
-function planCard(p, i) {
-    const r = p.b;
-    const copyId = () => navigator.clipboard && navigator.clipboard.writeText(r.account_id)
-        .then(() => showMessage(`Trainer ID ${r.account_id} copied.`, "ok"));
-    return h("article", { class: "card space-y-3" },
-        planHeader(i + 1, p),
-        h("div", { class: "rounded-lg border border-pink-900/60 bg-pink-950/30 px-3 py-2 space-y-1" },
-            h("div", { class: "flex flex-wrap items-baseline gap-2" },
-                h("span", { class: "text-slate-400 text-xs font-semibold" }, "Train:"),
-                h("strong", { class: "text-pink-300 text-base" }, p.trainee.name),
-                h("span", { class: "badge", title: "Affinity with the two parents and their parents, as uma.moe computes it" },
-                    `Affinity ${p.affinity.total}`)),
-            h("div", { class: "text-[11px] text-slate-400" }, affinityLine(p.affinity)),
-            p.alternatives.length
-                ? h("div", { class: "text-[11px] text-slate-500" },
-                    "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)}` +
-                        (t.outlook_whites != null ? `, ${t.g1} G1 → ≈ ${t.outlook_whites}` : "") + ")").join(", "))
-                : null,
-            outlookLine(p.trainee),
-            traineeRunsLine(p.trainee)),
-        needsBlock(p),
-        wishlistBlock(p),
-        h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
-            "Trainer ", h("strong", { class: "text-slate-200" }, r.trainer_name),
-            h("button", { class: "btn-ghost", onclick: copyId, title: "Copy trainer ID" }, `ID ${r.account_id}`),
-            r.follower_num != null ? h("span", {}, `${r.follower_num} followers`) : null),
-        parentBlock("Rental:", r, `${r.main_white_count} whites`),
-        h("div", { class: "border-t border-slate-800/80" }),
-        parentBlock("My parent:", p.a, `${p.a.main_white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
-        oddsBlock(p),
-        childBlock(p));
+    return h("article", { class: "card" },
+        cardHead(i + 1, pairTitle(m.a, m.b, "yours", "rental"), trainerLine(m.b)),
+        pairStats(m),
+        details(
+            h("div", { class: "two-col" }, parentDetail("Yours", m.a), parentDetail("Rental", m.b)),
+            whitesSection(m)));
 }
 
 function renderResults(containerId, items, cardFn, emptyText) {
-    const container = $(containerId);
-    container.replaceChildren(...(items.length
-        ? items.map(cardFn)
-        : [h("p", { class: "empty lg:col-span-2" }, emptyText)]));
+    $(containerId).replaceChildren(...(items.length ? items.map(cardFn) : [h("p", { class: "empty" }, emptyText)]));
 }
 
 function clearResults() {
@@ -463,8 +440,9 @@ function clearResults() {
     $("rental-results").replaceChildren();
     $("plan-results").replaceChildren();
     $("plan-career").replaceChildren();
-    $("plan-career").classList.add("hidden");
     state.career = null;
+    state.plans = null;
+    $("plan-summary").hidden = true;
     $("local-info").textContent = "";
     $("rental-info").textContent = "";
     $("plan-info").textContent = "";
@@ -476,7 +454,7 @@ async function runLocal() {
         const body = { ...pairOptions(), anchor_id: state.anchor ? state.anchor.id : null };
         const data = await api("/api/pairs/local", { json: body });
         $("local-info").textContent =
-            `${data.veterans_considered} veterans match the filter · ${data.pairs_considered.toLocaleString()} valid pairs checked`;
+            `${data.veterans_considered} veterans match the filter · ${data.pairs_considered.toLocaleString()} pairs checked`;
         renderResults("local-results", data.pairs, localPairCard, "No valid pairs with the current filter.");
     });
 }
@@ -484,7 +462,7 @@ async function runLocal() {
 async function runRental() {
     await withBusy($("rental-run"), async () => {
         requireRoster();
-        if (!apiKey()) throw new Error("Save your uma.moe API key first, in the box at the top of the page.");
+        requireKey();
         const body = {
             ...pairOptions(),
             pages: Number($("rental-pages").value),
@@ -492,9 +470,21 @@ async function runRental() {
         };
         const data = await api("/api/pairs/rental", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
         $("rental-info").textContent =
-            `${data.rentals_scanned} rentals scanned against ${data.veterans_considered} of your veterans`;
+            `${data.rentals_scanned} rentals checked against ${data.veterans_considered} of your veterans`;
         renderResults("rental-results", data.results, rentalCard, "uma.moe returned no rentals for these settings.");
     });
+}
+
+function anchorOn(v) {
+    state.anchor = { id: v.id, name: v.name };
+    renderAnchor();
+    switchTab("local");
+    runLocal();
+}
+
+function renderAnchor() {
+    $("local-anchor").hidden = !state.anchor;
+    $("local-anchor-name").textContent = state.anchor ? state.anchor.name : "";
 }
 
 // ---------- Wishlist (white sparks the user wants) ----------
@@ -511,8 +501,6 @@ function wishlist() {
 function saveWishlist(list) {
     localStorage.setItem(STORE_WISHLIST, JSON.stringify(list));
     renderWishlist();
-    restoreNeeds();
-    for (const el of document.querySelectorAll(".need-input")) el.addEventListener("change", saveNeeds);
 }
 
 function sparkBaseByName(name) {
@@ -544,12 +532,13 @@ function addToWishlist() {
 function renderWishlist() {
     const list = wishlist();
     $("wishlist-chips").replaceChildren(...list.map((w) =>
-        h("span", { class: "chip chip-skill inline-flex items-center gap-1" }, w.name,
+        h("span", { class: "chip" }, w.name,
             h("button", {
-                class: "text-slate-400 hover:text-white", "aria-label": `Remove ${w.name}`,
+                class: "chip-x", "aria-label": `Remove ${w.name}`,
                 onclick: () => saveWishlist(wishlist().filter((x) => x.base !== w.base)),
             }, "✕"))));
-    $("wishlist-clear").classList.toggle("hidden", !list.length);
+    $("wishlist-clear").hidden = !list.length;
+    updateOptionsCount();
 }
 
 // ---------- Blue/pink the pair must carry ----------
@@ -570,6 +559,7 @@ function saveNeeds() {
         saved[kind] = ["base", "stars", "scope"].map((f) => $(`need-${kind}-${f}`).value);
     }
     localStorage.setItem(STORE_NEEDS, JSON.stringify(saved));
+    updateOptionsCount();
 }
 
 function restoreNeeds() {
@@ -584,24 +574,145 @@ function restoreNeeds() {
     }
 }
 
-function needsBlock(p) {
-    if (!p.needs || !p.needs.length) return null;
-    return h("div", { class: "text-[11px] text-slate-300 flex flex-wrap gap-x-3" },
-        p.needs.map((n) => h("span", {},
-            h("strong", {}, `${n.name} ${n.stars}★`),
-            h("span", { class: "text-slate-500" },
-                ` (needed ${n.min_stars}★, ${n.scope === "lineage" ? "with their parents" : "on the two parents"})`))));
+// "More options" says how many of its settings are in use, so a forgotten filter shows.
+function updateOptionsCount() {
+    const used = [
+        $("plan-pages").value !== "2",
+        Boolean($("plan-min-main-white").value),
+        ...NEED_KINDS.map((k) => Boolean($(`need-${k}-base`).value)),
+        wishlist().length > 0,
+        Boolean($("blue-stat").value),
+    ].filter(Boolean).length;
+    $("plan-options-count").textContent = used ? `· ${used} in use` : "";
 }
 
-function wishlistBlock(p) {
-    if (!p.wishlist || !p.wishlist.length) return null;
-    const have = p.wishlist.filter((w) => w.chance != null);
-    return h("div", { class: "text-[11px] space-y-1" },
-        h("div", { class: "text-slate-300 font-semibold" },
-            `Wishlist: ${have.length}/${p.wishlist.length} on these parents · ≈ ${p.wishlist_expected.toFixed(1)} inherited`),
-        h("div", { class: "chips" }, p.wishlist.map((w) => w.chance != null
-            ? h("span", { class: "chip chip-skill", title: "Chance the trainee inherits it" }, `${w.name} · ${w.chance}%`)
-            : h("span", { class: "chip opacity-50 line-through", title: "Not on these parents" }, w.name))));
+// ---------- Best plan ----------
+
+function planNotes(p) {
+    const notes = [];
+    if (p.needs && p.needs.length) {
+        notes.push(h("div", {}, "Carries ", p.needs.map((n, i) => [
+            i ? ", " : "",
+            h("strong", {}, `${n.name} ${n.stars}★`),
+            ` (at least ${n.min_stars}★ ${n.scope === "lineage" ? "with their parents" : "on the two parents"})`,
+        ])));
+    }
+    if (p.wishlist && p.wishlist.length) {
+        const have = p.wishlist.filter((w) => w.chance != null).length;
+        notes.push(h("div", {}, h("strong", {}, `${have} of ${p.wishlist.length}`), " wishlist whites on these parents"));
+    }
+    return notes.length ? h("div", { class: "notes" }, notes) : null;
+}
+
+function traineeRuns(charaId) {
+    return state.career ? state.career.trainees.find((t) => t.chara_id === charaId) : null;
+}
+
+function traineeSection(p) {
+    const t = p.trainee;
+    const a = p.affinity;
+    const parts = [`yours ${a.parent_one}`, `rental ${a.parent_two}`, `parents together ${a.parent_pair}`];
+    if (a.race) parts.push(`G1 races ${a.race}`);
+    const o = state.outlook;
+    const runs = traineeRuns(t.chara_id);
+    return section(`Uma to train: ${t.name}`,
+        h("div", { class: "notes" },
+            h("div", {}, h("strong", {}, `Affinity ${a.total}`), ` = ${parts.join(" + ")}`),
+            t.outlook_whites != null && o
+                ? h("div", {}, `In your runs ${t.name} wins about ${t.g1} G1s (${plural(t.runs, "run")}; your average ${o.mean_g1}), `,
+                    `so ≈ ${t.outlook_whites} whites on the veteran (your average ${o.mean_whites}).`)
+                : h("div", {}, `You have no runs with ${t.name} yet.`),
+            runs
+                ? h("div", {}, `Best scenario for it: ${runs.best_scenario.name} (average ${runs.best_scenario.average} whites over ${plural(runs.best_scenario.runs, "run")}). `,
+                    h("button", { class: "btn btn-small", onclick: () => showCareerFor(t.chara_id) }, `Scenario & deck for ${t.name} →`))
+                : null,
+            p.alternatives.length
+                ? h("div", {}, "Also good: ", p.alternatives.map((x) => `${x.name} (≈ ${x.expected_whites.toFixed(1)} inherited` +
+                    (x.outlook_whites != null ? `, ≈ ${x.outlook_whites} on the veteran` : "") + ")").join(", "))
+                : null));
+}
+
+function planCard(p, i) {
+    const sortKey = $("plan-sort").value;
+    const mainKey = sortKey === "rank" ? state.planRank : sortKey;
+    const stats = PLAN_STATS.filter((s) => s.value(p) != null);
+    const grand = p.odds.filter((o) => o.grandparent_only).length;
+    return h("article", { class: "card" },
+        cardHead(i + 1,
+            pairTitle(p.a, p.b, "yours", "rental"),
+            h("div", { class: "train" }, "Train ", h("strong", {}, p.trainee.name),
+                p.rank !== i + 1 ? h("span", { class: "moved", title: "Position by the search's Rank by" }, `(#${p.rank} in the search)`) : null),
+            trainerLine(p.b)),
+        h("div", { class: "stats" }, stats.map((s) =>
+            stat(s.value(p), s.label, { main: s.key === mainKey, title: s.title, digits: s.digits }))),
+        planNotes(p),
+        details(
+            h("div", { class: "two-col" }, parentDetail("Yours", p.a), parentDetail("Rental", p.b)),
+            traineeSection(p),
+            p.wishlist && p.wishlist.length
+                ? section("Wishlist: chance each is inherited",
+                    h("div", { class: "chips" }, p.wishlist.map((w) => w.chance != null
+                        ? oddsChip({ ...w, subtype: "skill" })
+                        : h("span", { class: "chip missing", title: "Not on these parents" }, w.name))))
+                : null,
+            section(`Whites inherited: chance for each of the ${p.odds.length}`,
+                h("div", { class: "chips scroll" }, p.odds.map((o) => oddsChip(o, o.grandparent_only ? " dim" : "",
+                    o.grandparent_only ? "Only on a grandparent: inherited at a lower affinity" : "Chance it is inherited at least once in the career"))),
+                h("div", { class: "legend" }, h("span", {}, "Skill"), h("span", { class: "race" }, "Race"), h("span", { class: "scenario" }, "Scenario"),
+                    grand ? h("span", {}, h("i", {}, "Italic"), `: only on a grandparent (${grand})`) : null)),
+            p.child && p.child.length
+                ? section("Lineage whites: chance each ends up on the new veteran",
+                    h("div", { class: "chips scroll" }, p.child.map((w) => oddsChip(w))),
+                    h("p", { class: "section-note" }, "From how often a white carried by as many of the parents and grandparents ended up on your own veterans."))
+                : null));
+}
+
+async function runPlan() {
+    await withBusy($("plan-run"), async () => {
+        requireRoster();
+        requireKey();
+        if ($("plan-rank").value === "wishlist" && !wishlist().length) {
+            $("plan-options").open = true;
+            throw new Error("Add some sparks to the wishlist first (in More options), or rank by something else.");
+        }
+        await loadCareer();
+        const body = {
+            ...pairOptions(),
+            limit: 20,
+            trainee: Number($("plan-trainee").value) || null,
+            rank_by: $("plan-rank").value,
+            wishlist: wishlist().map((w) => w.base),
+            needs: needs(),
+            pages: Number($("plan-pages").value),
+            min_main_white_count: Number($("plan-min-main-white").value) || null,
+        };
+        const data = await api("/api/plan", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
+        // Rosters saved by older versions lack G1 wins or the lineage cases.
+        const noWins = state.roster.every((v) => !("wins" in v));
+        const noCarried = !data.child_rates.veterans;
+        $("plan-info").textContent =
+            `${data.rentals_scanned} rentals × ${data.veterans_considered} of your veterans · ${data.trainees_considered} umas to train compared` +
+            (noWins || noCarried ? " · Load your file again for the full estimates." : "");
+        state.outlook = data.outlook;
+        state.planRank = body.rank_by;
+        $("plan-sort").value = "rank";
+        state.plans = data.plans.map((p, i) => ({ ...p, rank: i + 1 }));
+        state.plansEmpty = body.needs.length
+            ? "No pair carries the blue/pink sparks you asked for. Lower the stars or count their parents too."
+            : "No plan found for these settings.";
+        renderPlans();
+    });
+}
+
+function renderPlans() {
+    const plans = state.plans || [];
+    const value = PLAN_SORTS[$("plan-sort").value];
+    const sorted = value ? [...plans].sort((x, y) => (value(y) ?? -1) - (value(x) ?? -1) || x.rank - y.rank) : plans;
+    $("plan-summary").hidden = state.plans == null;
+    $("plan-sort").closest(".sort").hidden = plans.length < 2;
+    $("plan-sort").querySelector('option[value="wishlist"]').disabled = !plans.some((p) => p.wishlist && p.wishlist.length);
+    $("plan-sort").querySelector('option[value="veteran"]').disabled = !plans.some((p) => p.veteran_expected != null);
+    renderResults("plan-results", sorted, planCard, state.plansEmpty);
 }
 
 // ---------- Scenario and deck (from the user's own runs) ----------
@@ -609,163 +720,137 @@ function wishlistBlock(p) {
 // With the owned cards loaded: "not owned", or the user's limit break when lower than in the run.
 function ownedNote(c) {
     if (!state.career || !state.career.has_owned) return null;
-    if (c.owned_lb == null) return h("span", { class: "text-amber-300 font-semibold" }, " · not owned");
-    if (c.owned_lb < c.limit_break) return h("span", { class: "text-amber-300" }, ` · you have LB${c.owned_lb}`);
+    if (c.owned_lb == null) return h("span", { class: "tag warn" }, "not owned");
+    if (c.owned_lb < c.limit_break) return h("span", { class: "tag warn" }, `you have LB${c.owned_lb}`);
     return null;
 }
 
 function supportChip(c) {
     const lb = c.limit_break != null ? ` · LB${c.limit_break}` : "";
     const notOwned = state.career && state.career.has_owned && c.owned_lb == null;
-    return h("span", {
-        class: "chip chip-support" + (notOwned ? " border-amber-500/60" : ""),
-        title: c.title ? `[${c.title}] ${c.name}` : c.name,
-    }, `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")}${lb}`, ownedNote(c));
+    return h("span", { class: "chip" + (notOwned ? " warn-border" : ""), title: c.title ? `[${c.title}] ${c.name}` : c.name },
+        `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")}${lb}`, ownedNote(c));
 }
 
 function runsLine(g) {
-    return `${g.runs} run${g.runs === 1 ? "" : "s"} · avg ${g.average} whites · best ${g.best} ` +
+    return `${plural(g.runs, "run")} · average ${g.average} whites · best ${g.best} ` +
         `(${g.best_run.name}, ${g.best_run.created}) · last used ${g.last_used}`;
-}
-
-function traineeRuns(charaId) {
-    return state.career ? state.career.trainees.find((t) => t.chara_id === charaId) : null;
-}
-
-// In a plan card: how the user's own runs with the chosen uma went, and a link to its decks.
-function traineeRunsLine(trainee) {
-    const t = traineeRuns(trainee.chara_id);
-    if (!t) return h("div", { class: "text-[11px] text-slate-500" }, `You have no runs with ${trainee.name} yet.`);
-    const sc = t.best_scenario;
-    return h("div", { class: "text-[11px] text-slate-400 flex flex-wrap items-center gap-2" },
-        `Your runs with ${t.name}: ${t.runs} · best in ${sc.name} (avg ${sc.average} whites over ${sc.runs})`,
-        h("button", { class: "btn-ghost", onclick: () => showCareerFor(t.chara_id) }, "Its decks"));
 }
 
 function showCareerFor(charaId) {
     state.careerTrainee = charaId;
-    loadCareer()
-        .then(() => $("plan-career").scrollIntoView({ behavior: "smooth", block: "start" }))
-        .catch((e) => showMessage(e.message));
+    switchTab("career");
+    loadCareer().then(() => window.scrollTo({ top: 0, behavior: "smooth" })).catch((e) => showMessage(e.message));
 }
 
 function renderCards(data, scenarioId) {
     const cards = (data.cards || {})[String(scenarioId)] || [];
     if (!cards.length) return null;
-    return h("div", { class: "space-y-2" },
-        h("h3", { class: "text-sm font-semibold text-slate-300" }, "Cards in the runs with more whites"),
-        h("div", { class: "flex flex-wrap gap-2" }, cards.map((c) => {
+    return section("Single cards: whites in the runs that used them, against the scenario average",
+        h("div", { class: "chips" }, cards.map((c) => {
             const sign = c.delta > 0 ? "+" : "";
             return h("span", {
-                class: "chip chip-support inline-flex items-center gap-1" + (c.few_runs ? " opacity-70" : ""),
+                class: "chip" + (c.few_runs ? " dim" : ""),
                 title: `[${c.title || ""}] ${c.name}: ${runsLine(c)}. Scenario average ${c.baseline}.`,
             },
-            `${c.name} · ${[c.rarity, c.type].filter(Boolean).join(" ")} · LB${c.limit_break}`,
-            h("strong", { class: c.delta > 0 ? "text-emerald-300" : "text-slate-400" }, ` ${sign}${c.delta}`),
-            h("span", { class: "text-slate-500" }, ` (${c.runs})`),
+            `${c.name} · LB${c.limit_break}`,
+            h("span", { class: c.delta > 0 ? "delta-up" : "delta-down" }, `${sign}${c.delta}`),
+            h("span", { class: "pct" }, `(${c.runs})`),
             ownedNote(c));
         })),
-        h("p", { class: "text-[11px] text-slate-500" },
-            "Each card by the runs that used it: whites above (+) or below the scenario average, number of runs in brackets. ",
-            "A card often used with good parents looks better than it is: read it as a hint."));
+        h("p", { class: "section-note" },
+            "Runs in brackets. A card often used with good parents looks better than it is: read it as a hint."));
 }
 
 function renderDecks(data, scenarioId) {
     const decks = data.decks[String(scenarioId)] || [];
-    if (!data.has_decks) {
-        return h("p", { class: "text-xs text-amber-300" }, "Load your file again to see the decks of your runs.");
-    }
+    if (!data.has_decks) return h("p", { class: "warn" }, "Load your file again to see the decks of your runs.");
     if (!decks.length) {
-        return h("p", { class: "text-xs text-slate-500" }, data.has_owned
+        return h("p", { class: "hint" }, data.has_owned
             ? "None of your decks in this scenario can be built with the cards you own (at most one borrowed)."
             : "No decks recorded for this scenario.");
     }
-    return h("div", { class: "space-y-3" }, decks.slice(0, 3).map((d, i) =>
-        h("div", { class: "rounded-lg border border-slate-800 p-3 space-y-2" + (i === 0 ? " border-purple-800/70" : "") },
-            h("div", { class: "flex flex-wrap items-center gap-2 text-xs" },
-                h("span", { class: "text-slate-500 font-bold" }, `Deck ${i + 1}`),
-                i === 0 ? h("span", { class: "badge" }, "Recommended") : null,
-                d.few_runs ? h("span", { class: "text-amber-400/80", title: "Few runs: less reliable" }, "few runs") : null,
+    return h("div", { class: "results" }, decks.slice(0, 3).map((d, i) =>
+        h("div", { class: `deck${i === 0 ? " best" : ""}` },
+            h("div", { class: "deck-head" },
+                `Deck ${i + 1}`,
+                i === 0 ? h("span", { class: "tag" }, "Recommended") : null,
+                d.few_runs ? h("span", { class: "tag warn", title: "Few runs: less reliable" }, "few runs") : null,
                 data.has_owned
-                    ? (d.missing
-                        ? h("span", { class: "text-amber-300" }, "borrow the card you don't own from a friend")
-                        : h("span", { class: "text-emerald-300" }, "you own all six"))
+                    ? (d.missing ? h("span", { class: "tag warn" }, "borrow one card") : h("span", { class: "tag ok" }, "you own all six"))
                     : null),
             h("div", { class: "chips" }, d.cards.map(supportChip)),
-            h("div", { class: "text-[11px] text-slate-400" }, runsLine(d)))));
+            h("div", { class: "hint" }, runsLine(d)))));
 }
 
 function careerPicker(data) {
-    const select = h("select", { class: "input md:w-72", id: "career-trainee", "aria-label": "Runs of" },
+    const select = h("select", { class: "input", id: "career-trainee" },
         h("option", { value: "" }, "All umas"),
-        data.trainees.map((t) => h("option", { value: String(t.chara_id) }, `${t.name} · ${t.runs} run${t.runs === 1 ? "" : "s"}`)));
+        data.trainees.map((t) => h("option", { value: String(t.chara_id) }, `${t.name} · ${plural(t.runs, "run")}`)));
     select.value = data.trainee ? String(data.trainee) : "";
     select.addEventListener("change", () => showCareerFor(Number(select.value) || 0));
-    return h("div", { class: "flex flex-wrap items-center gap-2 text-xs text-slate-400" },
-        h("label", { for: "career-trainee", class: "font-semibold" }, "Runs of"), select);
+    return h("label", { class: "field" }, h("span", {}, "Runs of"), select);
 }
 
 function renderCareer(data) {
     const box = $("plan-career");
-    box.classList.remove("hidden");
-    const title = h("h2", { class: "text-base font-bold text-pink-300" },
-        data.trainee ? `Scenario and deck for ${traineeRuns(data.trainee)?.name || "this uma"}` : "Scenario and deck for the most whites");
+    const name = data.trainee ? (traineeRuns(data.trainee)?.name || "this uma") : null;
+    const head = h("div", { class: "career-head" },
+        h("div", {},
+            h("h2", {}, name ? `Scenario and deck for ${name}` : "Scenario and deck for the most whites"),
+            h("p", { class: "hint" }, "From your own runs: the whites on the veteran each run produced. Click a scenario to see its decks.")),
+        careerPicker(data));
     if (!data.scenarios.length) {
-        box.replaceChildren(title, careerPicker(data), h("p", { class: "text-xs text-slate-500" },
-            data.trainee ? "You have no runs with this uma yet." : "No scenario recorded in your runs."));
+        box.replaceChildren(head, h("p", { class: "empty" }, name ? `You have no runs with ${name} yet.` : "No scenario recorded in your runs."));
         return;
     }
-    let selected = data.scenarios[0].scenario_id;
-    const decksBox = h("div", {});
+    const decksBox = h("div", { class: "career" });
     const rows = data.scenarios.map((sc, i) => {
-        const row = h("tr", { class: "cursor-pointer hover:bg-slate-800/60", "data-id": sc.scenario_id },
-            h("td", { class: "py-1.5 pr-3" },
-                h("span", { class: "font-semibold text-slate-200" }, sc.name),
-                i === 0 ? h("span", { class: "badge ml-2" }, "Best") : null,
-                sc.few_runs ? h("span", { class: "ml-2 text-amber-400/80 text-[11px]" }, "few runs") : null),
-            h("td", { class: "py-1.5 pr-3 text-right" }, sc.runs),
-            h("td", { class: "py-1.5 pr-3 text-right font-semibold text-purple-300" }, sc.average),
-            h("td", { class: "py-1.5 pr-3 text-right" }, sc.best),
-            h("td", { class: "py-1.5 text-right text-slate-500" }, sc.last_used));
+        const row = h("tr", { "data-id": sc.scenario_id },
+            h("td", {}, h("strong", {}, sc.name),
+                i === 0 ? h("span", { class: "tag" }, "Best") : null,
+                sc.few_runs ? h("span", { class: "tag warn" }, "few runs") : null),
+            h("td", { class: "num" }, sc.runs),
+            h("td", { class: "num" }, h("strong", {}, sc.average)),
+            h("td", { class: "num" }, sc.best),
+            h("td", { class: "num" }, sc.last_used));
         row.addEventListener("click", () => select(sc.scenario_id));
         return row;
     });
     function select(id) {
-        selected = id;
-        for (const row of rows) row.classList.toggle("bg-purple-950/50", Number(row.dataset.id) === id);
+        for (const row of rows) row.classList.toggle("selected", Number(row.dataset.id) === id);
         const sc = data.scenarios.find((x) => x.scenario_id === id);
         decksBox.replaceChildren(
-            h("h3", { class: "text-sm font-semibold text-slate-300 mb-2" }, `Your best decks in ${sc.name}`),
-            renderDecks(data, id),
-            h("div", { class: "mt-4" }, renderCards(data, id)));
+            section(`Your best decks in ${sc.name}`, renderDecks(data, id)),
+            renderCards(data, id));
     }
     box.replaceChildren(
-        title,
-        careerPicker(data),
-        h("p", { class: "text-[11px] text-slate-500" },
-            "From your own runs: whites on the veteran each run produced. Scenarios and decks with few runs are ranked by an ",
-            "average pulled towards the overall one, so a single lucky run doesn't win. Click a scenario to see its decks.",
-            data.trainee ? " With one uma, each scenario is pulled towards your average in it with all umas." : ""),
-        h("div", { class: "overflow-x-auto" },
-            h("table", { class: "w-full text-xs" },
-                h("thead", {}, h("tr", { class: "text-slate-500 text-left" },
-                    h("th", { class: "font-medium pb-1" }, "Scenario"),
-                    h("th", { class: "font-medium pb-1 text-right pr-3" }, "Runs"),
-                    h("th", { class: "font-medium pb-1 text-right pr-3" }, "Avg whites"),
-                    h("th", { class: "font-medium pb-1 text-right pr-3" }, "Best"),
-                    h("th", { class: "font-medium pb-1 text-right" }, "Last run"))),
+        head,
+        h("div", { class: "table-wrap" },
+            h("table", {},
+                h("thead", {}, h("tr", {},
+                    h("th", {}, "Scenario"),
+                    h("th", { class: "num" }, "Runs"),
+                    h("th", { class: "num", title: "Average pulled towards the overall one when there are few runs" }, "Avg whites"),
+                    h("th", { class: "num" }, "Best"),
+                    h("th", { class: "num" }, "Last run"))),
                 h("tbody", {}, rows))),
         decksBox,
-        h("p", { class: "text-[11px] text-slate-500" },
-            "Only cards you have used in a run appear, with the highest limit break seen. One of the six may have been a friend's card."));
-    select(selected);
+        h("p", { class: "section-note" },
+            "Scenarios and decks with few runs are pulled towards the average, so one lucky run doesn't win. ",
+            data.trainee ? "With one uma, each scenario is compared with your average there with all umas. " : "",
+            "Only cards used in a run appear, with the highest limit break seen; one of the six may have been a friend's."));
+    select(data.scenarios[0].scenario_id);
 }
 
-// Shown as soon as the Best plan tab is open with a roster: it needs no API key.
+// The scenario/deck data needs no API key: load it when its tab or the plan is open.
 function maybeLoadCareer() {
-    const onPlan = localStorage.getItem(STORE_TAB) === "plan";
-    if (onPlan && state.roster && $("plan-career").classList.contains("hidden")) {
+    const tab = localStorage.getItem(STORE_TAB);
+    if ((tab === "career" || tab === "plan") && state.roster && !state.career) {
         loadCareer().catch((e) => showMessage(e.message));
+    }
+    if (tab === "career" && !state.roster) {
+        $("plan-career").replaceChildren(h("p", { class: "empty" }, "Load your trained_chara_data.json in “Your data” to see your scenarios and decks."));
     }
 }
 
@@ -779,15 +864,18 @@ async function loadCareer() {
     renderCareer(data);
 }
 
+function reloadCareerIfShown() {
+    if (state.roster && state.career) loadCareer().catch((e) => showMessage(e.message));
+}
+
 // ---------- Owned support cards (support_card_data.json) ----------
 
 function updateCardsStatus() {
     const o = state.owned;
-    $("cards-status").textContent = o
-        ? `● ${o.cards.length} support cards from ${o.fileName} (${new Date(o.loadedAt).toLocaleString()})`
-        : "No support cards loaded: decks are shown whatever cards you own.";
-    $("cards-status").classList.toggle("text-emerald-400", Boolean(o));
-    $("cards-clear").classList.toggle("hidden", !o);
+    $("cards-status").replaceChildren(o
+        ? h("span", {}, h("span", { class: "ok" }, `✓ ${plural(o.cards.length, "card")}`), ` from ${o.fileName}, ${new Date(o.loadedAt).toLocaleString()}`)
+        : "Not loaded: decks are shown whatever cards you own.");
+    $("cards-clear").hidden = !o;
 }
 
 function restoreCards() {
@@ -798,12 +886,6 @@ function restoreCards() {
         state.owned = null;
     }
     updateCardsStatus();
-}
-
-function reloadCareerIfShown() {
-    if (state.roster && !$("plan-career").classList.contains("hidden")) {
-        loadCareer().catch((e) => showMessage(e.message));
-    }
 }
 
 async function uploadCards(event) {
@@ -821,7 +903,7 @@ async function uploadCards(event) {
         localStorage.setItem(STORE_CARDS, JSON.stringify(state.owned));
         updateCardsStatus();
         const unknown = data.unknown.length ? ` ${data.unknown.length} of them have no name yet.` : "";
-        showMessage(`Loaded ${data.cards.length} support cards.${unknown}`, "ok");
+        showMessage(`Loaded ${plural(data.cards.length, "support card")}.${unknown}`, "ok");
         reloadCareerIfShown();
     });
 }
@@ -834,89 +916,21 @@ function clearCards() {
     reloadCareerIfShown();
 }
 
-async function runPlan() {
-    await withBusy($("plan-run"), async () => {
-        requireRoster();
-        await loadCareer();
-        if (!apiKey()) throw new Error("Save your uma.moe API key first, in the box at the top of the page.");
-        if ($("plan-rank").value === "wishlist" && !wishlist().length) {
-            throw new Error("Add some sparks to the wishlist first, or rank by another criterion.");
-        }
-        const body = {
-            ...pairOptions(),
-            limit: 20,
-            trainee: Number($("plan-trainee").value) || null,
-            rank_by: $("plan-rank").value,
-            wishlist: wishlist().map((w) => w.base),
-            needs: needs(),
-            pages: Number($("plan-pages").value),
-            min_main_white_count: Number($("plan-min-main-white").value) || null,
-        };
-        const data = await api("/api/plan", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
-        // Rosters saved before G1 wins were kept have no "wins": race affinity is then 0.
-        const noWins = state.roster.every((v) => !("wins" in v));
-        // Rosters saved before "carried" was kept: the child estimate uses the default rates only.
-        const noCarried = !data.child_rates.veterans;
-        $("plan-info").textContent =
-            `${data.rentals_scanned} rentals × ${data.veterans_considered} veterans · ` +
-            `${data.trainees_considered} umas to train compared` +
-            (noWins ? " · Load your file again to include G1 race affinity." : "") +
-            (noCarried ? " · Load your file again so the child estimate learns from your veterans." : "");
-        state.outlook = data.outlook;
-        state.plans = data.plans.map((p, i) => ({ ...p, rank: i + 1 }));
-        state.plansEmpty = body.needs.length
-            ? "No pair carries the blue/pink sparks you asked for. Lower the stars or count their parents too."
-            : "No plan found for these settings.";
-        renderPlans();
-    });
-}
-
-// Values the results can be reordered by, highest first; ties keep the search order.
-const PLAN_SORTS = {
-    veteran: (p) => p.veteran_expected,
-    expected: (p) => p.expected_whites,
-    child: (p) => p.child_expected,
-    whites: (p) => p.white_count,
-    wishlist: (p) => p.wishlist_expected,
-    affinity: (p) => p.affinity.total,
-    stars: (p) => p.white_stars,
-};
-
-function renderPlans() {
-    const plans = state.plans || [];
-    const value = PLAN_SORTS[$("plan-sort").value];
-    const sorted = value ? [...plans].sort((x, y) => (value(y) ?? 0) - (value(x) ?? 0) || x.rank - y.rank) : plans;
-    const bar = $("plan-sort-bar");
-    bar.classList.toggle("hidden", plans.length < 2);
-    bar.classList.toggle("flex", plans.length >= 2);
-    $("plan-sort").querySelector('option[value="wishlist"]').disabled = !plans.some((p) => p.wishlist && p.wishlist.length);
-    renderResults("plan-results", sorted, planCard, state.plansEmpty);
-}
-
-function anchorOn(v) {
-    state.anchor = { id: v.id, name: v.name };
-    renderAnchor();
-    switchTab("local");
-    runLocal();
-}
-
-function renderAnchor() {
-    const has = Boolean(state.anchor);
-    $("local-anchor").classList.toggle("hidden", !has);
-    $("local-anchor").classList.toggle("inline-flex", has);
-    $("local-anchor-name").textContent = has ? state.anchor.name : "";
-}
-
 // ---------- Tabs ----------
 
 function switchTab(name) {
+    if (!TABS.includes(name)) name = "plan";
     for (const btn of document.querySelectorAll(".tab")) {
         btn.setAttribute("aria-selected", String(btn.dataset.tab === name));
     }
     for (const panel of document.querySelectorAll(".tab-panel")) {
-        panel.classList.toggle("hidden", panel.id !== `tab-${name}`);
+        panel.hidden = panel.id !== `tab-${name}`;
     }
-    $("pair-filters").classList.toggle("hidden", name === "roster");
+    // The blue-spark filter is one block, shown in the options of the tab that uses it.
+    const slot = $(`tab-${name}`).querySelector(".filters-slot");
+    const filters = $("pair-filters");
+    if (slot) slot.append(filters);
+    filters.hidden = !slot;
     localStorage.setItem(STORE_TAB, name);
     maybeLoadCareer();
 }
@@ -930,6 +944,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.removeItem(LEGACY_API_KEY);
     localStorage.removeItem("active_tab");
 
+    $("setup-toggle").addEventListener("click", () => openSetup($("setup").hidden));
     $("upload-form").addEventListener("submit", uploadRoster);
     $("roster-clear").addEventListener("click", clearRoster);
     $("api-key-save").addEventListener("click", saveApiKey);
@@ -940,15 +955,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);
     $("plan-sort").addEventListener("change", renderPlans);
+    $("plan-rank").addEventListener("change", () => { $("plan-rank-hint").textContent = RANK_HINTS[$("plan-rank").value] || ""; });
+    $("plan-rank-hint").textContent = RANK_HINTS[$("plan-rank").value] || "";
     $("cards-form").addEventListener("submit", uploadCards);
     $("cards-clear").addEventListener("click", clearCards);
     restoreCards();
     // Choosing the uma to train narrows the scenario/deck panel to its runs.
     $("plan-trainee").addEventListener("change", () => {
         state.careerTrainee = Number($("plan-trainee").value) || 0;
-        if (state.roster && !$("plan-career").classList.contains("hidden")) {
-            loadCareer().catch((e) => showMessage(e.message));
-        }
+        reloadCareerIfShown();
     });
     $("wishlist-add").addEventListener("click", addToWishlist);
     $("wishlist-input").addEventListener("keydown", (e) => {
@@ -957,22 +972,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Picking a suggestion from the list adds it right away.
     $("wishlist-input").addEventListener("change", () => { if (sparkBaseByName($("wishlist-input").value)) addToWishlist(); });
     $("wishlist-clear").addEventListener("click", () => saveWishlist([]));
-    renderWishlist();
     restoreNeeds();
     for (const el of document.querySelectorAll(".need-input")) el.addEventListener("change", saveNeeds);
+    for (const id of ["plan-pages", "plan-min-main-white", "blue-stat"]) $(id).addEventListener("change", updateOptionsCount);
+    renderWishlist();
     $("local-anchor-clear").addEventListener("click", () => { state.anchor = null; renderAnchor(); });
     for (const btn of document.querySelectorAll(".tab")) {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     }
 
-    switchTab(localStorage.getItem(STORE_TAB) || "roster");
     updateApiKeyStatus();
-
     const stored = loadStoredRoster();
     if (stored) {
         state.roster = stored.roster;
         state.meta = stored.meta;
-        updateRosterStatus();
+    }
+    updateRosterStatus();
+    // First visit, or something missing: show "Your data".
+    openSetup(!stored || !apiKey());
+    switchTab(localStorage.getItem(STORE_TAB) || "plan");
+
+    if (stored) {
         try {
             await refreshVeterans();
             maybeLoadCareer();
