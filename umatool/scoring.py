@@ -95,7 +95,11 @@ class Rental:
             parent_left_id=_int(inh.get("parent_left_id")),
             parent_right_id=_int(inh.get("parent_right_id")),
             parent_rank=_int(inh.get("parent_rank")),
-            white_sparks=_int_list(inh.get("white_sparks")),
+            # The lineage's whites; a kept rental (to_item) has only the three parents' ones.
+            white_sparks=_int_list(inh.get("white_sparks"))
+            or _int_list(inh.get("main_white_factors"))
+            + _int_list(inh.get("left_white_factors"))
+            + _int_list(inh.get("right_white_factors")),
             main_white_factors=_int_list(inh.get("main_white_factors")),
             main_blue=_int(inh.get("main_blue_factors")),
             main_pink=_int(inh.get("main_pink_factors")),
@@ -110,6 +114,40 @@ class Rental:
             left_wins=_int_list(inh.get("left_win_saddles"))[:128],
             right_wins=_int_list(inh.get("right_win_saddles"))[:128],
         )
+
+    def to_item(self) -> dict:
+        """The fields of an uma.moe search item that ``from_api`` reads, so the
+        page can keep the rentals of a search and send them back."""
+        inh = {
+            "main_parent_id": self.card_id,
+            "parent_left_id": self.parent_left_id,
+            "parent_right_id": self.parent_right_id,
+            "parent_rank": self.parent_rank,
+            "main_white_factors": self.main_white_factors,
+            "main_blue_factors": self.main_blue,
+            "main_pink_factors": self.main_pink,
+            "main_green_factors": self.main_green,
+            "left_white_factors": self.left_white_factors,
+            "right_white_factors": self.right_white_factors,
+            "left_blue_factors": self.left_blue,
+            "right_blue_factors": self.right_blue,
+            "left_pink_factors": self.left_pink,
+            "right_pink_factors": self.right_pink,
+            "main_win_saddles": self.main_wins,
+            "left_win_saddles": self.left_wins,
+            "right_win_saddles": self.right_wins,
+        }
+        # white_sparks is left out when its whites are the three parents' ones (as
+        # uma.moe sends them), and so are empty fields: they read back the same.
+        lineage = self.main_white_factors + self.left_white_factors + self.right_white_factors
+        if frozenset(white_bases(lineage)) != self.white:
+            inh["white_sparks"] = self.white_sparks
+        return {
+            "account_id": self.account_id,
+            "trainer_name": self.trainer_name,
+            "follower_num": self.follower_num,
+            "inheritance": {k: v for k, v in inh.items() if v},
+        }
 
 
 SCOPE_PARENTS = "parents"

@@ -174,22 +174,52 @@ def pairs_rental():
     veterans = filter_veterans(from_compact(body.get("roster")), _blue_filter(body))
     if not veterans:
         raise RosterError("No veterans match the current filter.")
-    items = umamoe.search_inheritance(
+    rentals, cache = _rentals(
+        body,
         api_key,
         pages=_int(body.get("pages")) or 2,
-        min_white_count=_int(body.get("min_white_count")) or None,
         min_main_white_count=_int(body.get("min_main_white_count")) or None,
-        # Scan the rentals with the most whites on the rental itself first.
-        sort_by="main_white_count",
     )
-    rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
     matches = rental_matches(rentals, veterans, limit=_limit(body))
     gd = _gd()
     return jsonify(
         results=[present.match(gd, m) for m in matches],
         rentals_scanned=len(rentals),
         veterans_considered=len(veterans),
+        **cache,
     )
+
+
+def _rentals(body: dict, api_key: str, **search) -> tuple[list[Rental], dict]:
+    """The rentals of an uma.moe search, and what to add to the answer.
+
+    The page keeps the rentals of its last search for a few minutes and sends
+    them back as ``rentals_cache`` (``{"search", "items"}``): when ``search`` is
+    the search this request would make, they are used instead of asking uma.moe
+    again (``rentals_cached`` is then true). Otherwise uma.moe is asked and the
+    answer carries ``rentals_cache`` for the page to keep. Rentals are always
+    sorted by the whites on the rental itself, so the scanned pool is the
+    rentals with the most whites.
+    """
+    search = {
+        "pages": max(1, min(int(search.get("pages") or 2), umamoe.MAX_PAGES)),
+        "min_main_white_count": search.get("min_main_white_count") or None,
+        "player_chara_id": search.get("player_chara_id") or None,
+        "sort_by": "main_white_count",
+    }
+    cached = body.get("rentals_cache")
+    if isinstance(cached, dict) and cached.get("search") == search:
+        items = cached.get("items")
+        if not isinstance(items, list) or len(items) > umamoe.PAGE_SIZE * umamoe.MAX_PAGES:
+            raise RosterError("The saved rentals can't be used.")
+        rentals = [r for r in (Rental.from_api(i) for i in items if isinstance(i, dict)) if r is not None]
+        return rentals, {"rentals_cached": True}
+    items = umamoe.search_inheritance(api_key, **search)
+    rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
+    return rentals, {
+        "rentals_cached": False,
+        "rentals_cache": {"search": search, "items": [r.to_item() for r in rentals]},
+    }
 
 
 @bp.post("/api/career")
@@ -278,14 +308,14 @@ def plan():
         trainees = [trainee]
     else:
         trainees = [c for c in owned_trainees(roster) if _affinity().knows(c)]
-    items = umamoe.search_inheritance(
+    rentals, cache = _rentals(
+        body,
         api_key,
         pages=_int(body.get("pages")) or 2,
         min_main_white_count=_int(body.get("min_main_white_count")) or None,
-        sort_by="main_white_count",
+        # With a fixed trainee uma.moe leaves out rentals of that character.
         player_chara_id=trainee or None,
     )
-    rentals = [r for r in (Rental.from_api(i) for i in items) if r is not None]
     rank_by = body.get("rank_by") or RANK_EXPECTED
     if rank_by not in RANKINGS:
         raise RosterError("Unknown ranking.")
@@ -312,6 +342,7 @@ def plan():
             "veterans": sum(1 for v in roster if v.carried),
             "cases": carry.total_cases,
         },
+        **cache,
     )
 
 

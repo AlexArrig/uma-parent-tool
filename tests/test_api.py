@@ -2,6 +2,7 @@ import io
 import json
 
 from umatool import umamoe
+from umatool.scoring import Rental
 
 from .conftest import RIGHT_HANDED_1, make_export_veteran
 from .test_roster_and_scoring import api_item, sample_export
@@ -78,12 +79,54 @@ def test_rental_endpoint(client, monkeypatch):
     body = res.get_json()
     assert res.status_code == 200, body
     assert seen["key"] == "k" and seen["pages"] == 3 and seen["sort_by"] == "main_white_count"
-    assert seen["min_main_white_count"] == 20 and seen["min_white_count"] is None
+    assert seen["min_main_white_count"] == 20 and "min_white_count" not in seen
     top = body["results"][0]
     assert top["b"]["name"] and top["b"]["trainer_name"] == "TB"
     # Rental main RH + my best veteran's own whites (RH + Feb. S): 2 distinct.
     assert top["white_count"] == 2 and top["shared"] == 1
     assert len(top["whites"]) == 2
+    assert body["rentals_cached"] is False and body["rentals_cache"]["search"]["pages"] == 3
+
+
+def test_rental_round_trips_through_to_item():
+    r = Rental.from_api(api_item("B", 100701, [RIGHT_HANDED_1, 2000901], [RIGHT_HANDED_1]))
+    back = Rental.from_api(r.to_item())
+    assert back.white == r.white and back.main_white == r.main_white
+    assert (back.account_id, back.card_id, back.main_wins) == (r.account_id, r.card_id, r.main_wins)
+    consistent = Rental.from_api(api_item("C", 100701, [RIGHT_HANDED_1], [RIGHT_HANDED_1]))
+    assert "white_sparks" not in consistent.to_item()["inheritance"]
+    assert Rental.from_api(consistent.to_item()).white == consistent.white
+
+
+def test_rentals_of_the_same_search_are_reused(client, monkeypatch):
+    roster = upload(client, sample_export()).get_json()["roster"]
+    calls = []
+
+    def fake_search(api_key, **kwargs):
+        calls.append(kwargs)
+        return [api_item("B", 100701, [RIGHT_HANDED_1, 2000901], [RIGHT_HANDED_1])]
+
+    monkeypatch.setattr(umamoe, "search_inheritance", fake_search)
+    key = {"X-Uma-Api-Key": "k"}
+    first = client.post("/api/pairs/rental", json={"roster": roster, "pages": 2}, headers=key).get_json()
+    cache = first["rentals_cache"]
+    again = client.post(
+        "/api/pairs/rental", json={"roster": roster, "pages": 2, "rentals_cache": cache}, headers=key
+    ).get_json()
+    assert len(calls) == 1 and again["rentals_cached"] is True and "rentals_cache" not in again
+    assert again["results"] == first["results"]
+    # The Best plan with the same search (no trainee) uses them too.
+    plan = client.post("/api/plan", json={"roster": roster, "pages": 2, "rentals_cache": cache}, headers=key)
+    assert plan.status_code == 200 and plan.get_json()["rentals_cached"] is True and len(calls) == 1
+    # Another search asks uma.moe again.
+    other = client.post(
+        "/api/pairs/rental", json={"roster": roster, "pages": 3, "rentals_cache": cache}, headers=key
+    ).get_json()
+    assert len(calls) == 2 and other["rentals_cached"] is False
+    # Saved rentals that aren't a list are refused.
+    bad = dict(cache, items="nope")
+    res = client.post("/api/pairs/rental", json={"roster": roster, "pages": 2, "rentals_cache": bad}, headers=key)
+    assert res.status_code == 400
 
 
 def test_umamoe_error_is_reported(client, monkeypatch):

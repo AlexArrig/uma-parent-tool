@@ -57,6 +57,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "uma.moe answered with HTTP {code}.": "uma.moe ha risposto con HTTP {code}.",
         "uma.moe sent a response that is not JSON.": "uma.moe ha inviato una risposta che non è JSON.",
         "Unexpected response format from uma.moe.": "uma.moe ha risposto in un formato inatteso.",
+        "The saved rentals can't be used.": "Le uma degli amici salvate non si possono usare.",
     },
 }
 

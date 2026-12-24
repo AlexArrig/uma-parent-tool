@@ -180,6 +180,8 @@ const I18N = {
         "rental.run": "Find rental pairs",
         "rental.hint": "uma.moe rentals with the most whites on themselves, from trainers who still accept friends, each with the veteran of yours that adds the most whites.",
         "rental.info": "{r} rentals checked against {v} of your veterans",
+        "cache.used": { one: " · Rentals from {n} minute ago (same search)", other: " · Rentals from {n} minutes ago (same search)" },
+        "cache.refresh": "Refresh from uma.moe",
         "rental.empty": "uma.moe returned no rentals for these settings.",
 
         "role.yours": "yours",
@@ -489,6 +491,8 @@ const I18N = {
         "rental.run": "Trova coppie con un amico",
         "rental.hint": "Le uma degli amici su uma.moe con più skill bianche proprie, di allenatori che accettano ancora richieste di amicizia, ognuna abbinata al tuo veterano che aggiunge più skill bianche.",
         "rental.info": "{r} uma di amici confrontate con {v} tuoi veterani",
+        "cache.used": { one: " · Uma degli amici di {n} minuto fa (stessa ricerca)", other: " · Uma degli amici di {n} minuti fa (stessa ricerca)" },
+        "cache.refresh": "Aggiorna da uma.moe",
         "rental.empty": "uma.moe non ha restituito uma con queste impostazioni.",
 
         "role.yours": "tuo",

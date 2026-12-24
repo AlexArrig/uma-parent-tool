@@ -540,6 +540,7 @@ function clearResults() {
     state.career = null;
     state.local = null;
     state.rental = null;
+    state.rentalSearch = null;
     state.plan = null;
     state.plans = null;
     renderLocal();
@@ -559,7 +560,8 @@ function renderLocal() {
 function renderRental() {
     const data = state.rental;
     $("rental-info").textContent = data
-        ? t("rental.info", { r: num(data.rentals_scanned), v: num(data.veterans_considered) }) : "";
+        ? t("rental.info", { r: num(data.rentals_scanned), v: num(data.veterans_considered) }) + cacheNote(data) : "";
+    $("rental-refresh").hidden = !(data && data.rentals_from);
     if (data) renderResults("rental-results", data.results, rentalCard, t("rental.empty"));
     else $("rental-results").replaceChildren();
 }
@@ -573,16 +575,58 @@ async function runLocal() {
     });
 }
 
-async function runRental() {
+// The friends' umas of the last uma.moe search, kept in memory for a few minutes:
+// sent back with the next search, the server uses them when that search is the same.
+const RENTAL_CACHE_MINUTES = 10;
+
+function rentalCacheBody() {
+    const c = state.rentalCache;
+    if (!c || Date.now() - c.at > RENTAL_CACHE_MINUTES * 60000) return {};
+    return { rentals_cache: { search: c.search, items: c.items } };
+}
+
+// Keeps the rentals of a new search; returns how many minutes old the ones used are.
+function keepRentals(data) {
+    if (data.rentals_cache) {
+        state.rentalCache = { ...data.rentals_cache, at: Date.now() };
+        delete data.rentals_cache;
+    }
+    return data.rentals_cached && state.rentalCache ? state.rentalCache.at : null;
+}
+
+// The very same search again within a few minutes: the results already found, with no request.
+function sameSearch(previous, body) {
+    return Boolean(previous && previous.at && Date.now() - previous.at < RENTAL_CACHE_MINUTES * 60000
+        && JSON.stringify(previous.body) === JSON.stringify(body));
+}
+
+function cacheNote(data) {
+    if (!data.rentals_from) return "";
+    const min = Math.max(1, Math.round((Date.now() - data.rentals_from) / 60000));
+    return t("cache.used", { n: min });
+}
+
+async function runRental(fresh = false) {
     await withBusy($("rental-run"), async () => {
         requireRoster();
         requireKey();
+        if (fresh === true) state.rentalCache = null;
         const body = {
             ...pairOptions(),
             pages: Number($("rental-pages").value),
             min_main_white_count: Number($("rental-min-main-white").value) || null,
         };
-        state.rental = await api("/api/pairs/rental", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
+        if (fresh !== true && state.rental && sameSearch(state.rentalSearch, body)) {
+            state.rental.rentals_from = state.rentalSearch.at;
+            renderRental();
+            return;
+        }
+        const data = await api("/api/pairs/rental", {
+            json: { ...body, ...rentalCacheBody() }, headers: { "X-Uma-Api-Key": apiKey() },
+        });
+        data.rentals_from = keepRentals(data);
+        state.rental = data;
+        state.rentalSearch = { body, at: data.rentals_from || Date.now() };
         renderRental();
     });
 }
@@ -783,10 +827,11 @@ function planCard(p, i) {
                 : null));
 }
 
-async function runPlan() {
+async function runPlan(fresh = false) {
     await withBusy($("plan-run"), async () => {
         requireRoster();
         requireKey();
+        if (fresh === true) state.rentalCache = null;
         if ($("plan-rank").value === "wishlist" && !wishlist().length) {
             $("plan-options").open = true;
             throw new UiError("msg.wishlist_empty");
@@ -802,8 +847,18 @@ async function runPlan() {
             pages: Number($("plan-pages").value),
             min_main_white_count: Number($("plan-min-main-white").value) || null,
         };
-        const data = await api("/api/plan", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
-        state.plan = { data, body };
+        if (fresh !== true && sameSearch(state.plan, body)) {
+            state.plan.data.rentals_from = state.plan.at;
+            state.plans = state.plan.data.plans.map((p, i) => ({ ...p, rank: i + 1 }));
+            $("plan-sort").value = "rank";
+            renderPlans();
+            return;
+        }
+        const data = await api("/api/plan", {
+            json: { ...body, ...rentalCacheBody() }, headers: { "X-Uma-Api-Key": apiKey() },
+        });
+        data.rentals_from = keepRentals(data);
+        state.plan = { data, body, at: data.rentals_from || Date.now() };
         state.plans = data.plans.map((p, i) => ({ ...p, rank: i + 1 }));
         $("plan-sort").value = "rank";
         renderPlans();
@@ -821,7 +876,8 @@ function renderPlans() {
     const noWins = state.roster && state.roster.every((v) => !("wins" in v));
     $("plan-info").textContent =
         t("plan.info", { r: num(data.rentals_scanned), v: num(data.veterans_considered), t: num(data.trainees_considered) }) +
-        (noWins || !data.child_rates.veterans ? t("plan.reload") : "");
+        cacheNote(data) + (noWins || !data.child_rates.veterans ? t("plan.reload") : "");
+    $("plan-refresh").hidden = !data.rentals_from;
     const plans = state.plans || [];
     const value = PLAN_SORTS[$("plan-sort").value];
     const sorted = value ? [...plans].sort((x, y) => (value(y) ?? -1) - (value(x) ?? -1) || x.rank - y.rank) : plans;
@@ -1133,6 +1189,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);
+    $("plan-refresh").addEventListener("click", () => runPlan(true));
+    $("rental-refresh").addEventListener("click", () => runRental(true));
     $("plan-sort").addEventListener("change", renderPlans);
     $("plan-rank").addEventListener("change", updateRankHint);
     $("plan-rank-info-btn").addEventListener("click", () => toggleRankInfo($("plan-rank-info").hidden));
