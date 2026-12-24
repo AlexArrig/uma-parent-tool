@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Iterable
 
 from .gamedata import GameData
+from .keep import KeepInfo
 from .roster import Parent, Veteran
 from .career import FEW_RUNS, CardStat, DeckStat, ScenarioStat
 from .outlook import Outlook
@@ -66,8 +67,8 @@ def parent(gd: GameData, p: Parent) -> dict:
     }
 
 
-def veteran(gd: GameData, v: Veteran) -> dict:
-    return {
+def veteran(gd: GameData, v: Veteran, keep: KeepInfo | None = None) -> dict:
+    out = {
         "id": v.id,
         "card_id": v.card_id,
         "name": gd.chara_name(v.card_id),
@@ -82,6 +83,22 @@ def veteran(gd: GameData, v: Veteran) -> dict:
         "main_white_count": len(v.main_white),
         "white_count": len(v.lineage_white),
         "white_stars": v.white_stars,
+    }
+    if keep is not None:
+        out["keep"] = keep_info(gd, v, keep)
+    return out
+
+
+def keep_info(gd: GameData, v: Veteran, k: KeepInfo) -> dict:
+    return {
+        "keep": k.keep,
+        "reasons": k.reasons,
+        "value": round(k.value, 2),
+        "trainee": gd.chara_name(k.trainee) if k.trainee else None,
+        "place": k.place,
+        "better_same": k.better_same,
+        "best_sparks": [dict(spark(gd, fid), place=place) for fid, place in k.best_sparks],
+        "unique": [dict(spark(gd, fid), base=fid // 10) for fid in k.unique],
     }
 
 

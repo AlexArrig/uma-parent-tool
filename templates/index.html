@@ -273,12 +273,29 @@
                 <label class="field">
                     <span data-i18n="order_by">Order by</span>
                     <select id="roster-sort" class="input">
+                        <option value="value" data-i18n="roster.sort_value">Value as a parent</option>
                         <option value="main_white_count" data-i18n="roster.sort_whites">White sparks</option>
                         <option value="white_count" data-i18n="roster.sort_lineage">White sparks incl. its parents</option>
                         <option value="rank_score" data-i18n="roster.sort_rank">Rank score</option>
                         <option value="created" data-i18n="roster.sort_newest">Newest</option>
                     </select>
                 </label>
+                <label class="field">
+                    <span data-i18n="roster.show">Show</span>
+                    <select id="roster-show" class="input">
+                        <option value="all" data-i18n="roster.show_all">All</option>
+                        <option value="keep" data-i18n="roster.show_keep">To keep</option>
+                        <option value="go" data-i18n="roster.show_go">Can go</option>
+                    </select>
+                </label>
+            </div>
+            <div id="roster-keep" class="keep-summary" hidden>
+                <p id="roster-keep-line"></p>
+                <button type="button" id="roster-keep-show" class="btn btn-small" data-i18n="roster.keep_show">Show which</button>
+                <details class="details">
+                    <summary data-i18n="roster.keep_how_title">How it's decided</summary>
+                    <p class="hint" id="roster-keep-how"></p>
+                </details>
             </div>
         </div>
         <div id="roster-list" class="grid"></div>

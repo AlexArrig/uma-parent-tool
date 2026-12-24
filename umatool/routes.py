@@ -13,6 +13,7 @@ from . import present, umamoe
 from .affinity import Affinity
 from .child import CarryRates, lineage_expected
 from .i18n import pick_lang, translate
+from .keep import keep_report
 from .outlook import Outlook, build_outlook
 from .gamedata import GameData
 from . import collection
@@ -131,7 +132,7 @@ def roster_parse():
     gd = _gd()
     return jsonify(
         roster=[v.to_compact() for v in veterans],
-        veterans=[present.veteran(gd, v) for v in veterans],
+        veterans=_veterans(gd, veterans),
         unknown=present.unknown_ids(gd, veterans),
     )
 
@@ -141,9 +142,15 @@ def roster_view():
     veterans = from_compact(_body().get("roster"))
     gd = _gd()
     return jsonify(
-        veterans=[present.veteran(gd, v) for v in veterans],
+        veterans=_veterans(gd, veterans),
         unknown=present.unknown_ids(gd, veterans),
     )
+
+
+def _veterans(gd: GameData, veterans) -> list[dict]:
+    """The roster for the page, each veteran with whether to keep it (``keep``)."""
+    report = keep_report(veterans, _affinity())
+    return [present.veteran(gd, v, report.get(v.id)) for v in veterans]
 
 
 @bp.post("/api/pairs/local")

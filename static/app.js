@@ -336,19 +336,53 @@ function resetFile(input) {
 
 // ---------- Roster ----------
 
+// Whether to keep a veteran: the server's verdict, plus a white that only this
+// veteran carries and that is in the wishlist (the server doesn't see the wishlist).
+function keepOf(v) {
+    const k = v.keep;
+    if (!k) return null;
+    const wished = new Set(wishlist().map((w) => w.base));
+    const wish = k.unique.filter((s) => wished.has(s.base));
+    const reasons = wish.length ? [...k.reasons, "wishlist"] : k.reasons;
+    return { ...k, reasons, wish, keep: reasons.length > 0 };
+}
+
+function keepReason(reason, k, v) {
+    const names = (list) => list.map((s) => `${s.name} ${s.stars}★`).join(", ");
+    if (reason === "best_chara" || reason === "best_rank") return t(`keep.r.${reason}`, { name: v.name });
+    if (reason === "best_spark") return t("keep.r.best_spark", { sparks: names(k.best_sparks) });
+    if (reason === "wishlist") return t("keep.r.wishlist", { sparks: k.wish.map((s) => s.name).join(", ") });
+    return t(`keep.r.${reason}`);
+}
+
+function keepBlock(v, k) {
+    const total = state.veterans.length;
+    const params = { e: dec(k.value), name: k.trainee, place: num(k.place), n: num(total) };
+    return h("div", { class: "vet-keep" },
+        h("div", { title: t("keep.value_t") }, t(k.trainee ? "keep.value" : "keep.value_none", params)),
+        k.keep
+            ? h("div", { class: "keep-why" }, k.reasons.map((r) => keepReason(r, k, v)).join(" · "))
+            : h("div", { class: "keep-why" }, t("keep.better_same", { n: k.better_same, name: v.name })),
+        k.unique.length > 0 && h("div", { class: "keep-unique" },
+            h("span", {}, t("keep.unique")), h("div", { class: "chips" }, k.unique.map(chip))));
+}
+
 function veteranCard(v) {
     const stats = ["SPD", "STA", "PWR", "GUT", "WIT"];
     const whites = v.sparks.white;
+    const k = keepOf(v);
     return h("article", { class: "card" },
         h("div", { class: "vet-head" },
             h("div", {},
-                h("div", { class: "vet-name" }, v.name),
-                h("div", { class: "vet-meta" }, t("roster.rank_score", { n: num(v.rank_score) }))),
+                h("div", { class: "vet-name" }, v.name,
+                    k && h("span", { class: `tag ${k.keep ? "ok" : "warn"}` }, t(k.keep ? "keep.tag_keep" : "keep.tag_go"))),
+                h("div", { class: "vet-meta" }, [t("roster.rank_score", { n: num(v.rank_score) }), day(v.created)].filter(Boolean).join(" · "))),
             h("div", { class: "vet-count", title: t("roster.count_t") },
                 h("div", { class: "stat-value" }, v.main_white_count),
                 h("div", { class: "stat-label" }, t("roster.count", { n: v.white_count })))),
         h("div", { class: "vet-stats" },
             stats.map((label, i) => h("div", {}, h("span", {}, label), h("strong", {}, v.stats[i])))),
+        k && keepBlock(v, k),
         h("div", { class: "chips" }, colorSparks(v.sparks)),
         h("details", { class: "details" },
             h("summary", {}, t("roster.open")),
@@ -363,13 +397,35 @@ function veteranCard(v) {
 function renderRoster() {
     const query = $("roster-search").value.trim().toLowerCase();
     const sortKey = $("roster-sort").value;
+    const show = $("roster-show").value;
+    const value = (v) => (v.keep ? v.keep.value : 0);
+    const keeps = new Map(state.veterans.map((v) => [v, keepOf(v)]));
     const list = state.veterans
         .filter((v) => !query || v.name.toLowerCase().includes(query))
-        .sort((a, b) => sortKey === "created"
-            ? String(b.created).localeCompare(String(a.created))
-            : (b[sortKey] - a[sortKey]) || (b.white_count - a.white_count));
+        .filter((v) => show === "all" || !keeps.get(v) || keeps.get(v).keep === (show === "keep"))
+        .sort((a, b) => {
+            // The ones that can go: the weakest parent first.
+            if (show === "go") return value(a) - value(b);
+            if (sortKey === "created") return String(b.created).localeCompare(String(a.created));
+            if (sortKey === "value") return value(b) - value(a);
+            return (b[sortKey] - a[sortKey]) || (b.white_count - a.white_count);
+        });
+    $("roster-sort").disabled = show === "go";
     $("roster-list").replaceChildren(...list.map(veteranCard));
     $("roster-empty").hidden = state.veterans.length > 0;
+    renderKeepSummary(keeps, show);
+}
+
+function renderKeepSummary(keeps, show) {
+    const known = [...keeps.values()].filter(Boolean);
+    $("roster-keep").hidden = !known.length;
+    if (!known.length) return;
+    const go = known.filter((k) => !k.keep).length;
+    $("roster-keep-line").textContent = go
+        ? t("keep.summary", { go: num(go), n: num(state.veterans.length) }) + (show === "go" ? t("keep.sorted_go") : "")
+        : t("keep.summary_none");
+    $("roster-keep-show").hidden = !go || show === "go";
+    $("roster-keep-how").textContent = t("keep.how");
 }
 
 async function refreshVeterans() {
@@ -557,6 +613,7 @@ function wishlist() {
 function saveWishlist(list) {
     localStorage.setItem(STORE_WISHLIST, JSON.stringify(list));
     renderWishlist();
+    renderRoster(); // a white only one veteran has may now be wanted
 }
 
 function sparkBaseByName(name) {
@@ -1068,6 +1125,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("api-key-clear").addEventListener("click", clearApiKey);
     $("roster-search").addEventListener("input", renderRoster);
     $("roster-sort").addEventListener("change", renderRoster);
+    $("roster-show").addEventListener("change", renderRoster);
+    $("roster-keep-show").addEventListener("click", () => {
+        $("roster-show").value = "go";
+        renderRoster();
+    });
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);

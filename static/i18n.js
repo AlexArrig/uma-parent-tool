@@ -146,6 +146,30 @@ const I18N = {
         "roster.parent": "Parent: {name}",
         "roster.borrowed": " (borrowed)",
         "roster.partners": "Best partners among my veterans →",
+        "roster.sort_value": "Value as a parent",
+        "roster.show": "Show",
+        "roster.show_all": "All",
+        "roster.show_keep": "To keep",
+        "roster.show_go": "Can go",
+        "roster.keep_show": "Show which",
+        "roster.keep_how_title": "How it's decided",
+        "keep.summary": "You can free up {go} of your {n} veterans without losing a good parent.",
+        "keep.summary_none": "All your veterans are worth keeping.",
+        "keep.sorted_go": " Weakest parent first.",
+        "keep.how": "A veteran's value as a parent is the whites it would pass on by itself in one career (its parents count as grandparents), with the uma you train that has the best affinity with it. It's kept if it's locked in the game, in the top 20% by value, the best of its character, one of the two best for a blue or pink spark, the one with the highest rank score of its character (it may be your racer), or the only one carrying a white in your wishlist. The others can go. Other racers (Team Trials, Champions Meeting) can't be told apart: lock them in the game.",
+        "keep.tag_keep": "Keep",
+        "keep.tag_go": "Can go",
+        "keep.value": "As a parent: ≈ {e} whites (with {name}) · #{place} of {n}",
+        "keep.value_none": "As a parent: ≈ {e} whites · #{place} of {n}",
+        "keep.value_t": "Whites it would pass on by itself in one career, with the uma you train that has the best affinity with it",
+        "keep.r.locked": "Locked in the game",
+        "keep.r.top_value": "One of your best parents",
+        "keep.r.best_chara": "Your best {name}",
+        "keep.r.best_spark": "One of the best for {sparks}",
+        "keep.r.wishlist": "The only one with {sparks} from your wishlist",
+        "keep.r.best_rank": "Your {name} with the highest rank score (maybe your racer)",
+        "keep.better_same": { one: "You have {n} better {name}", other: "You have {n} better {name}" },
+        "keep.unique": "Only this veteran has:",
 
         "local.run": "Find my best pairs",
         "local.only_with": "Only pairs with",
@@ -431,6 +455,30 @@ const I18N = {
         "roster.parent": "Genitore: {name}",
         "roster.borrowed": " (di un amico)",
         "roster.partners": "Migliori coppie con i tuoi veterani →",
+        "roster.sort_value": "Valore come genitore",
+        "roster.show": "Mostra",
+        "roster.show_all": "Tutti",
+        "roster.show_keep": "Da tenere",
+        "roster.show_go": "Da liberare",
+        "roster.keep_show": "Mostra quali",
+        "roster.keep_how_title": "Come si decide",
+        "keep.summary": "Puoi liberare {go} dei tuoi {n} veterani senza perdere un buon genitore.",
+        "keep.summary_none": "Tutti i tuoi veterani meritano di restare.",
+        "keep.sorted_go": " Dal genitore più debole.",
+        "keep.how": "Il valore come genitore di un veterano sono le skill bianche che trasmetterebbe da solo in una carriera (i suoi genitori contano come nonni), con l'uma da allenare più affine. Lo tieni se è bloccato nel gioco, se è nel 20% con più valore, se è il migliore del suo personaggio, se è tra i due migliori per uno spark blu o rosa, se ha il rank score più alto del suo personaggio (forse lo usi in gara), o se è l'unico ad avere una skill bianca della tua wishlist. Gli altri si possono liberare. Gli altri veterani che usi in gara (Team Trials, Champions Meeting) non si possono riconoscere: bloccali nel gioco.",
+        "keep.tag_keep": "Da tenere",
+        "keep.tag_go": "Puoi liberarlo",
+        "keep.value": "Come genitore: ≈ {e} skill bianche (con {name}) · {place}° su {n}",
+        "keep.value_none": "Come genitore: ≈ {e} skill bianche · {place}° su {n}",
+        "keep.value_t": "Skill bianche che trasmetterebbe da solo in una carriera, con l'uma da allenare più affine",
+        "keep.r.locked": "Bloccato nel gioco",
+        "keep.r.top_value": "Tra i tuoi genitori migliori",
+        "keep.r.best_chara": "Il tuo miglior veterano di {name}",
+        "keep.r.best_spark": "Tra i migliori per {sparks}",
+        "keep.r.wishlist": "L'unico con {sparks} della tua wishlist",
+        "keep.r.best_rank": "Il tuo veterano di {name} col rank score più alto (forse lo usi in gara)",
+        "keep.better_same": { one: "Hai {n} veterano di {name} migliore", other: "Hai {n} veterani di {name} migliori" },
+        "keep.unique": "Solo questo veterano ha:",
 
         "local.run": "Trova le mie coppie migliori",
         "local.only_with": "Solo le coppie con",
@@ -609,6 +657,12 @@ function num(value, digits = 0) {
 function dec(value) {
     if (value == null) return "";
     return new Intl.NumberFormat(LANG, { maximumFractionDigits: 1 }).format(value);
+}
+
+// "2026-12-06 13:04:05" -> the day in the language's format.
+function day(text) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(text || ""));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(LANG) : "";
 }
 
 function when(iso) {
