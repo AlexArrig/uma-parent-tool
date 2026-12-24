@@ -1001,8 +1001,32 @@ function switchTab(name) {
 
 // ---------- Language ----------
 
+const RANKS = ["expected", "veteran", "child", "whites", "wishlist"];
+
+// The hint under "Rank by", the tooltip on its i (every ranking in one line) and,
+// when opened, the panel with the details of the selected ranking.
 function updateRankHint() {
-    $("plan-rank-hint").textContent = t(`hint.${$("plan-rank").value}`);
+    const rank = $("plan-rank").value;
+    $("plan-rank-hint").textContent = t(`hint.${rank}`);
+    $("plan-rank-tip").replaceChildren(
+        ...RANKS.map(r => h("span", { class: "tip-line" + (r === rank ? " current" : "") },
+            h("strong", {}, t(`rank.${r}`)), `: ${t(`rankinfo.${r}.tip`)}`)),
+        h("span", { class: "tip-footer" }, t("rankinfo.tip_footer")));
+    const panel = $("plan-rank-info");
+    if (panel.hidden) return;
+    panel.replaceChildren(
+        h("div", { class: "info-panel-head" },
+            h("h4", {}, t(`rank.${rank}`)),
+            h("button", { type: "button", class: "btn btn-small", onclick: () => toggleRankInfo(false) }, t("rankinfo.close"))),
+        ...["what", "use", "note"].map(part => h("p", {},
+            h("strong", {}, `${t(`rankinfo.${part}`)}: `), t(`rankinfo.${rank}.${part}`))));
+}
+
+function toggleRankInfo(open) {
+    const panel = $("plan-rank-info");
+    panel.hidden = !open;
+    $("plan-rank-info-btn").setAttribute("aria-expanded", String(open));
+    updateRankHint();
 }
 
 // Everything drawn by the script is drawn again in the new language; nothing is fetched.
@@ -1049,6 +1073,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("plan-run").addEventListener("click", runPlan);
     $("plan-sort").addEventListener("change", renderPlans);
     $("plan-rank").addEventListener("change", updateRankHint);
+    $("plan-rank-info-btn").addEventListener("click", () => toggleRankInfo($("plan-rank-info").hidden));
     updateRankHint();
     $("cards-form").addEventListener("submit", uploadCards);
     $("cards-clear").addEventListener("click", clearCards);

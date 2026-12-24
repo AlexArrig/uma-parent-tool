@@ -139,6 +139,41 @@ select, input { font: inherit; }
 .fields { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
 .field.wide .input { min-width: 260px; }
+.field-head { display: flex; align-items: center; gap: 6px; }
+
+/* The i next to "Rank by": a tooltip on hover/focus, a panel on click. */
+.info { position: relative; display: inline-flex; }
+.info-btn {
+    width: 18px; height: 18px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--muted);
+    font: italic 700 11px/1 Georgia, serif; cursor: pointer;
+}
+.info-btn:hover, .info-btn:focus-visible, .info-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.tip {
+    display: none; position: absolute; top: calc(100% + 8px); left: -8px; z-index: 20;
+    width: min(380px, calc(100vw - 40px)); padding: 10px 12px;
+    background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); color: var(--muted); font-size: 13px; line-height: 1.45;
+    flex-direction: column; gap: 4px;
+}
+.info:hover .tip, .info-btn:focus-visible + .tip { display: flex; }
+.info-btn[aria-expanded="true"] + .tip { display: none; }
+.tip strong { color: var(--text); }
+.tip-line.current strong { color: var(--accent); }
+.tip-footer { margin-top: 4px; font-style: italic; }
+/* On a narrow screen the tooltip hangs from the label row, so it stays inside the page. */
+@media (max-width: 640px) {
+    .field-head { position: relative; }
+    .info { position: static; }
+    .tip { left: 0; }
+}
+.info-panel {
+    margin-top: 8px; padding: 12px 14px; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 14px; line-height: 1.5;
+}
+.info-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+.info-panel p + p { margin-top: 6px; }
+.info-panel p strong { color: var(--text); }
 
 /* ---------- Search panel ---------- */
 

@@ -138,8 +138,14 @@
                         {% for t in trainees %}<option value="{{ t.chara_id }}">{{ t.name }}</option>{% endfor %}
                     </select>
                 </label>
-                <label class="field wide">
-                    <span data-i18n="plan.rank_by">Rank by</span>
+                <div class="field wide">
+                    <span class="field-head">
+                        <label for="plan-rank" data-i18n="plan.rank_by">Rank by</label>
+                        <span class="info">
+                            <button type="button" id="plan-rank-info-btn" class="info-btn" aria-expanded="false" aria-controls="plan-rank-info" aria-describedby="plan-rank-tip" data-i18n-aria-label="rankinfo.button" aria-label="About the rankings">i</button>
+                            <span id="plan-rank-tip" class="tip" role="tooltip"></span>
+                        </span>
+                    </span>
                     <select id="plan-rank" class="input">
                         <option value="expected" selected data-i18n="rank.expected">Whites inherited</option>
                         <option value="veteran" data-i18n="rank.veteran">Whites on the new veteran</option>
@@ -147,10 +153,11 @@
                         <option value="whites" data-i18n="rank.whites">Whites on the two parents</option>
                         <option value="wishlist" data-i18n="rank.wishlist">Wishlist whites inherited</option>
                     </select>
-                </label>
+                </div>
                 <button id="plan-run" class="btn btn-primary" data-i18n="plan.run">Find the best plan</button>
             </div>
             <p id="plan-rank-hint" class="hint"></p>
+            <div id="plan-rank-info" class="info-panel" hidden></div>
 
             <details class="options" id="plan-options">
                 <summary><span data-i18n="more_options">More options</span> <span id="plan-options-count" class="count"></span></summary>
