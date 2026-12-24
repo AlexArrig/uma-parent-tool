@@ -19,9 +19,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         # roster.py
         "No veterans found in the file.": "Nessun veterano trovato nel file.",
         "Too many veterans ({n}); the limit is {max}.": "Troppi veterani ({n}); il limite è {max}.",
-        "The roster must be a list.": "L'elenco dei veterani deve essere una lista.",
-        "Malformed roster entry.": "Voce dell'elenco dei veterani non valida.",
-        "Malformed parent entry.": "Voce di un genitore non valida.",
+        "The roster must be a list.": "L'elenco dei veterani non è valido.",
+        "Malformed roster entry.": "I dati di un veterano non sono validi.",
+        "Malformed parent entry.": "I dati di un genitore non sono validi.",
         "Unrecognized file: expected the veteran list exported by UmaDump (trained_chara_data.json).":
             "File non riconosciuto: serve l'elenco dei veterani esportato da UmaDump (trained_chara_data.json).",
         # collection.py
@@ -36,8 +36,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "At most {n} spark requirements.": "Al massimo {n} spark richiesti.",
         "Malformed spark requirement.": "Spark richiesto non valido.",
         "Requirements can only be blue or pink sparks.": "Si possono richiedere solo spark blu o rosa.",
-        "Unknown requirement scope.": "Ambito della richiesta sconosciuto.",
-        "The wishlist must be a list of at most {n} sparks.": "La wishlist deve essere un elenco di al massimo {n} spark.",
+        "Unknown requirement scope.": "Non è chiaro dove contare le stelle dello spark richiesto.",
+        "The wishlist must be a list of at most {n} sparks.": "La wishlist può contenere al massimo {n} skill bianche.",
         "The wishlist can only hold white sparks.": "La wishlist può contenere solo skill bianche.",
         "Choose a trained_chara_data.json file first.": "Scegli prima un file trained_chara_data.json.",
         "Choose a support_card_data.json file first.": "Scegli prima un file support_card_data.json.",
@@ -45,9 +45,9 @@ MESSAGES: dict[str, dict[str, str]] = {
         "No veterans match the current filter.": "Nessun veterano passa il filtro attuale.",
         "Unknown trainee.": "Uma da allenare sconosciuta.",
         "Unknown ranking.": "Criterio di classifica sconosciuto.",
-        "Add some sparks to the wishlist first.": "Aggiungi prima qualche spark alla wishlist.",
+        "Add some sparks to the wishlist first.": "Aggiungi prima qualche skill bianca alla wishlist.",
         "Expected a JSON body.": "La richiesta deve contenere un JSON.",
-        "Unknown blue stat: {stat}.": "Statistica blu sconosciuta: {stat}.",
+        "Unknown blue stat: {stat}.": "Statistica dello spark blu sconosciuta: {stat}.",
         "The file is too large.": "Il file è troppo grande.",
         # umamoe.py
         "An uma.moe API key is required for rental search.": "Per cercare le uma degli amici serve una chiave API di uma.moe.",
@@ -56,7 +56,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "uma.moe rate limit reached: wait a bit and retry.": "Limite di richieste di uma.moe raggiunto: aspetta un po' e riprova.",
         "uma.moe answered with HTTP {code}.": "uma.moe ha risposto con HTTP {code}.",
         "uma.moe sent a response that is not JSON.": "uma.moe ha inviato una risposta che non è JSON.",
-        "Unexpected response format from uma.moe.": "Formato di risposta inatteso da uma.moe.",
+        "Unexpected response format from uma.moe.": "uma.moe ha risposto in un formato inatteso.",
     },
 }
 

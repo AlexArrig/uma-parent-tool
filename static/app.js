@@ -354,7 +354,7 @@ function veteranCard(v) {
             h("summary", {}, t("roster.open")),
             h("div", { class: "details-body" },
                 section(count("whites", whites.length),
-                    h("div", { class: "chips scroll" }, whites.length ? whites.map(chip) : t("none")), legend()),
+                    h("div", { class: "chips scroll" }, whites.length ? whites.map(chip) : t("roster.no_whites")), legend()),
                 ...v.parents.map((p) => section(t("roster.parent", { name: p.name }) + (p.borrowed ? t("roster.borrowed") : ""),
                     h("div", { class: "chips scroll" }, [...colorSparks(p.sparks), ...p.sparks.white.map(chip)]))))),
         h("button", { class: "btn btn-small", onclick: () => anchorOn(v) }, t("roster.partners")));
