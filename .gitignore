@@ -8,6 +8,12 @@ __pycache__/
 /trained_chara_data.json
 /data.json
 data/data_*.json
+# UmaDump Independent Training reports (calibration)
+/idle_single_mode/
+# UmaLadder Companion IT runs (calibration)
+/it_runs/
+# UmaDump output archives (personal data)
+/*.zip
 
 # Local Claude Code settings
 .claude/settings.local.json
