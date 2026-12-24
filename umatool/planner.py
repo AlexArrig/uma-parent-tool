@@ -15,6 +15,10 @@
    favours whites several of the six ancestors share); one plan per rental.
    With the wishlist ranking the trainee is the one that inherits the most
    wishlist whites.
+4. Ranked by whites on the veteran (``outlook.py``), the trainee is the uma
+   expected to end with the most whites from the user's runs (it wins more
+   G1s), and the plan's score adds how much the pair's lineage beats the
+   user's usual one.
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ from typing import Iterable
 
 from .affinity import Affinity, AffinityBreakdown, Uma
 from .child import CarryRates, ChildScore, child_odds, lineage_counts, pair_score, side_score
+from .outlook import Outlook
 from .gamedata import chara_id_of
 from .odds import INHERITANCE_EVENTS, odds_from_chances, white_chances
 from .roster import Veteran
@@ -36,7 +41,8 @@ RANK_EXPECTED = "expected"
 RANK_WHITES = "whites"
 RANK_WISHLIST = "wishlist"
 RANK_CHILD = "child"
-RANKINGS = (RANK_EXPECTED, RANK_WHITES, RANK_WISHLIST, RANK_CHILD)
+RANK_VETERAN = "veteran"
+RANKINGS = (RANK_EXPECTED, RANK_WHITES, RANK_WISHLIST, RANK_CHILD, RANK_VETERAN)
 
 
 @dataclass
@@ -48,10 +54,18 @@ class Plan:
     alternatives: list[tuple[int, int, float]] = field(default_factory=list)  # (trainee, affinity, expected)
     wishlist: frozenset[int] = frozenset()
     child: dict[int, float] = field(default_factory=dict)  # lineage white base -> chance it is on the child
+    outlook: Outlook | None = None
 
     @property
     def child_expected(self) -> float:
         return sum(self.child.values())
+
+    @property
+    def veteran_expected(self) -> float | None:
+        """Whites expected on the veteran: the trainee's usual, plus this lineage over the user's usual one."""
+        if self.outlook is None or not self.outlook.runs:
+            return None
+        return self.outlook.whites(self.trainee) + self.child_expected - self.outlook.lineage
 
     @property
     def expected(self) -> float:
@@ -69,6 +83,8 @@ class Plan:
             return (round(self.wish_expected, 6), round(self.expected, 6), len(m.white), self.affinity.total)
         if rank_by == RANK_CHILD:
             return (round(self.child_expected, 6), round(self.expected, 6), len(m.white), self.affinity.total)
+        if rank_by == RANK_VETERAN:
+            return (round(self.veteran_expected or 0.0, 6), round(self.expected, 6), len(m.white), self.affinity.total)
         return (round(self.expected, 6), len(m.white), self.affinity.total, m.white_stars)
 
 
@@ -168,13 +184,17 @@ def best_plans(
     wishlist: frozenset[int] = frozenset(),
     needs: tuple[PairNeed, ...] = (),
     carry: CarryRates | None = None,
+    outlook: Outlook | None = None,
 ) -> tuple[list[Plan], int]:
     """Returns (best plans, number of valid parent pairs considered).
 
     ``needs``: blue/pink sparks the pair must carry; pairs without them are dropped.
     ``carry``: the user's rates of lineage whites ending up on the child
     (``PRIOR`` alone when not given).
+    ``outlook``: the whites expected with each trainee, from the user's runs.
     """
+    if rank_by == RANK_VETERAN and (outlook is None or not outlook.runs):
+        rank_by = RANK_CHILD
     carry = carry or CarryRates()
     table = carry.table()
     seen: set[tuple[str, int]] = set()
@@ -236,7 +256,7 @@ def best_plans(
         return sides[id(uma)]
 
     by_child: list[Match] = []
-    if rank_by == RANK_CHILD:
+    if rank_by in (RANK_CHILD, RANK_VETERAN):
         by_child = heapq.nlargest(POOL, pairs, key=lambda m: pair_score(side(m.a), side(m.b), table))
     pool = list({id(m): m for m in by_whites + by_odds + by_wish + by_child}.values())
 
@@ -254,27 +274,42 @@ def best_plans(
         }
         if not breakdowns:
             continue
-        # Exact odds for every trainee that could win, plus the next few by
-        # affinity for the runner-up list.
-        candidates = set(_frontier({t: _affinities(a) for t, a in breakdowns.items()}))
-        candidates |= set(
-            sorted(breakdowns, key=lambda t: breakdowns[t].source_one + breakdowns[t].source_two, reverse=True)[
-                : ALTERNATIVES * 2
-            ]
-        )
+        if rank_by == RANK_VETERAN:
+            # The trainee is the uma expected to end with the most whites; odds
+            # only for it and the runner-ups.
+            assert outlook is not None
+            candidates = set(
+                sorted(breakdowns, key=lambda t: (outlook.whites(t), breakdowns[t].total, -t), reverse=True)[
+                    : ALTERNATIVES + 1
+                ]
+            )
+        else:
+            # Exact odds for every trainee that could win, plus the next few by
+            # affinity for the runner-up list.
+            candidates = set(_frontier({t: _affinities(a) for t, a in breakdowns.items()}))
+            candidates |= set(
+                sorted(breakdowns, key=lambda t: breakdowns[t].source_one + breakdowns[t].source_two, reverse=True)[
+                    : ALTERNATIVES * 2
+                ]
+            )
         scored = []
         for t in candidates:
             a = breakdowns[t]
             odds = odds_from_chances(_sources(chances_one, chances_two, a), INHERITANCE_EVENTS)
             total = sum(odds.values())
             # With the wishlist ranking the trainee is chosen for the wishlist first.
-            goal = sum(odds.get(b, 0.0) for b in wishlist) if rank_by == RANK_WISHLIST else total
+            if rank_by == RANK_WISHLIST:
+                goal = sum(odds.get(b, 0.0) for b in wishlist)
+            elif rank_by == RANK_VETERAN:
+                goal = outlook.whites(t)  # type: ignore[union-attr]
+            else:
+                goal = total
             scored.append((goal, total, a.total, -t, t, a, odds))
         scored.sort(key=lambda s: s[:4], reverse=True)
         _, _, _, _, trainee, best, odds = scored[0]
         alternatives = [(t, a.total, e) for _, e, _, _, t, a, _ in scored[1 : ALTERNATIVES + 1]]
         child = child_odds(side(m.a).counts, side(m.b).counts, carry)
-        plans.append(Plan(m, trainee, best, odds, alternatives, wishlist, child))
+        plans.append(Plan(m, trainee, best, odds, alternatives, wishlist, child, outlook))
 
     plans.sort(key=lambda p: p.key(rank_by), reverse=True)
     result, used = [], set()

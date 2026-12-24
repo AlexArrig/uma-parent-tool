@@ -22,6 +22,7 @@ const state = {
     owned: null,       // {cards: [[support card, limit break]], fileName, loadedAt} from support_card_data.json
     plans: null,       // last /api/plan plans, each with its search rank in "rank"
     plansEmpty: "",    // message when the search found no plan
+    outlook: null,     // last /api/plan outlook: the user's average whites and G1s, whites per G1
 };
 
 // ---------- DOM helpers ----------
@@ -367,6 +368,10 @@ function planHeader(position, p) {
                 : null,
             h("span", { class: "badge", title: "Distinct whites the trainee is expected to inherit in one career (two inheritance events), with this affinity" },
                 `≈ ${p.expected_whites.toFixed(1)} whites inherited`),
+            p.veteran_expected != null
+                ? h("span", { class: "badge", title: "Whites expected on the veteran: what this uma usually ends with in your runs, plus how much this lineage beats your usual one" },
+                    `≈ ${p.veteran_expected.toFixed(1)} on the veteran`)
+                : null,
             p.child_expected != null
                 ? h("span", { class: "badge", title: "Lineage whites expected on the uma you train, from your own veterans" },
                     `≈ ${p.child_expected.toFixed(1)} on the child`)
@@ -388,6 +393,15 @@ function childBlock(p) {
             "on your veterans with as many ancestors carrying it."),
         h("div", { class: "chips scroll mt-2" }, p.child.map((w) =>
             h("span", { class: `chip chip-${w.subtype}`, title: "Chance it is on the child" }, `${w.name} · ${w.chance}%`))));
+}
+
+// In a plan card: the G1s the chosen uma usually wins in your runs and the whites that suggests.
+function outlookLine(trainee) {
+    if (trainee.outlook_whites == null || !state.outlook) return null;
+    const o = state.outlook;
+    return h("div", { class: "text-[11px] text-slate-400", title: `In your runs each G1 won goes with about ${o.slope} more whites` },
+        `${trainee.name} usually wins ≈ ${trainee.g1} G1s (${trainee.runs} run${trainee.runs === 1 ? "" : "s"}; ` +
+        `your average ${o.mean_g1}) → ≈ ${trainee.outlook_whites} whites (your average ${o.mean_whites})`);
 }
 
 function oddsBlock(p) {
@@ -419,8 +433,10 @@ function planCard(p, i) {
             h("div", { class: "text-[11px] text-slate-400" }, affinityLine(p.affinity)),
             p.alternatives.length
                 ? h("div", { class: "text-[11px] text-slate-500" },
-                    "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)})`).join(", "))
+                    "Also good: ", p.alternatives.map((t) => `${t.name} (≈ ${t.expected_whites.toFixed(1)}` +
+                        (t.outlook_whites != null ? `, ${t.g1} G1 → ≈ ${t.outlook_whites}` : "") + ")").join(", "))
                 : null,
+            outlookLine(p.trainee),
             traineeRunsLine(p.trainee)),
         needsBlock(p),
         wishlistBlock(p),
@@ -846,6 +862,7 @@ async function runPlan() {
             `${data.trainees_considered} umas to train compared` +
             (noWins ? " · Load your file again to include G1 race affinity." : "") +
             (noCarried ? " · Load your file again so the child estimate learns from your veterans." : "");
+        state.outlook = data.outlook;
         state.plans = data.plans.map((p, i) => ({ ...p, rank: i + 1 }));
         state.plansEmpty = body.needs.length
             ? "No pair carries the blue/pink sparks you asked for. Lower the stars or count their parents too."
@@ -856,6 +873,7 @@ async function runPlan() {
 
 // Values the results can be reordered by, highest first; ties keep the search order.
 const PLAN_SORTS = {
+    veteran: (p) => p.veteran_expected,
     expected: (p) => p.expected_whites,
     child: (p) => p.child_expected,
     whites: (p) => p.white_count,

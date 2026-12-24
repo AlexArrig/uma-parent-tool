@@ -175,6 +175,7 @@
                     <option value="whites">Distinct whites on the two parents</option>
                     <option value="wishlist">Wishlist whites the trainee inherits (expected)</option>
                     <option value="child">Lineage whites on the child (expected, from your veterans)</option>
+                    <option value="veteran">Whites on the veteran (expected, from your runs: trainee and lineage)</option>
                 </select>
             </div>
             <div>
@@ -236,6 +237,9 @@
             Inheriting a white only gives skill hints: the veteran you get carries a white only if a roll at the end of the career makes it.
             "Lineage whites on the child" estimates that from your own veterans: how often a white found on 1, 2… 6 of a veteran's six
             ancestors (parents and grandparents) ended up on it. Whites several ancestors share count for more.
+            "Whites on the veteran" adds the uma you train: in your runs a uma wins about the same G1s every time, and each G1 is worth
+            about half a white, so the trainee is the uma that usually wins the most G1s, and the plan's score is what that uma usually
+            ends with plus how much this lineage beats your usual one.
         </p>
         <div class="panel space-y-2">
             <label for="cards-file" class="field-label">Your support cards (optional): <code>support_card_data.json</code> from UmaDump</label>
@@ -256,6 +260,7 @@
             <select id="plan-sort" class="input w-auto">
                 <option value="rank" selected>As ranked by the search</option>
                 <option value="expected">Whites the trainee inherits (expected)</option>
+                <option value="veteran">Whites on the veteran (expected)</option>
                 <option value="child">Lineage whites on the child (expected)</option>
                 <option value="whites">Distinct whites on the two parents</option>
                 <option value="wishlist">Wishlist whites inherited (expected)</option>

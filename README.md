@@ -10,7 +10,7 @@ Live: <https://uma-parent-tool.onrender.com>
 2. Load that file in the tool. It is parsed once and kept **only in your browser** (localStorage); the server stores nothing.
 3. **Local pairs**: the best pairs among your veterans. "Best partners for this veteran" on a roster card keeps one parent fixed.
 4. **Rental pairs**: paste your uma.moe API key (create it from your uma.moe account). The tool scans the uma.moe rentals with the most whites on the rental itself and, for each one, picks the veteran of yours that adds the most whites.
-5. **Best plan**: one of your veterans + a rental + the uma to train. For each promising pair the tool picks the uma that is expected to inherit the most whites, among the umas you have trained (or the one you choose). Plans are ranked by those expected whites, by the distinct whites on the two parents, or by your **wishlist**: pick the white sparks you want (saved in your browser) and the tool ranks plans by how many of them the trainee is expected to inherit, choosing the trainee for them. Each plan also shows the lineage whites expected on the child, and the plans found can be reordered on the page (whites inherited, on the child, distinct whites, wishlist, affinity, white stars) without searching again. The same tab shows the **scenario and deck** that gave you the most whites, from your own runs (no API key needed).
+5. **Best plan**: one of your veterans + a rental + the uma to train. For each promising pair the tool picks the uma that is expected to inherit the most whites, among the umas you have trained (or the one you choose). Plans are ranked by those expected whites, by the distinct whites on the two parents, or by your **wishlist**: pick the white sparks you want (saved in your browser) and the tool ranks plans by how many of them the trainee is expected to inherit, choosing the trainee for them. Each plan also shows the lineage whites expected on the child and the whites expected on the veteran, and the plans found can be reordered on the page (whites on the veteran, inherited, on the child, distinct whites, wishlist, affinity, white stars) without searching again. The same tab shows the **scenario and deck** that gave you the most whites, from your own runs (no API key needed).
 
 Filters: blue spark of your parent (stat, minimum stars, own or with its parents) and, for rentals, a minimum number of whites on the rental itself. In Best plan you can also ask for one blue and one pink spark the pair must carry, e.g. Stamina at least 9★ and Long at least 3★, with the stars summed over the two parents or over the parents and their own parents (the six umas the trainee inherits from).
 
@@ -47,6 +47,12 @@ Inheriting a white only gives skill hints. The veteran you get carries a white o
 
 On one player's 258 veterans a white found on one ancestor ended up on the child 9% of the time, on all six 53%; those figures are the starting point, and your own veterans take over as they add up. Between good pairs the difference is small (about one white), and most of the variation between careers comes from the skills learned and the G1s won, so treat it as a tie-breaker between plans that are otherwise close.
 
+## Whites on the veteran (Best plan)
+
+The uma you train matters too. In your runs a uma wins about the same G1s every time (they follow from its aptitudes), and the runs that win more G1s end with more whites: each G1 is a chance of a race white, and those runs learn more skills too. The tool takes each uma's G1 wins from your runs (pulled towards your average when it has few runs) and the whites per G1 from your own runs (about 0.5 on the reference export), and expects that uma to end with your average whites plus that slope times its extra G1s. Rank by "Whites on the veteran" and the trainee of each plan is the uma expected to end with the most whites; the plan's score is that, plus how much the pair's lineage beats your usual one (see above). Every plan shows the G1s the chosen uma usually wins and the whites that suggests.
+
+Checked on the reference export: predicting a run's whites from the uma's average G1 wins in the other runs worked better than from its average whites (correlation 0.29 against 0.13 on the newer half of the runs). It is still a rough guide: the same uma's runs vary by a few whites.
+
 ## How the scenario and deck are chosen (Best plan)
 
 Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Each support card is also ranked on its own, by the runs that used it, as whites above or below the scenario average: decks repeat little, cards a lot, so this is the steadier hint (it shows association, not cause).
@@ -81,6 +87,7 @@ umatool/
   planner.py         best plan: my veteran + rental + trainee
   odds.py            inheritance odds and expected inherited whites (uma.moe rules)
   child.py           lineage whites expected on the child, from the user's veterans
+  outlook.py         whites expected with each trainee, from the G1s it wins in the user's runs
   career.py          best scenario and deck for whites, from the user's runs
   collection.py      the user's own support cards (support_card_data.json)
   umamoe.py          uma.moe /api/v3/search client

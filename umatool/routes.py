@@ -11,7 +11,8 @@ from werkzeug.exceptions import HTTPException
 
 from . import present, umamoe
 from .affinity import Affinity
-from .child import CarryRates
+from .child import CarryRates, lineage_expected
+from .outlook import Outlook, build_outlook
 from .gamedata import GameData
 from . import collection
 from .career import (
@@ -284,15 +285,17 @@ def plan():
     needs = _needs(body.get("needs"))
     if rank_by == RANK_WISHLIST and not wishlist:
         raise RosterError("Add some sparks to the wishlist first.")
-    # Rates from all the user's veterans (not only the filtered ones).
+    # Rates and trainee outlook from all the user's veterans (not only the filtered ones).
     carry = CarryRates.from_rows(row for v in roster for row in v.carried)
+    outlook = _outlook(roster, carry)
     plans, considered = best_plans(
         rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by, wishlist=wishlist,
-        needs=needs, carry=carry,
+        needs=needs, carry=carry, outlook=outlook,
     )
     gd = _gd()
     return jsonify(
         plans=[present.plan(gd, p, needs) for p in plans],
+        outlook=present.outlook(outlook),
         rentals_scanned=len(rentals),
         veterans_considered=len(veterans),
         pairs_considered=considered,
@@ -302,6 +305,12 @@ def plan():
             "cases": carry.total_cases,
         },
     )
+
+
+def _outlook(roster, carry: CarryRates) -> Outlook:
+    table = carry.table()
+    lineage = {v.id: lineage_expected(v.carried, table) for v in roster if v.carried}
+    return build_outlook(roster, _affinity().g1_groups, lineage)
 
 
 @bp.errorhandler(RosterError)

@@ -128,6 +128,11 @@ def _monotone(values: list[float], weights: list[int]) -> list[float]:
     return [m for m, _, length in blocks for _ in range(length)]
 
 
+def lineage_expected(rows: Iterable[Sequence[int]], table: dict[int, list[float]]) -> float:
+    """Expected lineage whites on a veteran, from its ``carried`` rows."""
+    return sum(count * table[kind][min(max(n, 1), ANCESTORS) - 1] for kind, n, count, _ in rows if kind in table)
+
+
 def child_odds(one: Counter[int], two: Counter[int], rates: CarryRates) -> dict[int, float]:
     """For each white on the six ancestors: chance it ends up on the child."""
     table = rates.table()

@@ -7,6 +7,7 @@ from typing import Iterable
 from .gamedata import GameData
 from .roster import Parent, Veteran
 from .career import FEW_RUNS, CardStat, DeckStat, ScenarioStat
+from .outlook import Outlook
 from .planner import Plan
 from .scoring import Match, PairNeed, Rental, combined_whites
 from .sparks import (
@@ -151,7 +152,8 @@ def plan(gd: GameData, p: Plan, needs: Iterable[PairNeed] = ()) -> dict:
             }
             for n in needs
         ],
-        "trainee": {"chara_id": p.trainee, "name": gd.chara_name(p.trainee)},
+        "trainee": {"chara_id": p.trainee, "name": gd.chara_name(p.trainee), **_uma_outlook(p, p.trainee)},
+        "veteran_expected": None if p.veteran_expected is None else round(p.veteran_expected, 2),
         "affinity": {
             "total": p.affinity.total,
             "parent_one": p.affinity.parent_one,
@@ -193,9 +195,27 @@ def plan(gd: GameData, p: Plan, needs: Iterable[PairNeed] = ()) -> dict:
             for base in sorted(p.wishlist, key=lambda b: (-p.odds.get(b, -1), gd.base_name(b)))
         ],
         "alternatives": [
-            {"chara_id": t, "name": gd.chara_name(t), "affinity": total, "expected_whites": round(e, 2)}
+            {"chara_id": t, "name": gd.chara_name(t), "affinity": total, "expected_whites": round(e, 2), **_uma_outlook(p, t)}
             for t, total, e in p.alternatives
         ],
+    }
+
+
+def _uma_outlook(p: Plan, chara_id: int) -> dict:
+    """The uma's runs, adjusted G1 wins and expected whites, when the user has runs with it."""
+    uma = p.outlook.umas.get(chara_id) if p.outlook else None
+    if uma is None:
+        return {}
+    return {"runs": uma.runs, "g1": round(uma.g1, 1), "outlook_whites": round(uma.whites, 1)}
+
+
+def outlook(o: Outlook) -> dict:
+    return {
+        "runs": o.runs,
+        "mean_whites": round(o.mean_whites, 1),
+        "mean_g1": round(o.mean_g1, 1),
+        "slope": round(o.slope, 2),
+        "lineage": round(o.lineage, 1),
     }
 
 
