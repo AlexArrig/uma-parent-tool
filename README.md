@@ -7,7 +7,7 @@ Live: <https://uma-parent-tool.onrender.com>
 ## How to use it
 
 1. Export your veterans with [UmaDump](https://github.com/Werseter/umadump). It writes `trained_chara_data.json`.
-2. Open **Your data** (top right) and load that file, plus your uma.moe API key (create it from your uma.moe account) and, optionally, your support cards. Everything is kept **only in your browser** (localStorage); the server stores nothing.
+2. Pick the language (English or Italian) at the top right; game names (sparks, skills, characters, cards) stay as in the game. Open **Your data** and load that file, plus your uma.moe API key (create it from your uma.moe account) and, optionally, your support cards. Everything is kept **only in your browser** (localStorage); the server stores nothing.
 3. **Best plan** (the main tab): one of your veterans + a rental + the uma to train. For each promising pair the tool picks the uma that is expected to inherit the most whites, among the umas you have trained (or the one you choose). Plans are ranked by those expected whites, by the distinct whites on the two parents, or by your **wishlist**: pick the white sparks you want (saved in your browser) and the tool ranks plans by how many of them the trainee is expected to inherit, choosing the trainee for them. Each plan card shows what to do (your veteran + the rental, the uma to train, the rental's trainer ID to copy) and its numbers in a row, with the one it is ranked by highlighted; "Details" has the sparks, the odds of each white and the trainee's runs. The plans found can be reordered (Order by) without searching again. Filters, the sparks the pair must carry and the wishlist are under "More options", which says how many are in use.
 4. **Scenario & deck**: the scenario and deck that gave you the most whites, from your own runs (no API key needed), for all umas or one; "Scenario & deck for …" in a plan opens it for that plan's trainee.
 5. **Roster**, **My pairs** (the best pairs among your veterans; "Best partners among my veterans" on a roster card keeps one parent fixed) and **Rental pairs** (the uma.moe rentals with the most whites on the rental itself, each with the veteran of yours that adds the most whites).
@@ -68,7 +68,7 @@ Only cards you have used appear, and one of the six may have been a friend's car
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python app.py          # http://localhost:5000
+.venv/bin/python app.py          # http://localhost:5055
 .venv/bin/python -m pytest       # tests
 ```
 
@@ -93,8 +93,9 @@ umatool/
   umamoe.py          uma.moe /api/v3/search client
   present.py         JSON for the browser
   routes.py          page + JSON API
+  i18n.py            server error messages in the page's language
 templates/index.html page
-static/              app.js, app.css
+static/              app.js, app.css, i18n.js (interface texts, English and Italian)
 data/                characters.json, sparks.json, support_cards.json (name tables), affinity.json, g1_saddles.json
 scripts/             update_gamedata.py (refreshes everything in data/), calibrate_odds.py (odds vs your IT runs)
 tests/               pytest

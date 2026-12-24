@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .child import carried
+from .i18n import Translatable
 from .gamedata import chara_id_of
 from .sparks import (
     PARENT_POSITIONS,
@@ -38,8 +39,8 @@ ANCESTOR_POSITIONS = (10, 11, 12, 20, 21, 22)
 STAT_KEYS = ("speed", "stamina", "power", "guts", "wiz")
 
 
-class RosterError(ValueError):
-    """The uploaded or posted roster can't be used."""
+class RosterError(Translatable, ValueError):
+    """The uploaded or posted roster (or another request field) can't be used."""
 
 
 @dataclass
@@ -131,7 +132,7 @@ def parse_export(raw: Any) -> list[Veteran]:
     if not veterans:
         raise RosterError("No veterans found in the file.")
     if len(veterans) > MAX_VETERANS:
-        raise RosterError(f"Too many veterans ({len(veterans)}); the limit is {MAX_VETERANS}.")
+        raise RosterError("Too many veterans ({n}); the limit is {max}.", n=len(veterans), max=MAX_VETERANS)
     return veterans
 
 
@@ -140,7 +141,7 @@ def from_compact(data: Any) -> list[Veteran]:
     if not isinstance(data, list):
         raise RosterError("The roster must be a list.")
     if len(data) > MAX_VETERANS:
-        raise RosterError(f"Too many veterans ({len(data)}); the limit is {MAX_VETERANS}.")
+        raise RosterError("Too many veterans ({n}); the limit is {max}.", n=len(data), max=MAX_VETERANS)
     veterans = []
     for item in data:
         if not isinstance(item, dict):

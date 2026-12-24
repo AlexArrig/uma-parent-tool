@@ -31,7 +31,7 @@ def parse_support_cards(raw: Any) -> dict[int, int]:
     if not isinstance(raw, list):
         raise RosterError("This is not a support_card_data.json file (expected a list of cards).")
     if len(raw) > MAX_CARDS:
-        raise RosterError(f"Too many cards ({len(raw)}); at most {MAX_CARDS}.")
+        raise RosterError("Too many cards ({n}); at most {max}.", n=len(raw), max=MAX_CARDS)
     owned: dict[int, int] = {}
     for entry in raw:
         if not isinstance(entry, dict) or "support_card_id" not in entry:

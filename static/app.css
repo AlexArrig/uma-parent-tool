@@ -303,3 +303,12 @@ tbody tr.selected { background: var(--accent-soft); }
     .field.wide .input { min-width: 0; width: 100%; }
     .field.wide { flex: 1 1 100%; }
 }
+
+/* ---------- Language and file pickers ---------- */
+
+.topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lang { padding: 5px 8px; font-size: 13px; border-radius: 999px; background: var(--surface-2); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.file-pick { cursor: pointer; position: relative; }
+.file-pick:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.file-name { font-size: 13px; color: var(--muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

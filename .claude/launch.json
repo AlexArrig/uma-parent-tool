@@ -4,8 +4,8 @@
     {
       "name": "uma-parent-tool",
       "runtimeExecutable": ".venv/bin/gunicorn",
-      "runtimeArgs": ["--bind", "127.0.0.1:5000", "--workers", "2", "app:app"],
-      "port": 5000
+      "runtimeArgs": ["--bind", "127.0.0.1:5055", "--workers", "2", "app:app"],
+      "port": 5055
     }
   ]
 }

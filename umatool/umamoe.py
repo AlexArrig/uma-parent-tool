@@ -8,15 +8,17 @@ from __future__ import annotations
 
 import requests
 
+from .i18n import Translatable
+
 SEARCH_URL = "https://uma.moe/api/v3/search"
 PAGE_SIZE = 100  # the API's maximum
 MAX_PAGES = 5
 TIMEOUT = 15
 
 
-class UmaMoeError(Exception):
-    def __init__(self, message: str, status: int = 502):
-        super().__init__(message)
+class UmaMoeError(Translatable):
+    def __init__(self, message: str, status: int = 502, **params: object):
+        super().__init__(message, **params)
         self.status = status
 
 
@@ -61,14 +63,14 @@ def search_inheritance(
         try:
             res = http.get(SEARCH_URL, params=params, headers=headers, timeout=TIMEOUT)
         except requests.RequestException as e:
-            raise UmaMoeError(f"Could not reach uma.moe: {e.__class__.__name__}.") from e
+            raise UmaMoeError("Could not reach uma.moe: {error}.", error=e.__class__.__name__) from e
 
         if res.status_code in (401, 403):
             raise UmaMoeError("uma.moe refused the request: check your API key.", 401)
         if res.status_code == 429:
             raise UmaMoeError("uma.moe rate limit reached: wait a bit and retry.", 429)
         if res.status_code != 200:
-            raise UmaMoeError(f"uma.moe answered with HTTP {res.status_code}.")
+            raise UmaMoeError("uma.moe answered with HTTP {code}.", code=res.status_code)
         try:
             data = res.json()
         except ValueError as e:

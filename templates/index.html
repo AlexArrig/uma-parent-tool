@@ -7,18 +7,25 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
 <body>
+{# Texts carry a data-i18n key: static/i18n.js holds them in every language and fills them in. #}
 
 <header class="topbar">
     <div class="topbar-inner">
         <div>
             <h1 class="brand">Uma Parent Tool</h1>
-            <p class="tagline">The parent pairs that pass on the most white sparks.</p>
+            <p class="tagline" data-i18n="tagline">The parent pairs that pass on the most white sparks.</p>
         </div>
-        <button type="button" id="setup-toggle" class="status-button" aria-expanded="false" aria-controls="setup">
-            <span id="status-roster" class="status-item"></span>
-            <span id="status-key" class="status-item"></span>
-            <span class="status-edit">Your data</span>
-        </button>
+        <div class="topbar-actions">
+            <button type="button" id="setup-toggle" class="status-button" aria-expanded="false" aria-controls="setup">
+                <span id="status-roster" class="status-item"></span>
+                <span id="status-key" class="status-item"></span>
+                <span class="status-edit" data-i18n="your_data">Your data</span>
+            </button>
+            <select id="lang" class="input lang" data-i18n-aria-label="language" aria-label="Language">
+                <option value="en">English</option>
+                <option value="it">Italiano</option>
+            </select>
+        </div>
     </div>
 </header>
 
@@ -28,85 +35,93 @@
     <section id="setup" class="setup" hidden>
         <div class="setup-row">
             <div class="setup-label">
-                <strong>Your veterans</strong>
-                <span class="hint"><code>trained_chara_data.json</code> from UmaDump</span>
+                <strong data-i18n="setup.veterans">Your veterans</strong>
+                <span class="hint" data-i18n-html="setup.veterans_hint"><code>trained_chara_data.json</code> from UmaDump</span>
             </div>
             <form id="upload-form" class="setup-controls">
-                <input type="file" id="file-input" accept=".json,application/json" required class="file">
-                <button type="submit" id="upload-btn" class="btn">Load</button>
+                <label class="btn file-pick">
+                    <input type="file" id="file-input" accept=".json,application/json" required class="visually-hidden">
+                    <span data-i18n="choose_file">Choose file</span>
+                </label>
+                <span class="file-name" data-file-for="file-input" data-i18n="no_file">No file chosen</span>
+                <button type="submit" id="upload-btn" class="btn" data-i18n="load">Load</button>
             </form>
             <div class="setup-status">
                 <span id="roster-status"></span>
-                <button type="button" id="roster-clear" class="link-button" hidden>Remove</button>
+                <button type="button" id="roster-clear" class="link-button" data-i18n="remove" hidden>Remove</button>
             </div>
             <p id="unknown-warning" class="warn" hidden></p>
         </div>
 
         <div class="setup-row">
             <div class="setup-label">
-                <strong>uma.moe API key</strong>
-                <span class="hint">For rentals. Create one from your account on <a href="https://uma.moe/" target="_blank" rel="noopener">uma.moe</a>.</span>
+                <strong data-i18n="setup.key">uma.moe API key</strong>
+                <span class="hint" data-i18n-html="setup.key_hint">For rentals. Create one from your account on <a href="https://uma.moe/" target="_blank" rel="noopener">uma.moe</a>.</span>
             </div>
             <div class="setup-controls">
-                <input type="password" id="api-key-input" placeholder="Paste your API key" autocomplete="off" class="input grow">
-                <button type="button" id="api-key-save" class="btn">Save</button>
+                <input type="password" id="api-key-input" placeholder="Paste your API key" data-i18n-placeholder="setup.key_placeholder" autocomplete="off" class="input grow">
+                <button type="button" id="api-key-save" class="btn" data-i18n="save">Save</button>
             </div>
             <div class="setup-status">
                 <span id="api-key-status"></span>
-                <button type="button" id="api-key-clear" class="link-button" hidden>Remove</button>
+                <button type="button" id="api-key-clear" class="link-button" data-i18n="remove" hidden>Remove</button>
             </div>
         </div>
 
         <div class="setup-row">
             <div class="setup-label">
-                <strong>Your support cards</strong> <span class="optional">optional</span>
-                <span class="hint"><code>support_card_data.json</code> from UmaDump: decks are then limited to the cards you own.</span>
+                <span><strong data-i18n="setup.cards">Your support cards</strong> <span class="optional" data-i18n="optional">optional</span></span>
+                <span class="hint" data-i18n-html="setup.cards_hint"><code>support_card_data.json</code> from UmaDump: decks are then limited to the cards you own.</span>
             </div>
             <form id="cards-form" class="setup-controls">
-                <input type="file" id="cards-file" accept=".json,application/json" required class="file">
-                <button type="submit" id="cards-btn" class="btn">Load</button>
+                <label class="btn file-pick">
+                    <input type="file" id="cards-file" accept=".json,application/json" required class="visually-hidden">
+                    <span data-i18n="choose_file">Choose file</span>
+                </label>
+                <span class="file-name" data-file-for="cards-file" data-i18n="no_file">No file chosen</span>
+                <button type="submit" id="cards-btn" class="btn" data-i18n="load">Load</button>
             </form>
             <div class="setup-status">
                 <span id="cards-status"></span>
-                <button type="button" id="cards-clear" class="link-button" hidden>Remove</button>
+                <button type="button" id="cards-clear" class="link-button" data-i18n="remove" hidden>Remove</button>
             </div>
         </div>
 
-        <p class="hint">Everything stays in this browser: the server stores nothing, and the key is sent only to search rentals.</p>
+        <p class="hint" data-i18n="setup.privacy">Everything stays in this browser: the server stores nothing, and the key is sent only to search rentals.</p>
     </section>
 
     <nav class="tabs" role="tablist">
-        <button class="tab" data-tab="plan" role="tab">Best plan</button>
-        <button class="tab" data-tab="career" role="tab">Scenario &amp; deck</button>
-        <button class="tab" data-tab="roster" role="tab">Roster</button>
-        <button class="tab" data-tab="local" role="tab">My pairs</button>
-        <button class="tab" data-tab="rental" role="tab">Rental pairs</button>
+        <button class="tab" data-tab="plan" role="tab" data-i18n="tab.plan">Best plan</button>
+        <button class="tab" data-tab="career" role="tab" data-i18n="tab.career">Scenario &amp; deck</button>
+        <button class="tab" data-tab="roster" role="tab" data-i18n="tab.roster">Roster</button>
+        <button class="tab" data-tab="local" role="tab" data-i18n="tab.local">My pairs</button>
+        <button class="tab" data-tab="rental" role="tab" data-i18n="tab.rental">Rental pairs</button>
     </nav>
 
     <div id="message" class="message" hidden></div>
 
     <!-- My parent's blue spark: one block, moved into the open tab's options -->
     <div id="pair-filters" class="option-group">
-        <h3 class="option-title">My parent's blue spark</h3>
+        <h3 class="option-title" data-i18n="filter.title">My parent's blue spark</h3>
         <div class="fields">
             <label class="field">
-                <span>Stat</span>
+                <span data-i18n="filter.stat">Stat</span>
                 <select id="blue-stat" class="input">
-                    <option value="">Any</option>
+                    <option value="" data-i18n="any">Any</option>
                     {% for stat in blue_stats %}<option value="{{ stat }}">{{ stat }}</option>{% endfor %}
                 </select>
             </label>
             <label class="field">
-                <span>At least</span>
+                <span data-i18n="at_least">At least</span>
                 <select id="blue-min-stars" class="input">
                     {% for n in range(1, 10) %}<option value="{{ n }}">{{ n }}★</option>{% endfor %}
                 </select>
             </label>
             <label class="field">
-                <span>Counted on</span>
+                <span data-i18n="counted_on">Counted on</span>
                 <select id="blue-scope" class="input">
-                    <option value="lineage">Parent + its parents</option>
-                    <option value="main">Parent only</option>
+                    <option value="lineage" data-i18n="filter.lineage">Parent + its parents</option>
+                    <option value="main" data-i18n="filter.main">Parent only</option>
                 </select>
             </label>
         </div>
@@ -117,70 +132,67 @@
         <div class="search">
             <div class="fields">
                 <label class="field">
-                    <span>Uma to train</span>
+                    <span data-i18n="plan.trainee">Uma to train</span>
                     <select id="plan-trainee" class="input">
-                        <option value="">The best for each pair</option>
+                        <option value="" data-i18n="plan.trainee_best">The best for each pair</option>
                         {% for t in trainees %}<option value="{{ t.chara_id }}">{{ t.name }}</option>{% endfor %}
                     </select>
                 </label>
                 <label class="field wide">
-                    <span>Rank by</span>
+                    <span data-i18n="plan.rank_by">Rank by</span>
                     <select id="plan-rank" class="input">
-                        <option value="expected" selected>Whites inherited</option>
-                        <option value="veteran">Whites on the new veteran</option>
-                        <option value="child">Lineage whites on the new veteran</option>
-                        <option value="whites">Whites on the two parents</option>
-                        <option value="wishlist">Wishlist whites inherited</option>
+                        <option value="expected" selected data-i18n="rank.expected">Whites inherited</option>
+                        <option value="veteran" data-i18n="rank.veteran">Whites on the new veteran</option>
+                        <option value="child" data-i18n="rank.child">Lineage whites on the new veteran</option>
+                        <option value="whites" data-i18n="rank.whites">Whites on the two parents</option>
+                        <option value="wishlist" data-i18n="rank.wishlist">Wishlist whites inherited</option>
                     </select>
                 </label>
-                <button id="plan-run" class="btn btn-primary">Find the best plan</button>
+                <button id="plan-run" class="btn btn-primary" data-i18n="plan.run">Find the best plan</button>
             </div>
             <p id="plan-rank-hint" class="hint"></p>
 
             <details class="options" id="plan-options">
-                <summary>More options <span id="plan-options-count" class="count"></span></summary>
+                <summary><span data-i18n="more_options">More options</span> <span id="plan-options-count" class="count"></span></summary>
                 <div class="options-body">
                     <div class="option-group">
-                        <h3 class="option-title">Rentals</h3>
+                        <h3 class="option-title" data-i18n="rentals">Rentals</h3>
                         <div class="fields">
                             <label class="field">
-                                <span>Rentals to scan</span>
+                                <span data-i18n="rentals_to_scan">Rentals to scan</span>
                                 <select id="plan-pages" class="input">
-                                    <option value="1">Top 100</option>
-                                    <option value="2" selected>Top 200</option>
-                                    <option value="3">Top 300</option>
-                                    <option value="5">Top 500</option>
+                                    {% for n in (1, 2, 3, 5) %}<option value="{{ n }}"{% if n == 2 %} selected{% endif %} data-i18n="top_n" data-i18n-n="{{ n * 100 }}">Top {{ n * 100 }}</option>{% endfor %}
                                 </select>
                             </label>
                             <label class="field">
-                                <span>Min whites on the rental</span>
-                                <input type="number" id="plan-min-main-white" min="0" max="99" placeholder="Any" class="input narrow">
+                                <span data-i18n="min_rental_whites">Min whites on the rental</span>
+                                <input type="number" id="plan-min-main-white" min="0" max="99" placeholder="Any" data-i18n-placeholder="any" class="input narrow">
                             </label>
                         </div>
                     </div>
 
                     <div class="option-group">
-                        <h3 class="option-title">Sparks the pair must carry</h3>
-                        {% for kind, label, sparks in [("blue", "Blue", blue_sparks), ("pink", "Pink", pink_sparks)] %}
+                        <h3 class="option-title" data-i18n="needs.title">Sparks the pair must carry</h3>
+                        {% for kind, sparks in [("blue", blue_sparks), ("pink", pink_sparks)] %}
                         <div class="fields">
                             <label class="field">
-                                <span>{{ label }}</span>
+                                <span data-i18n="needs.{{ kind }}">{{ kind | capitalize }}</span>
                                 <select id="need-{{ kind }}-base" class="input need-input">
-                                    <option value="">None</option>
+                                    <option value="" data-i18n="none">None</option>
                                     {% for s in sparks %}<option value="{{ s.base }}">{{ s.name }}</option>{% endfor %}
                                 </select>
                             </label>
                             <label class="field">
-                                <span>At least</span>
+                                <span data-i18n="at_least">At least</span>
                                 <select id="need-{{ kind }}-stars" class="input need-input">
                                     {% for n in range(1, 19) %}<option value="{{ n }}">{{ n }}★</option>{% endfor %}
                                 </select>
                             </label>
                             <label class="field">
-                                <span>Counted on</span>
+                                <span data-i18n="counted_on">Counted on</span>
                                 <select id="need-{{ kind }}-scope" class="input need-input">
-                                    <option value="parents">The two parents</option>
-                                    <option value="lineage">Also their parents</option>
+                                    <option value="parents" data-i18n="needs.parents">The two parents</option>
+                                    <option value="lineage" data-i18n="needs.lineage">Also their parents</option>
                                 </select>
                             </label>
                         </div>
@@ -188,11 +200,11 @@
                     </div>
 
                     <div class="option-group">
-                        <h3 class="option-title">Wishlist: white sparks you want</h3>
+                        <h3 class="option-title" data-i18n="wishlist.title">Wishlist: white sparks you want</h3>
                         <div class="fields">
-                            <input id="wishlist-input" list="white-spark-list" class="input grow" placeholder="Type a skill, race or scenario spark" autocomplete="off" aria-label="White spark to add">
-                            <button id="wishlist-add" type="button" class="btn">Add</button>
-                            <button id="wishlist-clear" type="button" class="link-button" hidden>Clear all</button>
+                            <input id="wishlist-input" list="white-spark-list" class="input grow" placeholder="Type a skill, race or scenario spark" data-i18n-placeholder="wishlist.placeholder" autocomplete="off" aria-label="White spark to add" data-i18n-aria-label="wishlist.add_label">
+                            <button id="wishlist-add" type="button" class="btn" data-i18n="add">Add</button>
+                            <button id="wishlist-clear" type="button" class="link-button" data-i18n="clear_all" hidden>Clear all</button>
                         </div>
                         <div id="wishlist-chips" class="chips"></div>
                         <datalist id="white-spark-list">
@@ -205,8 +217,8 @@
             </details>
 
             <details class="options">
-                <summary>How it works</summary>
-                <div class="options-body prose">
+                <summary data-i18n="how.title">How it works</summary>
+                <div class="options-body prose" data-i18n-html="how.body">
                     <p>Every pair of one of your veterans and a uma.moe rental is checked, with every uma you could train. Two parents can't be the same character, and the uma you train can't be either of them.</p>
                     <ul>
                         <li><strong>Whites inherited</strong>: whites the uma you train is expected to inherit, with uma.moe's odds. Each white has a chance by its kind and stars (skill and scenario 3/6/9%, race 1/2/3%), raised by affinity, at each of the two inheritance events of a career. The parents' own parents pass on their whites too, at a lower affinity.</li>
@@ -222,16 +234,16 @@
         <div id="plan-summary" class="summary" hidden>
             <span id="plan-info"></span>
             <label class="sort">
-                <span>Order by</span>
+                <span data-i18n="order_by">Order by</span>
                 <select id="plan-sort" class="input">
-                    <option value="rank" selected>Rank by (as searched)</option>
-                    <option value="expected">Whites inherited</option>
-                    <option value="veteran">Whites on the new veteran</option>
-                    <option value="child">Lineage whites on it</option>
-                    <option value="whites">Parents' whites</option>
-                    <option value="wishlist">Wishlist</option>
-                    <option value="affinity">Affinity</option>
-                    <option value="stars">White stars</option>
+                    <option value="rank" selected data-i18n="sort.rank">Rank by (as searched)</option>
+                    <option value="expected" data-i18n="rank.expected">Whites inherited</option>
+                    <option value="veteran" data-i18n="rank.veteran">Whites on the new veteran</option>
+                    <option value="child" data-i18n="sort.child">Lineage whites on it</option>
+                    <option value="whites" data-i18n="stat.whites">Parents' whites</option>
+                    <option value="wishlist" data-i18n="stat.wishlist">Wishlist</option>
+                    <option value="affinity" data-i18n="stat.affinity">Affinity</option>
+                    <option value="stars" data-i18n="sort.stars">White stars</option>
                 </select>
             </label>
         </div>
@@ -248,37 +260,37 @@
         <div class="search">
             <div class="fields">
                 <label class="field wide">
-                    <span>Search</span>
-                    <input type="search" id="roster-search" placeholder="Name" class="input">
+                    <span data-i18n="search">Search</span>
+                    <input type="search" id="roster-search" placeholder="Name" data-i18n-placeholder="name" class="input">
                 </label>
                 <label class="field">
-                    <span>Order by</span>
+                    <span data-i18n="order_by">Order by</span>
                     <select id="roster-sort" class="input">
-                        <option value="main_white_count">White sparks</option>
-                        <option value="white_count">White sparks incl. its parents</option>
-                        <option value="rank_score">Rank score</option>
-                        <option value="created">Newest</option>
+                        <option value="main_white_count" data-i18n="roster.sort_whites">White sparks</option>
+                        <option value="white_count" data-i18n="roster.sort_lineage">White sparks incl. its parents</option>
+                        <option value="rank_score" data-i18n="roster.sort_rank">Rank score</option>
+                        <option value="created" data-i18n="roster.sort_newest">Newest</option>
                     </select>
                 </label>
             </div>
         </div>
         <div id="roster-list" class="grid"></div>
-        <p id="roster-empty" class="empty">Load your <code>trained_chara_data.json</code> in “Your data” to see your veterans.</p>
+        <p id="roster-empty" class="empty" data-i18n-html="roster.empty">Load your <code>trained_chara_data.json</code> in “Your data” to see your veterans.</p>
     </section>
 
     <!-- Pairs of my own veterans -->
     <section id="tab-local" class="tab-panel" hidden>
         <div class="search">
             <div class="fields">
-                <button id="local-run" class="btn btn-primary">Find my best pairs</button>
+                <button id="local-run" class="btn btn-primary" data-i18n="local.run">Find my best pairs</button>
                 <span id="local-anchor" class="pill" hidden>
-                    Only pairs with <strong id="local-anchor-name"></strong>
-                    <button id="local-anchor-clear" class="pill-x" aria-label="Show all pairs">✕</button>
+                    <span data-i18n="local.only_with">Only pairs with</span> <strong id="local-anchor-name"></strong>
+                    <button id="local-anchor-clear" class="pill-x" aria-label="Show all pairs" data-i18n-aria-label="local.show_all">✕</button>
                 </span>
             </div>
-            <p class="hint">Pairs of two of your veterans, ranked by the distinct whites on the two of them.</p>
+            <p class="hint" data-i18n="local.hint">Pairs of two of your veterans, ranked by the distinct whites on the two of them.</p>
             <details class="options">
-                <summary>More options</summary>
+                <summary data-i18n="more_options">More options</summary>
                 <div class="options-body"><div class="filters-slot"></div></div>
             </details>
         </div>
@@ -290,27 +302,24 @@
     <section id="tab-rental" class="tab-panel" hidden>
         <div class="search">
             <div class="fields">
-                <button id="rental-run" class="btn btn-primary">Find rental pairs</button>
+                <button id="rental-run" class="btn btn-primary" data-i18n="rental.run">Find rental pairs</button>
             </div>
-            <p class="hint">uma.moe rentals with the most whites on themselves, from trainers who still accept friends, each with the veteran of yours that adds the most whites.</p>
+            <p class="hint" data-i18n="rental.hint">uma.moe rentals with the most whites on themselves, from trainers who still accept friends, each with the veteran of yours that adds the most whites.</p>
             <details class="options">
-                <summary>More options</summary>
+                <summary data-i18n="more_options">More options</summary>
                 <div class="options-body">
                     <div class="option-group">
-                        <h3 class="option-title">Rentals</h3>
+                        <h3 class="option-title" data-i18n="rentals">Rentals</h3>
                         <div class="fields">
                             <label class="field">
-                                <span>Rentals to scan</span>
+                                <span data-i18n="rentals_to_scan">Rentals to scan</span>
                                 <select id="rental-pages" class="input">
-                                    <option value="1">Top 100</option>
-                                    <option value="2" selected>Top 200</option>
-                                    <option value="3">Top 300</option>
-                                    <option value="5">Top 500</option>
+                                    {% for n in (1, 2, 3, 5) %}<option value="{{ n }}"{% if n == 2 %} selected{% endif %} data-i18n="top_n" data-i18n-n="{{ n * 100 }}">Top {{ n * 100 }}</option>{% endfor %}
                                 </select>
                             </label>
                             <label class="field">
-                                <span>Min whites on the rental</span>
-                                <input type="number" id="rental-min-main-white" min="0" max="99" placeholder="Any" class="input narrow">
+                                <span data-i18n="min_rental_whites">Min whites on the rental</span>
+                                <input type="number" id="rental-min-main-white" min="0" max="99" placeholder="Any" data-i18n-placeholder="any" class="input narrow">
                             </label>
                         </div>
                     </div>
@@ -324,11 +333,12 @@
 </main>
 
 <footer class="footer">
-    <p>Made by AlexArrig with the help of <i>Gemini 3.1</i>.
+    <p data-i18n-html="footer">Made by AlexArrig with the help of <i>Gemini 3.1</i>.
        Rental data and API by <a href="https://uma.moe/" target="_blank" rel="noopener">uma.moe</a>.
        Veterans exported with <a href="https://github.com/Werseter/umadump" target="_blank" rel="noopener">UmaDump</a>.</p>
 </footer>
 
+<script src="{{ url_for('static', filename='i18n.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

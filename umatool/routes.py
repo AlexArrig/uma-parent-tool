@@ -12,6 +12,7 @@ from werkzeug.exceptions import HTTPException
 from . import present, umamoe
 from .affinity import Affinity
 from .child import CarryRates, lineage_expected
+from .i18n import pick_lang, translate
 from .outlook import Outlook, build_outlook
 from .gamedata import GameData
 from . import collection
@@ -56,7 +57,7 @@ def _needs(value) -> tuple[PairNeed, ...]:
     if value is None:
         return ()
     if not isinstance(value, list) or len(value) > MAX_NEEDS:
-        raise RosterError(f"At most {MAX_NEEDS} spark requirements.")
+        raise RosterError("At most {n} spark requirements.", n=MAX_NEEDS)
     needs = []
     for item in value:
         if not isinstance(item, dict):
@@ -76,7 +77,7 @@ def _wishlist(value) -> frozenset[int]:
     if value is None:
         return frozenset()
     if not isinstance(value, list) or len(value) > MAX_WISHLIST:
-        raise RosterError(f"The wishlist must be a list of at most {MAX_WISHLIST} sparks.")
+        raise RosterError("The wishlist must be a list of at most {n} sparks.", n=MAX_WISHLIST)
     bases = frozenset(_int(b) for b in value)
     if any(b <= 0 or spark_kind(b * 10 + 1) != WHITE for b in bases):
         raise RosterError("The wishlist can only hold white sparks.")
@@ -313,20 +314,24 @@ def _outlook(roster, carry: CarryRates) -> Outlook:
     return build_outlook(roster, _affinity().g1_groups, lineage)
 
 
+def _lang() -> str:
+    return pick_lang(request.headers.get("X-Lang"))
+
+
 @bp.errorhandler(RosterError)
 def roster_error(e: RosterError):
-    return jsonify(error=str(e)), 400
+    return jsonify(error=e.message(_lang())), 400
 
 
 @bp.errorhandler(umamoe.UmaMoeError)
 def umamoe_error(e: umamoe.UmaMoeError):
-    return jsonify(error=str(e)), e.status
+    return jsonify(error=e.message(_lang())), e.status
 
 
 @bp.errorhandler(HTTPException)
 def http_error(e: HTTPException):
     if request.path.startswith("/api/"):
-        message = "The file is too large." if e.code == 413 else e.description
+        message = translate("The file is too large.", lang=_lang()) if e.code == 413 else e.description
         return jsonify(error=message), e.code
     return e
 
@@ -341,7 +346,7 @@ def _body() -> dict:
 def _blue_filter(body: dict) -> BlueFilter:
     stat = body.get("blue_stat") or None
     if stat is not None and stat not in BLUE_STATS.values():
-        raise RosterError(f"Unknown blue stat: {stat}.")
+        raise RosterError("Unknown blue stat: {stat}.", stat=stat)
     return BlueFilter(
         stat=stat,
         scope="main" if body.get("blue_scope") == "main" else "lineage",
