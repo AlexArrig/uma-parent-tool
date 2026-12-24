@@ -1,7 +1,10 @@
 """Best plan: which of my veterans, which rental and which trainee to use.
 
 1. Every valid (my veteran, rental) pair is a candidate (see ``scoring.Match``).
-2. The most promising pairs get a trainee: for each candidate trainee the
+   ``pairscan.py`` scores them all at once with matrices and keeps the best
+   ``POOL`` by each cheap figure (whites, expected whites with no bonus,
+   wishlist, child).
+2. The pairs of that pool get a trainee: for each candidate trainee the
    tool computes the affinity with the two parents and their parents, and
    from it the expected number of distinct whites the trainee inherits in a
    career (``odds.py``) from the six sources: the two parents and their four
@@ -23,15 +26,18 @@
 
 from __future__ import annotations
 
-import heapq
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Iterable
 
-from .affinity import Affinity, AffinityBreakdown, Uma
-from .child import CarryRates, ChildScore, child_odds, lineage_counts, pair_score, side_score
+import numpy as np
+
+from .affinity import RACE_POINTS, Affinity, AffinityBreakdown, Uma
+from .child import CarryRates, ChildScore, child_odds, lineage_counts, side_score
 from .outlook import Outlook
 from .gamedata import chara_id_of
-from .odds import INHERITANCE_EVENTS, odds_from_chances, white_chances
+from .odds import odds_from_chances, odds_rows, row_sums, white_chances
+from .pairscan import Side, pool_pairs
 from .roster import Veteran
 from .scoring import Match, PairNeed, Rental
 
@@ -67,7 +73,7 @@ class Plan:
             return None
         return self.outlook.whites(self.trainee) + self.child_expected - self.outlook.lineage
 
-    @property
+    @cached_property
     def expected(self) -> float:
         return sum(self.odds.values())
 
@@ -128,14 +134,6 @@ def _lineage_chances(uma: Veteran | Rental) -> list[Chances]:
     ]
 
 
-def _sources(one: list[Chances], two: list[Chances], a: AffinityBreakdown):
-    """``(chances, affinity)`` for odds_from_chances: parents, then grandparents."""
-    sources = [(one[0], a.source_one), (two[0], a.source_two)]
-    sources += list(zip(one[1:], a.grand_one))
-    sources += list(zip(two[1:], a.grand_two))
-    return sources
-
-
 def _side_counts(uma: Veteran | Rental):
     """How many of a parent and its own parents carry each white."""
     if isinstance(uma, Veteran):
@@ -143,35 +141,18 @@ def _side_counts(uma: Veteran | Rental):
     return lineage_counts([uma.main_white_factors, uma.left_white_factors, uma.right_white_factors])
 
 
-def _affinities(a: AffinityBreakdown) -> tuple[int, ...]:
-    return (a.source_one, a.source_two, *a.grand_one, *a.grand_two)
-
-
-@dataclass
-class _NoBonus:
-    """Per parent, with no affinity: ``{base: chance of not inheriting it}`` and
-    the expected whites. Pairs combine them without recomputing every spark."""
-
-    miss: dict[int, float]
-    expected: float
-
-
-def _no_bonus(lineage: list[Chances]) -> _NoBonus:
-    """A parent and its own parents, with no affinity bonus."""
-    odds = odds_from_chances([(chances, 0) for chances in lineage])
-    return _NoBonus({b: 1 - p for b, p in odds.items()}, sum(odds.values()))
-
-
 def _frontier(scores: dict[int, tuple[int, ...]]) -> list[int]:
     """Trainees whose source affinities (parents and grandparents) no other
     trainee matches or beats on every source: only they can give the most
     expected whites, which grow with each source's affinity."""
     items = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-    best: list[tuple[int, tuple[int, ...]]] = []
-    for t, s in items:
-        if not any(all(x >= y for x, y in zip(b, s)) for _, b in best):
-            best.append((t, s))
-    return [t for t, _ in best]
+    if len(items) < 2:
+        return [t for t, _ in items]
+    # In that order a trainee is kept unless an earlier one matches or beats it
+    # everywhere (an earlier one that was dropped has a kept one above it).
+    v = np.array([s for _, s in items])
+    beaten = np.triu((v[:, None, :] >= v[None, :, :]).all(axis=2), 1).any(axis=0)
+    return [t for (t, _), out in zip(items, beaten.tolist()) if not out]
 
 
 def best_plans(
@@ -205,15 +186,6 @@ def best_plans(
             seen.add(ident)
             unique_rentals.append(r)
 
-    pairs = [
-        m
-        for m in (Match(v, r) for r in unique_rentals for v in veterans if v.chara_id != r.chara_id)
-        if all(n.matches(m) for n in needs)
-    ]
-    # Pools, so no ranking misses its best pairs: most whites, and
-    # most expected whites before affinity (where stars count).
-    by_whites = heapq.nlargest(POOL, pairs, key=lambda m: (len(m.white), m.white_stars))
-    no_bonus: dict[int, _NoBonus] = {}
     lineages: dict[int, list[Chances]] = {}
 
     def lineage(uma: Veteran | Rental) -> list[Chances]:
@@ -221,33 +193,6 @@ def best_plans(
             lineages[id(uma)] = _lineage_chances(uma)
         return lineages[id(uma)]
 
-    def base_expected(m: Match) -> float:
-        # Expected whites with no affinity bonus, from each side's figures
-        # (a parent and its own parents): a white both sides have counts once.
-        parts = []
-        for uma in (m.a, m.b):
-            if id(uma) not in no_bonus:
-                no_bonus[id(uma)] = _no_bonus(lineage(uma))
-            parts.append(no_bonus[id(uma)])
-        x, y = sorted(parts, key=lambda p: len(p.miss))
-        other = y.miss
-        overlap = 0.0
-        for b, miss in x.miss.items():
-            if b in other:
-                overlap += (1 - miss) * (1 - other[b])
-        return x.expected + y.expected - overlap
-
-    by_odds = heapq.nlargest(POOL, pairs, key=base_expected)
-    by_wish: list[Match] = []
-    if wishlist:
-
-        def base_wish(m: Match) -> tuple[float, float]:
-            base_expected(m)  # fills no_bonus for both parents
-            x, y = no_bonus[id(m.a)], no_bonus[id(m.b)]
-            wish = sum(1 - x.miss.get(b, 1.0) * y.miss.get(b, 1.0) for b in wishlist)
-            return wish, x.expected + y.expected
-
-        by_wish = heapq.nlargest(POOL, pairs, key=base_wish)
     sides: dict[int, ChildScore] = {}
 
     def side(uma: Veteran | Rental) -> ChildScore:
@@ -255,61 +200,134 @@ def best_plans(
             sides[id(uma)] = side_score(_side_counts(uma), table)
         return sides[id(uma)]
 
-    by_child: list[Match] = []
-    if rank_by in (RANK_CHILD, RANK_VETERAN):
-        by_child = heapq.nlargest(POOL, pairs, key=lambda m: pair_score(side(m.a), side(m.b), table))
-    pool = list({id(m): m for m in by_whites + by_odds + by_wish + by_child}.values())
+    need_child = rank_by in (RANK_CHILD, RANK_VETERAN)
+
+    def figures(uma: Veteran | Rental) -> Side:
+        # Odds of a parent's and its own parents' whites with no affinity bonus.
+        chance = odds_from_chances([(chances, 0) for chances in lineage(uma)])
+        return Side(
+            main_white=uma.main_white,
+            main_white_stars=uma.main_white_stars,
+            chance=chance,
+            expected=sum(chance.values()),
+            child=side(uma) if need_child else None,
+        )
+
+    # Pools, so no ranking misses its best pairs: most whites, most expected
+    # whites before affinity (where stars count), the wishlist, the child.
+    pooled, considered = pool_pairs(
+        veterans, unique_rentals, figures, POOL, needs, wishlist, table if need_child else None
+    )
+    pool = [Match(v, r) for r, v in pooled]
+
+    umas: dict[int, Uma] = {}
+    grand_races: dict[int, tuple[int, ...]] = {}
+    terms: dict[int, dict[int, tuple[int, tuple[int, ...]]]] = {}
+
+    def uma_of(x: Veteran | Rental) -> Uma:
+        if id(x) not in umas:
+            umas[id(x)] = veteran_uma(x) if isinstance(x, Veteran) else rental_uma(x)
+        return umas[id(x)]
+
+    def grand_race(x: Veteran | Rental) -> tuple[int, ...]:
+        if id(x) not in grand_races:
+            grand_races[id(x)] = affinity.grand_race(uma_of(x))
+        return grand_races[id(x)]
+
+    def side_terms(x: Veteran | Rental) -> dict[int, tuple[int, tuple[int, ...]]]:
+        """Per trainee, the parts of ``affinity.score`` that depend on one parent
+        only: its relation with the trainee and its own parents' source
+        affinities. Worked out once per parent, not once per pair."""
+        if id(x) not in terms:
+            u, g = uma_of(x), grand_race(x)
+            terms[id(x)] = {t: (affinity.relation(t, u), affinity.grand_sources(t, u, g)) for t in trainees}
+        return terms[id(x)]
+
+    g1s: dict[int, set[int]] = {}
+
+    def g1_of(x: Veteran | Rental) -> set[int]:
+        if id(x) not in g1s:
+            g1s[id(x)] = affinity.g1(uma_of(x).wins)
+        return g1s[id(x)]
 
     plans = []
     for m in pool:
-        one, two = veteran_uma(m.a), rental_uma(m.b)  # type: ignore[arg-type]
-        race = affinity.race_parts(one, two)
-        grand_race = (affinity.grand_race(one), affinity.grand_race(two))
+        one, two = uma_of(m.a), uma_of(m.b)
+        # affinity.race_parts, from each parent's G1s and its bonus with its own parents.
+        race_pair = RACE_POINTS * len(g1_of(m.a) & g1_of(m.b))
+        race_one, race_two = sum(grand_race(m.a)), sum(grand_race(m.b))
+        parent_pair = affinity.pair(one.chara_id, two.chara_id)
         chances_one, chances_two = lineage(m.a), lineage(m.b)
-        breakdowns = {
-            t: affinity.score(t, one, two, race, grand_race)
-            for t in trainees
-            # The trainee can't be the same character as either parent.
-            if t not in (one.chara_id, two.chara_id)
-        }
-        if not breakdowns:
+        terms_one, terms_two = side_terms(m.a), side_terms(m.b)
+        # Each trainee's source affinities (source_one, source_two, grand_one,
+        # grand_two of its breakdown: the order of the odds' sources) and total affinity. The trainee can't be the same character as either parent.
+        vectors: dict[int, tuple[int, ...]] = {}
+        totals_aff: dict[int, int] = {}
+        for t in trainees:
+            if t in (one.chara_id, two.chara_id):
+                continue
+            p1, g1 = terms_one[t]
+            p2, g2 = terms_two[t]
+            vectors[t] = (p1 + parent_pair + race_pair + race_one, p2 + parent_pair + race_pair + race_two, *g1, *g2)
+            totals_aff[t] = p1 + p2 + parent_pair + race_pair + race_one + race_two
+        if not vectors:
             continue
         if rank_by == RANK_VETERAN:
             # The trainee is the uma expected to end with the most whites; odds
             # only for it and the runner-ups.
             assert outlook is not None
             candidates = set(
-                sorted(breakdowns, key=lambda t: (outlook.whites(t), breakdowns[t].total, -t), reverse=True)[
-                    : ALTERNATIVES + 1
-                ]
+                sorted(vectors, key=lambda t: (outlook.whites(t), totals_aff[t], -t), reverse=True)[: ALTERNATIVES + 1]
             )
         else:
             # Exact odds for every trainee that could win, plus the next few by
             # affinity for the runner-up list.
-            candidates = set(_frontier({t: _affinities(a) for t, a in breakdowns.items()}))
-            candidates |= set(
-                sorted(breakdowns, key=lambda t: breakdowns[t].source_one + breakdowns[t].source_two, reverse=True)[
-                    : ALTERNATIVES * 2
-                ]
+            candidates = set(_frontier(vectors))
+            candidates |= set(sorted(vectors, key=lambda t: vectors[t][0] + vectors[t][1], reverse=True)[: ALTERNATIVES * 2])
+        breakdowns = {
+            t: AffinityBreakdown(
+                parent_one=terms_one[t][0],
+                parent_two=terms_two[t][0],
+                parent_pair=parent_pair,
+                race_pair=race_pair,
+                race_one=race_one,
+                race_two=race_two,
+                grand_one=terms_one[t][1],
+                grand_two=terms_two[t][1],
             )
-        scored = []
-        for t in candidates:
-            a = breakdowns[t]
-            odds = odds_from_chances(_sources(chances_one, chances_two, a), INHERITANCE_EVENTS)
-            total = sum(odds.values())
+            for t in candidates
+        }
+        # The odds of every white for all the candidates at once (same numbers
+        # as odds_from_chances on each).
+        cand = list(candidates)
+        sources = [chances_one[0], chances_two[0], *chances_one[1:], *chances_two[1:]]
+        rows = [vectors[t] for t in cand]
+        bases, odds_by_row = odds_rows(sources, rows)
+        totals = row_sums(odds_by_row).tolist()
+        if rank_by == RANK_WISHLIST:
             # With the wishlist ranking the trainee is chosen for the wishlist first.
-            if rank_by == RANK_WISHLIST:
-                goal = sum(odds.get(b, 0.0) for b in wishlist)
-            elif rank_by == RANK_VETERAN:
-                goal = outlook.whites(t)  # type: ignore[union-attr]
-            else:
-                goal = total
-            scored.append((goal, total, a.total, -t, t, a, odds))
+            column = {b: i for i, b in enumerate(bases)}
+            goals: list = [0] * len(cand)
+            for b in wishlist:
+                if b in column:
+                    goals = [g + x for g, x in zip(goals, odds_by_row[:, column[b]].tolist())]
+                else:
+                    goals = [g + 0.0 for g in goals]
+        elif rank_by == RANK_VETERAN:
+            goals = [outlook.whites(t) for t in cand]  # type: ignore[union-attr]
+        else:
+            goals = totals
+        scored = [
+            (goals[i], totals[i], breakdowns[t].total, -t, t, breakdowns[t], i) for i, t in enumerate(cand)
+        ]
         scored.sort(key=lambda s: s[:4], reverse=True)
-        _, _, _, _, trainee, best, odds = scored[0]
+        _, _, _, _, trainee, best, row = scored[0]
+        odds = dict(zip(bases, odds_by_row[row].tolist()))
         alternatives = [(t, a.total, e) for _, e, _, _, t, a, _ in scored[1 : ALTERNATIVES + 1]]
-        child = child_odds(side(m.a).counts, side(m.b).counts, carry)
-        plans.append(Plan(m, trainee, best, odds, alternatives, wishlist, child, outlook))
+        plan = Plan(m, trainee, best, odds, alternatives, wishlist, outlook=outlook)
+        if need_child:  # ranked by it; otherwise only the plans shown need it
+            plan.child = child_odds(side(m.a).counts, side(m.b).counts, carry, table)
+        plans.append(plan)
 
     plans.sort(key=lambda p: p.key(rank_by), reverse=True)
     result, used = [], set()
@@ -319,7 +337,9 @@ def best_plans(
         if ident in used:
             continue
         used.add(ident)
+        if not need_child:
+            p.child = child_odds(side(p.match.a).counts, side(p.match.b).counts, carry, table)
         result.append(p)
         if len(result) >= limit:
             break
-    return result, len(pairs)
+    return result, considered

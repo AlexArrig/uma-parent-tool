@@ -24,6 +24,7 @@ the time, on all six 53%. Stars made little difference once ``n`` is known.
 from __future__ import annotations
 
 from collections import Counter
+from functools import lru_cache
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
@@ -43,6 +44,7 @@ PRIOR: dict[int, tuple[float, ...]] = {
 }
 
 
+@lru_cache(maxsize=None)
 def white_kind(base: int) -> int:
     """Skill (and any other white), race or scenario, from a white spark base."""
     sub = white_subtype(base * 10 + 1)
@@ -133,9 +135,12 @@ def lineage_expected(rows: Iterable[Sequence[int]], table: dict[int, list[float]
     return sum(count * table[kind][min(max(n, 1), ANCESTORS) - 1] for kind, n, count, _ in rows if kind in table)
 
 
-def child_odds(one: Counter[int], two: Counter[int], rates: CarryRates) -> dict[int, float]:
-    """For each white on the six ancestors: chance it ends up on the child."""
-    table = rates.table()
+def child_odds(
+    one: Counter[int], two: Counter[int], rates: CarryRates, table: dict[int, list[float]] | None = None
+) -> dict[int, float]:
+    """For each white on the six ancestors: chance it ends up on the child.
+    ``table`` is ``rates.table()``, when the caller already has it."""
+    table = table or rates.table()
     out = {}
     for base in one.keys() | two.keys():
         n = min(one.get(base, 0) + two.get(base, 0), ANCESTORS)

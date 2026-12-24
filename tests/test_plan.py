@@ -367,3 +367,37 @@ def test_rental_reads_its_parents_whites():
     item["inheritance"].update(left_white_factors=[2000201, 1000101], right_white_factors=[2000301])
     r = Rental.from_api(item)
     assert r.left_white_factors == [2000201, 1000101] and r.right_white_factors == [2000301]
+
+
+def test_frontier_matches_the_pairwise_check():
+    import random
+
+    from umatool.planner import _frontier
+
+    def slow(scores):
+        items = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+        best = []
+        for t, s in items:
+            if not any(all(x >= y for x, y in zip(b, s)) for _, b in best):
+                best.append((t, s))
+        return [t for t, _ in best]
+
+    rng = random.Random(7)
+    for _ in range(300):
+        n = rng.randint(0, 30)
+        scores = {1000 + i: tuple(rng.randint(0, 6) for _ in range(rng.choice((2, 4, 6)))) for i in range(n)}
+        width = {len(s) for s in scores.values()}
+        if len(width) > 1:
+            continue
+        assert _frontier(scores) == slow(scores)
+
+
+def test_odds_rows_equal_odds_from_chances():
+    from umatool.odds import odds_from_chances, odds_rows
+
+    sources = [((101, 0.03), (102, 0.06)), ((102, 0.09), (103, 0.01)), (), ((101, 0.06),)]
+    rows = [(0, 0, 0, 0), (40, 25, 12, 90), (300, 0, 5, 1000)]
+    bases, odds = odds_rows(sources, rows)
+    for row, values in zip(rows, odds.tolist()):
+        expected = odds_from_chances(list(zip(sources, row)))
+        assert list(expected) == bases and list(expected.values()) == values

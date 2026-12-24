@@ -26,6 +26,8 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Iterable, Sequence
 
+import numpy as np
+
 from .sparks import WHITE, spark_base, spark_kind, spark_stars, white_subtype
 
 INHERITANCE_EVENTS = 2
@@ -76,6 +78,40 @@ def odds_from_chances(
             q = 0.0 if p >= 1 else (1 - p) ** events
             none[base] = none.get(base, 1.0) * q
     return {base: 1 - q for base, q in none.items()}
+
+
+def odds_rows(
+    chances: Sequence[Sequence[tuple[int, float]]],
+    affinities: Sequence[Sequence[int]],
+    events: int = INHERITANCE_EVENTS,
+) -> tuple[list[int], np.ndarray]:
+    """``odds_from_chances`` for many sets of affinities at once (one row each,
+    one affinity per source of ``chances``): the white bases, in the order
+    ``odds_from_chances`` gives them (first seen), and each row's odds of each.
+
+    The arithmetic is the same, in the same order, so the numbers are equal:
+    a source without a white multiplies its chance of missing by exactly 1.
+    """
+    bases: dict[int, int] = {}
+    for source in chances:
+        for base, _ in source:
+            bases.setdefault(base, len(bases))
+    table = np.zeros((len(chances), len(bases)))  # source x base: chance per event, no affinity
+    for s, source in enumerate(chances):
+        for base, chance in source:
+            table[s, bases[base]] = chance
+    boost = 1 + np.asarray(affinities, dtype=float).reshape(len(affinities), len(chances)) / 100
+    p = table[None, :, :] * boost[:, :, None]
+    miss = np.where(p >= 1, 0.0, (1 - p) ** events)
+    none = np.ones((len(boost), len(bases)))
+    for s in range(len(chances)):  # source by source, as odds_from_chances multiplies
+        none = none * miss[:, s, :]
+    return list(bases), 1 - none
+
+
+def row_sums(values: np.ndarray) -> np.ndarray:
+    """Each row's sum, added left to right like ``sum`` (numpy's own sum pairs terms)."""
+    return np.cumsum(values, axis=1)[:, -1] if values.shape[1] else np.zeros(len(values))
 
 
 def white_odds(

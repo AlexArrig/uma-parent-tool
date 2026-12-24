@@ -175,13 +175,12 @@ class PairNeed:
     min_stars: int = 1
     scope: str = SCOPE_PARENTS
 
+    def side_stars(self, uma: "Veteran | Rental") -> int:
+        """Stars of ``base`` on one parent (and its own parents with ``lineage``)."""
+        return sum(spark_stars(f) for f in stat_factors(uma, self.scope) if f // 10 == self.base)
+
     def stars(self, m: "Match") -> int:
-        return sum(
-            spark_stars(f)
-            for uma in (m.a, m.b)
-            for f in stat_factors(uma, self.scope)
-            if f // 10 == self.base
-        )
+        return self.side_stars(m.a) + self.side_stars(m.b)
 
     def matches(self, m: "Match") -> bool:
         return self.stars(m) >= self.min_stars

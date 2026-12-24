@@ -85,6 +85,7 @@ umatool/
   scoring.py         filters, local pairs, rental matches
   affinity.py        affinity between trainee, parents and grandparents (uma.moe rules)
   planner.py         best plan: my veteran + rental + trainee
+  pairscan.py        which pairs the best plan scores closely (all pairs at once, numpy)
   odds.py            inheritance odds and expected inherited whites (uma.moe rules)
   child.py           lineage whites expected on the child, from the user's veterans
   outlook.py         whites expected with each trainee, from the G1s it wins in the user's runs
