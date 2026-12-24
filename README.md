@@ -39,6 +39,8 @@ The trainee can't be the same character as either parent.
 
 As uma.moe computes inheritance odds: at each of the two inheritance events of a career, each white on a parent procs with a base chance by kind and stars (skill and scenario 3/6/9%, race 1/2/3%), multiplied by `1 + affinity/100` of that parent. A parent's affinity here is the trainee with it and its parents, plus the two parents together, plus its G1 bonuses. The parents' own parents (the trainee's grandparents) pass on their whites too, with a smaller affinity of their own: the trainee with that parent and that grandparent, plus the G1s the two share. So whites found only on a grandparent count as well, with lower odds (shown in italics in a plan's odds). The expected whites are the sum, over each distinct white, of the chance it is inherited at least once. More stars and more affinity can beat one or two extra 1★ whites.
 
+Checked against 128 real Independent Training runs (December 2026): the tool expected 17.4 distinct whites per run on average, the runs got 17.3. Those runs have three inspiration events, but the first one (Year 1) never passed a white, so two events is right for whites. To repeat the check on your own runs, copy the run files saved by UmaLadder Companion into `it_runs/` (git-ignored) and run `.venv/bin/python scripts/calibrate_odds.py`.
+
 ## How the scenario and deck are chosen (Best plan)
 
 Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Each support card is also ranked on its own, by the runs that used it, as whites above or below the scenario average: decks repeat little, cards a lot, so this is the steadier hint (it shows association, not cause).
@@ -80,7 +82,7 @@ umatool/
 templates/index.html page
 static/              app.js, app.css
 data/                characters.json, sparks.json, support_cards.json (name tables), affinity.json, g1_saddles.json
-scripts/             update_gamedata.py (refreshes everything in data/)
+scripts/             update_gamedata.py (refreshes everything in data/), calibrate_odds.py (odds vs your IT runs)
 tests/               pytest
 ```
 
