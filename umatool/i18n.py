@@ -38,7 +38,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "Requirements can only be blue or pink sparks.": "Si possono richiedere solo spark blu o rosa.",
         "Unknown requirement scope.": "Ambito della richiesta sconosciuto.",
         "The wishlist must be a list of at most {n} sparks.": "La wishlist deve essere un elenco di al massimo {n} spark.",
-        "The wishlist can only hold white sparks.": "La wishlist può contenere solo spark bianchi.",
+        "The wishlist can only hold white sparks.": "La wishlist può contenere solo skill bianche.",
         "Choose a trained_chara_data.json file first.": "Scegli prima un file trained_chara_data.json.",
         "Choose a support_card_data.json file first.": "Scegli prima un file support_card_data.json.",
         "The file is not valid JSON.": "Il file non è un JSON valido.",
@@ -50,7 +50,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "Unknown blue stat: {stat}.": "Statistica blu sconosciuta: {stat}.",
         "The file is too large.": "Il file è troppo grande.",
         # umamoe.py
-        "An uma.moe API key is required for rental search.": "Per cercare i prestiti serve una chiave API di uma.moe.",
+        "An uma.moe API key is required for rental search.": "Per cercare le uma degli amici serve una chiave API di uma.moe.",
         "Could not reach uma.moe: {error}.": "Impossibile raggiungere uma.moe: {error}.",
         "uma.moe refused the request: check your API key.": "uma.moe ha rifiutato la richiesta: controlla la tua chiave API.",
         "uma.moe rate limit reached: wait a bit and retry.": "Limite di richieste di uma.moe raggiunto: aspetta un po' e riprova.",
