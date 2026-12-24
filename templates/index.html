@@ -251,6 +251,19 @@
             <p class="text-[11px] text-slate-500">With it, the decks below are the ones you can build: at most one card missing, to borrow from a friend. UmaDump writes this file only while the game logs in. Kept only in this browser.</p>
         </div>
         <div id="plan-career" class="hidden panel space-y-4"></div>
+        <div id="plan-sort-bar" class="hidden flex-wrap items-center gap-2 text-xs">
+            <label for="plan-sort" class="text-slate-400 font-semibold">Order these results by</label>
+            <select id="plan-sort" class="input w-auto">
+                <option value="rank" selected>As ranked by the search</option>
+                <option value="expected">Whites the trainee inherits (expected)</option>
+                <option value="child">Lineage whites on the child (expected)</option>
+                <option value="whites">Distinct whites on the two parents</option>
+                <option value="wishlist">Wishlist whites inherited (expected)</option>
+                <option value="affinity">Affinity</option>
+                <option value="stars">White stars on the two parents</option>
+            </select>
+            <span class="text-slate-500">Only reorders the plans found; to search with another criterion, change "Rank by" and search again.</span>
+        </div>
         <div id="plan-results" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
     </section>
 </div>

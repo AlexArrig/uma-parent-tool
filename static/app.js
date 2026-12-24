@@ -20,6 +20,8 @@ const state = {
     career: null,      // last /api/career answer
     careerTrainee: 0,  // character the scenario/deck panel is narrowed to (0 = all umas)
     owned: null,       // {cards: [[support card, limit break]], fileName, loadedAt} from support_card_data.json
+    plans: null,       // last /api/plan plans, each with its search rank in "rank"
+    plansEmpty: "",    // message when the search found no plan
 };
 
 // ---------- DOM helpers ----------
@@ -356,13 +358,16 @@ function affinityLine(a) {
     return parts.join(" + ");
 }
 
-function planHeader(rank, p) {
+function planHeader(position, p) {
     return h("div", { class: "space-y-1" },
         h("div", { class: "flex flex-wrap items-center gap-2" },
-            h("span", { class: "text-slate-500 text-sm font-bold" }, `#${rank}`),
+            h("span", { class: "text-slate-500 text-sm font-bold" }, `#${position}`),
+            p.rank != null && p.rank !== position
+                ? h("span", { class: "text-[11px] text-slate-500", title: "Position by the search's \"Rank by\"" }, `(ranked #${p.rank})`)
+                : null,
             h("span", { class: "badge", title: "Distinct whites the trainee is expected to inherit in one career (two inheritance events), with this affinity" },
                 `≈ ${p.expected_whites.toFixed(1)} whites inherited`),
-            p.child_expected != null && $("plan-rank").value === "child"
+            p.child_expected != null
                 ? h("span", { class: "badge", title: "Lineage whites expected on the uma you train, from your own veterans" },
                     `≈ ${p.child_expected.toFixed(1)} on the child`)
                 : null,
@@ -841,10 +846,33 @@ async function runPlan() {
             `${data.trainees_considered} umas to train compared` +
             (noWins ? " · Load your file again to include G1 race affinity." : "") +
             (noCarried ? " · Load your file again so the child estimate learns from your veterans." : "");
-        renderResults("plan-results", data.plans, planCard, body.needs.length
+        state.plans = data.plans.map((p, i) => ({ ...p, rank: i + 1 }));
+        state.plansEmpty = body.needs.length
             ? "No pair carries the blue/pink sparks you asked for. Lower the stars or count their parents too."
-            : "No plan found for these settings.");
+            : "No plan found for these settings.";
+        renderPlans();
     });
+}
+
+// Values the results can be reordered by, highest first; ties keep the search order.
+const PLAN_SORTS = {
+    expected: (p) => p.expected_whites,
+    child: (p) => p.child_expected,
+    whites: (p) => p.white_count,
+    wishlist: (p) => p.wishlist_expected,
+    affinity: (p) => p.affinity.total,
+    stars: (p) => p.white_stars,
+};
+
+function renderPlans() {
+    const plans = state.plans || [];
+    const value = PLAN_SORTS[$("plan-sort").value];
+    const sorted = value ? [...plans].sort((x, y) => (value(y) ?? 0) - (value(x) ?? 0) || x.rank - y.rank) : plans;
+    const bar = $("plan-sort-bar");
+    bar.classList.toggle("hidden", plans.length < 2);
+    bar.classList.toggle("flex", plans.length >= 2);
+    $("plan-sort").querySelector('option[value="wishlist"]').disabled = !plans.some((p) => p.wishlist && p.wishlist.length);
+    renderResults("plan-results", sorted, planCard, state.plansEmpty);
 }
 
 function anchorOn(v) {
@@ -893,6 +921,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);
     $("plan-run").addEventListener("click", runPlan);
+    $("plan-sort").addEventListener("change", renderPlans);
     $("cards-form").addEventListener("submit", uploadCards);
     $("cards-clear").addEventListener("click", clearCards);
     restoreCards();
