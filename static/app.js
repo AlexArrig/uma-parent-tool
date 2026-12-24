@@ -110,12 +110,34 @@ function showError(e) {
     else showText(e.message);
 }
 
+// Bodies from this size on are sent gzipped (the server unpacks them): the
+// roster and the saved rentals go in about a tenth of the bytes, which a
+// phone notices. Browsers without CompressionStream send them as they are.
+const GZIP_FROM = 16 * 1024;
+
+async function gzip(blob) {
+    if (typeof CompressionStream === "undefined") return null;
+    try {
+        return await new Response(blob.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+    } catch {
+        return null;
+    }
+}
+
+// An uploaded file, gzipped when the browser can (the server recognises it).
+async function packFile(file) {
+    return (await gzip(file)) || file;
+}
+
 async function api(path, { json, form, headers } = {}) {
     const opts = { method: "POST", headers: { "X-Lang": LANG, ...(headers || {}) } };
     if (form) opts.body = form;
     if (json) {
-        opts.body = JSON.stringify(json);
+        const text = JSON.stringify(json);
+        const packed = text.length >= GZIP_FROM ? await gzip(new Blob([text])) : null;
+        opts.body = packed || text;
         opts.headers["Content-Type"] = "application/json";
+        if (packed) opts.headers["Content-Encoding"] = "gzip";
     }
     let res;
     try {
@@ -394,6 +416,18 @@ function veteranCard(v) {
         h("button", { class: "btn btn-small", onclick: () => anchorOn(v) }, t("roster.partners")));
 }
 
+// The roster is drawn a page at a time: hundreds of cards at once make every
+// search keystroke and language change slow on a phone.
+const ROSTER_PAGE = 30;
+let rosterShown = ROSTER_PAGE;
+let rosterSearchTimer = 0;
+
+// A new search, order or view starts again from the first page.
+function resetRoster() {
+    rosterShown = ROSTER_PAGE;
+    renderRoster();
+}
+
 function renderRoster() {
     const query = $("roster-search").value.trim().toLowerCase();
     const sortKey = $("roster-sort").value;
@@ -411,7 +445,13 @@ function renderRoster() {
             return (b[sortKey] - a[sortKey]) || (b.white_count - a.white_count);
         });
     $("roster-sort").disabled = show === "go";
-    $("roster-list").replaceChildren(...list.map(veteranCard));
+    $("roster-list").replaceChildren(...list.slice(0, rosterShown).map(veteranCard));
+    const rest = list.length - rosterShown;
+    $("roster-more").hidden = rest <= 0;
+    if (rest > 0) {
+        $("roster-more-btn").textContent = t("roster.more", {
+            n: num(Math.min(rest, ROSTER_PAGE)), shown: num(rosterShown), total: num(list.length) });
+    }
     $("roster-empty").hidden = state.veterans.length > 0;
     renderKeepSummary(keeps, show);
 }
@@ -449,7 +489,7 @@ async function uploadRoster(event) {
     }
     await withBusy($("upload-btn"), async () => {
         const form = new FormData();
-        form.append("file", file);
+        form.append("file", await packFile(file), file.name);
         const data = await api("/api/roster/parse", { form });
         state.roster = data.roster;
         state.meta = { fileName: file.name, loadedAt: new Date().toISOString() };
@@ -1070,7 +1110,7 @@ async function uploadCards(event) {
     }
     await withBusy($("cards-btn"), async () => {
         const form = new FormData();
-        form.append("file", file);
+        form.append("file", await packFile(file), file.name);
         const data = await api("/api/cards/parse", { form });
         state.owned = { cards: data.cards, fileName: file.name, loadedAt: new Date().toISOString() };
         localStorage.setItem(STORE_CARDS, JSON.stringify(state.owned));
@@ -1179,12 +1219,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("roster-clear").addEventListener("click", clearRoster);
     $("api-key-save").addEventListener("click", saveApiKey);
     $("api-key-clear").addEventListener("click", clearApiKey);
-    $("roster-search").addEventListener("input", renderRoster);
-    $("roster-sort").addEventListener("change", renderRoster);
-    $("roster-show").addEventListener("change", renderRoster);
+    $("roster-search").addEventListener("input", () => {
+        // Filter once typing pauses, not at every key.
+        clearTimeout(rosterSearchTimer);
+        rosterSearchTimer = setTimeout(resetRoster, 150);
+    });
+    $("roster-sort").addEventListener("change", resetRoster);
+    $("roster-show").addEventListener("change", resetRoster);
+    $("roster-more-btn").addEventListener("click", () => {
+        rosterShown += ROSTER_PAGE;
+        renderRoster();
+    });
     $("roster-keep-show").addEventListener("click", () => {
         $("roster-show").value = "go";
-        renderRoster();
+        resetRoster();
     });
     $("local-run").addEventListener("click", runLocal);
     $("rental-run").addEventListener("click", runRental);

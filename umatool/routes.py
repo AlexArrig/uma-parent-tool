@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import logging
+import zlib
 from collections import Counter
 
 from flask import Blueprint, current_app, jsonify, render_template, request
-from werkzeug.exceptions import HTTPException
+from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 from . import present, umamoe
 from .affinity import Affinity
@@ -124,11 +125,7 @@ def roster_parse():
     file = request.files.get("file")
     if file is None or not file.filename:
         raise RosterError("Choose a trained_chara_data.json file first.")
-    try:
-        raw = json.load(file.stream)
-    except (ValueError, UnicodeDecodeError) as e:
-        raise RosterError("The file is not valid JSON.") from e
-    veterans = parse_export(raw)
+    veterans = parse_export(_json_file(file))
     gd = _gd()
     return jsonify(
         roster=[v.to_compact() for v in veterans],
@@ -280,11 +277,7 @@ def cards_parse():
     file = request.files.get("file")
     if file is None or not file.filename:
         raise RosterError("Choose a support_card_data.json file first.")
-    try:
-        raw = json.load(file.stream)
-    except (ValueError, UnicodeDecodeError) as e:
-        raise RosterError("The file is not valid JSON.") from e
-    owned = collection.parse_support_cards(raw)
+    owned = collection.parse_support_cards(_json_file(file))
     gd = _gd()
     return jsonify(
         cards=collection.to_compact(owned),
@@ -374,8 +367,38 @@ def http_error(e: HTTPException):
     return e
 
 
+GZIP_MAGIC = b"\x1f\x8b"
+
+
+def _inflate(data: bytes) -> bytes:
+    """Unpack a gzip body or file the page compressed before sending it, up to
+    the upload limit (so a small upload can't unpack into gigabytes)."""
+    limit = current_app.config["MAX_CONTENT_LENGTH"]
+    unpack = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    out = unpack.decompress(data, limit + 1)
+    if len(out) > limit or unpack.unconsumed_tail:
+        raise RequestEntityTooLarge()
+    return out
+
+
+def _json_file(file) -> object:
+    """An uploaded JSON file, sent as is or gzipped by the page."""
+    data = file.read()
+    try:
+        return json.loads(_inflate(data) if data[:2] == GZIP_MAGIC else data)
+    except (ValueError, UnicodeDecodeError, zlib.error) as e:
+        raise RosterError("The file is not valid JSON.") from e
+
+
 def _body() -> dict:
-    body = request.get_json(silent=True)
+    if request.headers.get("Content-Encoding", "").lower() == "gzip":
+        # The page gzips large bodies (the roster, the saved rentals).
+        try:
+            body = json.loads(_inflate(request.get_data()))
+        except (ValueError, UnicodeDecodeError, zlib.error):
+            body = None
+    else:
+        body = request.get_json(silent=True)
     if not isinstance(body, dict):
         raise RosterError("Expected a JSON body.")
     return body

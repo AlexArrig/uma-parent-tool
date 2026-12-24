@@ -209,6 +209,7 @@ details[open] > summary::before { content: "▾"; }
 .results { display: flex; flex-direction: column; gap: 12px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
 .card > .btn-small { align-self: flex-start; }
+.more { display: flex; justify-content: center; margin-top: 16px; }
 
 .empty {
     text-align: center; padding: 40px 16px; color: var(--muted);

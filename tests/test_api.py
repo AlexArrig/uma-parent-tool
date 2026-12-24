@@ -181,3 +181,52 @@ def test_search_inheritance_maps_auth_errors():
         assert e.status == 401
     else:
         raise AssertionError("expected UmaMoeError")
+
+
+def test_gzipped_upload_and_body_give_the_same_answers(client):
+    import gzip
+
+    plain = upload(client, sample_export()).get_json()
+    packed = gzip.compress(json.dumps(sample_export()).encode())
+    res = client.post(
+        "/api/roster/parse",
+        data={"file": (io.BytesIO(packed), "trained_chara_data.json")},
+        content_type="multipart/form-data",
+    )
+    assert res.status_code == 200 and res.get_json() == plain
+
+    view = client.post("/api/roster/view", json={"roster": plain["roster"]}).get_json()
+    res = client.post(
+        "/api/roster/view",
+        data=gzip.compress(json.dumps({"roster": plain["roster"]}).encode()),
+        headers={"Content-Type": "application/json", "Content-Encoding": "gzip"},
+    )
+    assert res.status_code == 200 and res.get_json() == view
+
+
+def test_gzip_that_unpacks_too_large_or_broken_is_refused(app, client):
+    import gzip
+
+    app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
+    bomb = gzip.compress(b"[" + b" " * (2 * 1024 * 1024) + b"]")
+    assert len(bomb) < 64 * 1024
+    res = client.post(
+        "/api/roster/parse", data={"file": (io.BytesIO(bomb), "x.json")}, content_type="multipart/form-data"
+    )
+    assert res.status_code == 413
+    res = client.post(
+        "/api/roster/view", data=bomb, headers={"Content-Type": "application/json", "Content-Encoding": "gzip"}
+    )
+    assert res.status_code == 413
+    res = client.post(
+        "/api/roster/view",
+        data=b"\x1f\x8bnot gzip",
+        headers={"Content-Type": "application/json", "Content-Encoding": "gzip"},
+    )
+    assert res.status_code == 400
+    res = client.post(
+        "/api/roster/parse",
+        data={"file": (io.BytesIO(b"\x1f\x8bnot gzip"), "x.json")},
+        content_type="multipart/form-data",
+    )
+    assert res.status_code == 400
