@@ -362,11 +362,27 @@ function planHeader(rank, p) {
             h("span", { class: "text-slate-500 text-sm font-bold" }, `#${rank}`),
             h("span", { class: "badge", title: "Distinct whites the trainee is expected to inherit in one career (two inheritance events), with this affinity" },
                 `≈ ${p.expected_whites.toFixed(1)} whites inherited`),
+            p.child_expected != null && $("plan-rank").value === "child"
+                ? h("span", { class: "badge", title: "Lineage whites expected on the uma you train, from your own veterans" },
+                    `≈ ${p.child_expected.toFixed(1)} on the child`)
+                : null,
             h("span", { class: "text-xs text-slate-300 font-semibold" }, `${p.white_count} distinct whites`)),
         h("div", { class: "text-xs text-slate-400" },
             `Mine ${p.a.main_white_count} + Rental ${p.b.main_white_count}`,
             p.shared ? ` − ${p.shared} in common` : "",
             ` · ★ ${p.white_stars}`));
+}
+
+function childBlock(p) {
+    if (!p.child || !p.child.length) return null;
+    return h("details", { class: "text-xs" },
+        h("summary", { class: "text-slate-400 font-semibold" },
+            `≈ ${p.child_expected.toFixed(1)} lineage whites on the child`),
+        h("p", { class: "text-[11px] text-slate-500 mt-1" },
+            "Chance each white of the parents and their parents ends up on the uma you train, from how often that happened " +
+            "on your veterans with as many ancestors carrying it."),
+        h("div", { class: "chips scroll mt-2" }, p.child.map((w) =>
+            h("span", { class: `chip chip-${w.subtype}`, title: "Chance it is on the child" }, `${w.name} · ${w.chance}%`))));
 }
 
 function oddsBlock(p) {
@@ -410,7 +426,8 @@ function planCard(p, i) {
         parentBlock("Rental:", r, `${r.main_white_count} whites`),
         h("div", { class: "border-t border-slate-800/80" }),
         parentBlock("My parent:", p.a, `${p.a.main_white_count} whites · RS ${p.a.rank_score.toLocaleString()}`),
-        oddsBlock(p));
+        oddsBlock(p),
+        childBlock(p));
 }
 
 function renderResults(containerId, items, cardFn, emptyText) {
@@ -817,10 +834,13 @@ async function runPlan() {
         const data = await api("/api/plan", { json: body, headers: { "X-Uma-Api-Key": apiKey() } });
         // Rosters saved before G1 wins were kept have no "wins": race affinity is then 0.
         const noWins = state.roster.every((v) => !("wins" in v));
+        // Rosters saved before "carried" was kept: the child estimate uses the default rates only.
+        const noCarried = !data.child_rates.veterans;
         $("plan-info").textContent =
             `${data.rentals_scanned} rentals × ${data.veterans_considered} veterans · ` +
             `${data.trainees_considered} umas to train compared` +
-            (noWins ? " · Load your file again to include G1 race affinity." : "");
+            (noWins ? " · Load your file again to include G1 race affinity." : "") +
+            (noCarried ? " · Load your file again so the child estimate learns from your veterans." : "");
         renderResults("plan-results", data.plans, planCard, body.needs.length
             ? "No pair carries the blue/pink sparks you asked for. Lower the stars or count their parents too."
             : "No plan found for these settings.");

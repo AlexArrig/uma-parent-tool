@@ -173,6 +173,16 @@ def plan(gd: GameData, p: Plan, needs: Iterable[PairNeed] = ()) -> dict:
             }
             for base, chance in sorted(p.odds.items(), key=lambda kv: kv[1], reverse=True)
         ],
+        "child_expected": round(p.child_expected, 2),
+        "child": [
+            {
+                "base": base,
+                "name": gd.base_name(base),
+                "subtype": white_subtype(base * 10 + 1),
+                "chance": round(chance * 100, 1),
+            }
+            for base, chance in sorted(p.child.items(), key=lambda kv: (-kv[1], gd.base_name(kv[0])))
+        ],
         "wishlist_expected": round(p.wish_expected, 2),
         "wishlist": [
             {

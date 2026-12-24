@@ -11,6 +11,7 @@ from werkzeug.exceptions import HTTPException
 
 from . import present, umamoe
 from .affinity import Affinity
+from .child import CarryRates
 from .gamedata import GameData
 from . import collection
 from .career import (
@@ -283,9 +284,11 @@ def plan():
     needs = _needs(body.get("needs"))
     if rank_by == RANK_WISHLIST and not wishlist:
         raise RosterError("Add some sparks to the wishlist first.")
+    # Rates from all the user's veterans (not only the filtered ones).
+    carry = CarryRates.from_rows(row for v in roster for row in v.carried)
     plans, considered = best_plans(
         rentals, veterans, _affinity(), trainees, limit=_limit(body), rank_by=rank_by, wishlist=wishlist,
-        needs=needs,
+        needs=needs, carry=carry,
     )
     gd = _gd()
     return jsonify(
@@ -294,6 +297,10 @@ def plan():
         veterans_considered=len(veterans),
         pairs_considered=considered,
         trainees_considered=len(trainees),
+        child_rates={
+            "veterans": sum(1 for v in roster if v.carried),
+            "cases": carry.total_cases,
+        },
     )
 
 

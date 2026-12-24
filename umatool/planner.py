@@ -9,10 +9,12 @@
    (then the highest affinity). A trainee can't be the same character as
    either parent.
 3. Plans are ranked by expected inherited whites (default), by distinct
-   whites on the two parents, or by the expected inherited whites of the
-   user's wishlist (then all expected whites); one plan per rental. With the
-   wishlist ranking the trainee is the one that inherits the most wishlist
-   whites.
+   whites on the two parents, by the expected inherited whites of the
+   user's wishlist (then all expected whites), or by the lineage whites
+   expected on the child (``child.py``: measured on the user's veterans, it
+   favours whites several of the six ancestors share); one plan per rental.
+   With the wishlist ranking the trainee is the one that inherits the most
+   wishlist whites.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from dataclasses import dataclass, field
 from typing import Iterable
 
 from .affinity import Affinity, AffinityBreakdown, Uma
+from .child import CarryRates, ChildScore, child_odds, lineage_counts, pair_score, side_score
 from .gamedata import chara_id_of
 from .odds import INHERITANCE_EVENTS, odds_from_chances, white_chances
 from .roster import Veteran
@@ -32,7 +35,8 @@ ALTERNATIVES = 3  # runner-up trainees shown with each plan
 RANK_EXPECTED = "expected"
 RANK_WHITES = "whites"
 RANK_WISHLIST = "wishlist"
-RANKINGS = (RANK_EXPECTED, RANK_WHITES, RANK_WISHLIST)
+RANK_CHILD = "child"
+RANKINGS = (RANK_EXPECTED, RANK_WHITES, RANK_WISHLIST, RANK_CHILD)
 
 
 @dataclass
@@ -43,6 +47,11 @@ class Plan:
     odds: dict[int, float]  # white base -> chance it is inherited in a career
     alternatives: list[tuple[int, int, float]] = field(default_factory=list)  # (trainee, affinity, expected)
     wishlist: frozenset[int] = frozenset()
+    child: dict[int, float] = field(default_factory=dict)  # lineage white base -> chance it is on the child
+
+    @property
+    def child_expected(self) -> float:
+        return sum(self.child.values())
 
     @property
     def expected(self) -> float:
@@ -58,6 +67,8 @@ class Plan:
             return (len(m.white), self.expected, self.affinity.total, m.white_stars)
         if rank_by == RANK_WISHLIST:
             return (round(self.wish_expected, 6), round(self.expected, 6), len(m.white), self.affinity.total)
+        if rank_by == RANK_CHILD:
+            return (round(self.child_expected, 6), round(self.expected, 6), len(m.white), self.affinity.total)
         return (round(self.expected, 6), len(m.white), self.affinity.total, m.white_stars)
 
 
@@ -109,6 +120,13 @@ def _sources(one: list[Chances], two: list[Chances], a: AffinityBreakdown):
     return sources
 
 
+def _side_counts(uma: Veteran | Rental):
+    """How many of a parent and its own parents carry each white."""
+    if isinstance(uma, Veteran):
+        return lineage_counts([uma.factors] + [p.factors for p in uma.parents[:2]])
+    return lineage_counts([uma.main_white_factors, uma.left_white_factors, uma.right_white_factors])
+
+
 def _affinities(a: AffinityBreakdown) -> tuple[int, ...]:
     return (a.source_one, a.source_two, *a.grand_one, *a.grand_two)
 
@@ -149,11 +167,16 @@ def best_plans(
     rank_by: str = RANK_EXPECTED,
     wishlist: frozenset[int] = frozenset(),
     needs: tuple[PairNeed, ...] = (),
+    carry: CarryRates | None = None,
 ) -> tuple[list[Plan], int]:
     """Returns (best plans, number of valid parent pairs considered).
 
     ``needs``: blue/pink sparks the pair must carry; pairs without them are dropped.
+    ``carry``: the user's rates of lineage whites ending up on the child
+    (``PRIOR`` alone when not given).
     """
+    carry = carry or CarryRates()
+    table = carry.table()
     seen: set[tuple[str, int]] = set()
     unique_rentals = []
     for r in rentals:
@@ -205,7 +228,17 @@ def best_plans(
             return wish, x.expected + y.expected
 
         by_wish = heapq.nlargest(POOL, pairs, key=base_wish)
-    pool = list({id(m): m for m in by_whites + by_odds + by_wish}.values())
+    sides: dict[int, ChildScore] = {}
+
+    def side(uma: Veteran | Rental) -> ChildScore:
+        if id(uma) not in sides:
+            sides[id(uma)] = side_score(_side_counts(uma), table)
+        return sides[id(uma)]
+
+    by_child: list[Match] = []
+    if rank_by == RANK_CHILD:
+        by_child = heapq.nlargest(POOL, pairs, key=lambda m: pair_score(side(m.a), side(m.b), table))
+    pool = list({id(m): m for m in by_whites + by_odds + by_wish + by_child}.values())
 
     plans = []
     for m in pool:
@@ -240,7 +273,8 @@ def best_plans(
         scored.sort(key=lambda s: s[:4], reverse=True)
         _, _, _, _, trainee, best, odds = scored[0]
         alternatives = [(t, a.total, e) for _, e, _, _, t, a, _ in scored[1 : ALTERNATIVES + 1]]
-        plans.append(Plan(m, trainee, best, odds, alternatives, wishlist))
+        child = child_odds(side(m.a).counts, side(m.b).counts, carry)
+        plans.append(Plan(m, trainee, best, odds, alternatives, wishlist, child))
 
     plans.sort(key=lambda p: p.key(rank_by), reverse=True)
     result, used = [], set()

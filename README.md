@@ -41,6 +41,12 @@ As uma.moe computes inheritance odds: at each of the two inheritance events of a
 
 Checked against 128 real Independent Training runs (December 2026): the tool expected 17.4 distinct whites per run on average, the runs got 17.3. Those runs have three inspiration events, but the first one (Year 1) never passed a white, so two events is right for whites. To repeat the check on your own runs, copy the run files saved by UmaLadder Companion into `it_runs/` (git-ignored) and run `.venv/bin/python scripts/calibrate_odds.py`.
 
+## Lineage whites on the child (Best plan)
+
+Inheriting a white only gives skill hints. The veteran you get carries a white only if a roll at the end of the career makes it, for a skill it learned, a G1 it won or its scenario; guides put it at about 20% for a learned skill, a bit more for each ancestor that has the same spark. Whether the skill gets learned or the G1 won depends on you and the trainee, so the tool doesn't guess those steps: it measures the whole chain on your own veterans. For each white on a veteran's six ancestors (parents and grandparents) it notes how many of the six had it and whether the veteran got it, and turns that into a chance by kind (skill, race, scenario) and number of ancestors. Rank by "Lineage whites on the child" to sort plans by the sum of those chances over the six ancestors of the trainee.
+
+On one player's 258 veterans a white found on one ancestor ended up on the child 9% of the time, on all six 53%; those figures are the starting point, and your own veterans take over as they add up. Between good pairs the difference is small (about one white), and most of the variation between careers comes from the skills learned and the G1s won, so treat it as a tie-breaker between plans that are otherwise close.
+
 ## How the scenario and deck are chosen (Best plan)
 
 Every veteran in the export records its scenario and its deck (six support cards with their limit break). The tool measures each run by the whites on the veteran it produced and ranks scenarios, and the decks used within a scenario (same six cards in any order = one deck), by their average. Scenarios and decks with few runs are pulled towards the overall average and marked "few runs", so a single lucky run doesn't win. Each support card is also ranked on its own, by the runs that used it, as whites above or below the scenario average: decks repeat little, cards a lot, so this is the steadier hint (it shows association, not cause).
@@ -74,6 +80,7 @@ umatool/
   affinity.py        affinity between trainee, parents and grandparents (uma.moe rules)
   planner.py         best plan: my veteran + rental + trainee
   odds.py            inheritance odds and expected inherited whites (uma.moe rules)
+  child.py           lineage whites expected on the child, from the user's veterans
   career.py          best scenario and deck for whites, from the user's runs
   collection.py      the user's own support cards (support_card_data.json)
   umamoe.py          uma.moe /api/v3/search client

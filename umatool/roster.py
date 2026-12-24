@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .child import carried
 from .gamedata import chara_id_of
 from .sparks import (
     PARENT_POSITIONS,
@@ -31,6 +32,9 @@ MAX_VETERANS = 3000
 MAX_FACTORS = 64
 MAX_WINS = 128
 MAX_DECK = 6
+MAX_CARRIED_ROWS = 18  # 3 kinds x n = 1..6
+# The veteran's parents (10, 20) and their parents (11, 12, 21, 22).
+ANCESTOR_POSITIONS = (10, 11, 12, 20, 21, 22)
 STAT_KEYS = ("speed", "stamina", "power", "guts", "wiz")
 
 
@@ -66,6 +70,8 @@ class Veteran:
     wins: list[int] = field(default_factory=list)  # win_saddle_id_array, for race affinity
     # support_card_list: (support card ID, limit break) in deck order; may include a friend's card.
     deck: list[tuple[int, int]] = field(default_factory=list)
+    # Whites of its six ancestors and whether it got them: [kind, n, cases, hits] (child.carried).
+    carried: list[list[int]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.lineage_factors: list[int] = list(self.factors)
@@ -100,6 +106,7 @@ class Veteran:
             "factors": self.factors,
             "wins": self.wins,
             "deck": [[card, lb] for card, lb in self.deck],
+            "carried": self.carried,
             "parents": [
                 {
                     "position": p.position,
@@ -168,6 +175,7 @@ def from_compact(data: Any) -> list[Veteran]:
                 parents=parents[:2],
                 wins=_win_list(item.get("wins")),
                 deck=_deck(item.get("deck")),
+                carried=_carried(item.get("carried")),
             )
         )
     return veterans
@@ -246,6 +254,10 @@ def _parse_veteran(v: dict, by_trained_id: dict[int, dict]) -> Veteran | None:
         factors=factors,
         parents=parents,
         wins=_win_list(v.get("win_saddle_id_array")),
+        carried=carried(
+            _factor_ids(v.get("factor_info_array")),
+            [_factor_ids(s.get("factor_info_array")) for pos, s in sorted(succession.items()) if pos in ANCESTOR_POSITIONS],
+        ),
         deck=_deck(
             [
                 [c.get("support_card_id"), c.get("limit_break_count")]
@@ -284,6 +296,13 @@ def _deck(value: Any) -> list[tuple[int, int]]:
             if card > 0:
                 deck.append((card, max(0, min(lb, 4))))
     return deck
+
+
+def _carried(value: Any) -> list[list[int]]:
+    if not isinstance(value, list):
+        return []
+    rows = [[_int(x) for x in row] for row in value[:MAX_CARRIED_ROWS] if isinstance(row, list) and len(row) == 4]
+    return [row for row in rows if all(x >= 0 for x in row)]
 
 
 def _win_list(value: Any) -> list[int]:
